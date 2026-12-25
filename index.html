@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f151c">
+<title>bald brush</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+html { background: #0f151c; color: #94a1ac; font: 16px/1.5 system-ui, Roboto, Arial, sans-serif; }
+body { margin: 0; padding: 40px 20px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- index.html - ingresso di bald brush, anche per l'app installata (start_url in manifest.webmanifest). Apre lo splash.
+     Se sul telefono c'e' gia' una versione salvata, prima aspetta che si aggiorni: cosi' non si mescolano file vecchi e nuovi.
+     Senza rete si apre subito la versione salvata. -->
+<p id="msg"></p>
+<script>
+(function () {
+    var partito = false, sw = navigator.serviceWorker;
+    function vai() { if (!partito) { partito = true; location.replace('splashbrush.html'); } }
+    if (!sw || !sw.controller) { vai(); return; }
+    setTimeout(function () { document.getElementById('msg').textContent = 'Caricamento…'; }, 1500);
+    setTimeout(vai, 10000);                                         /* rete troppo lenta: si apre comunque */
+    sw.register('sw.js', { updateViaCache: 'none' })
+        .then(function (r) { return r.update().then(function () { return r.installing || r.waiting; }); })
+        .then(function (nuovo) {
+            if (!nuovo) { vai(); return; }
+            function pronto() { if (nuovo.state === 'activated' || nuovo.state === 'redundant') vai(); }
+            nuovo.addEventListener('statechange', pronto); pronto();
+        })
+        .catch(vai);
+})();
+</script>
+</body>
+</html>

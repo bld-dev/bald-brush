@@ -1,0 +1,101 @@
+/* base.css - colori, titolo, box, pulsanti e dissolvenze di tutte le pagine di bald brush.
+   Ogni pagina aggiunge il suo foglio di stile, caricato dopo questo. */
+
+/* ---------------- colori e misure ---------------- */
+:root {
+    color-scheme: dark;
+    --g-accent: #87cefa;             /* colore dell'app */
+    --g-page-bg: #0f151c;            /* sfondo della pagina */
+    --g-box-bg: #1c262f;             /* sfondo dei box */
+    --g-elev-bg: #22303a;            /* pulsanti e pannelli dentro i box */
+    --g-inactive-bg: #161e26;        /* campi e pulsanti non attivi */
+    --g-border-subtle: #2c3a45;      /* bordi sottili */
+    --g-border-neutral: #3d4d59;     /* bordi dei pulsanti */
+    --g-text: #f2f5f7;               /* testo principale */
+    --g-text-muted: #94a1ac;         /* etichette */
+    --g-text-dim: #5d6a75;           /* testo dei pulsanti spenti */
+    --g-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    --g-body-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --tg-size: 1;                   /* bagliore del titolo: grandezza */
+    --tg-color: var(--g-accent);    /* bagliore del titolo: colore */
+    --fade-in: .5s;                 /* dissolvenza all'apertura della pagina */
+    --fade-out: .5s;                /* dissolvenza all'uscita (js/base.js) */
+}
+
+/* ---------------- pagina ---------------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--g-page-bg); }
+html, body { touch-action: manipulation; }                         /* niente zoom con due tocchi */
+body {
+    margin: 0; padding: 14px;
+    background: var(--g-page-bg); color: var(--g-text); font-family: var(--g-body-font);
+    -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+/* le scritte non si possono evidenziare, tranne nei campi da compilare */
+body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body input:not([type="range"]), body textarea, body select { -webkit-user-select: text; user-select: text; }
+
+/* ---------------- dissolvenze e animazione al tocco (js/base.js) ---------------- */
+@keyframes fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes tap { 0%, 100% { transform: scale(1); } 45% { transform: scale(.92); } }
+body { animation: fade-in var(--fade-in) cubic-bezier(.22, 1, .36, 1) both; }
+body.fade-out { animation: fade-out var(--fade-out) ease both; }
+.is-tapped { animation: tap .46s cubic-bezier(.25, .8, .25, 1) both; }
+@media (prefers-reduced-motion: reduce) { body, body.fade-out { animation: none; } }
+
+/* ---------------- box ---------------- */
+.box { margin-bottom: 14px; padding: 16px; background: var(--g-box-bg); border-radius: 22px; box-shadow: var(--g-shadow); }
+
+/* ---------------- intestazione ----------------
+   .topbar resta ferma in alto mentre la pagina scorre e arriva fino ai bordi dello schermo (annulla il padding del body) */
+.topbar { position: sticky; top: 0; z-index: 200; display: flow-root; flex: none; margin: -14px -14px 0; padding: 14px 14px 0; background: var(--g-page-bg); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9.946px 16px; border-radius: 16px; }
+/* titolo: "bald" bianco, "brush" nel riquadro luminoso. Il bagliore sta sopra a tutto (z-index 101) */
+.logo { position: relative; z-index: 101; display: flex; align-items: center; gap: 6.664px; font: 700 1.64934rem/1 Arial, Helvetica, sans-serif; }
+.logo-1 { color: #fff; }
+.logo-2 {
+    position: relative; padding: 1.666px 8.33px 4.998px;
+    color: var(--g-accent); background: #0b1016; border: 2.499px solid var(--g-accent); border-radius: 11.662px;
+    box-shadow:
+        0 0 calc(.28em * var(--tg-size)) color-mix(in srgb, var(--tg-color) 95%, transparent),
+        0 0 calc(.65em * var(--tg-size)) color-mix(in srgb, var(--tg-color) 80%, transparent),
+        0 0 calc(1.3em * var(--tg-size)) color-mix(in srgb, var(--tg-color) 55%, transparent),
+        0 0 calc(2.1em * var(--tg-size)) color-mix(in srgb, var(--tg-color) 35%, transparent);
+}
+
+/* ---------------- sezioni, pulsanti, messaggi ---------------- */
+.section-title { margin-bottom: 16px; padding: 4px 0 12px; font-size: 1.35rem; font-weight: 600; color: var(--g-text); border-bottom: 1px solid var(--g-border-subtle); }
+
+.btn {
+    padding: 12px 16px; font-family: var(--g-body-font); font-size: .95rem; font-weight: 600; color: var(--g-text); cursor: pointer;
+    background: var(--g-elev-bg); border: 1px solid var(--g-border-neutral); border-radius: 12px; box-shadow: var(--g-shadow);
+}
+.btn:disabled { cursor: default; color: var(--g-text-dim); box-shadow: none; }
+
+.status { min-height: 1.2em; font-size: .9rem; color: var(--g-text-muted); }
+.status:empty { display: none; }
+
+/* ---------------- avviso "Vuoi chiudere ...?" (js/base.js) ---------------- */
+.chiudi-app {
+    width: min(86vw, 340px); padding: 22px 20px 18px; font-family: var(--g-body-font); color: var(--g-text);
+    background: var(--g-box-bg); border: 1px solid var(--g-accent); border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); transition: opacity .2s;
+}
+@starting-style { .chiudi-app[open] { opacity: 0; } }
+.chiudi-app::backdrop { background: rgba(0, 0, 0, .6); }
+.chiudi-app p { margin: 0 0 18px; font-size: 1.15rem; font-weight: 600; line-height: 1.35; text-align: center; }
+.chiudi-app div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chiudi-app button {
+    min-height: 48px; font: 600 1rem var(--g-body-font); color: var(--g-text); cursor: pointer; outline: none;
+    background: var(--g-elev-bg); border: 1px solid var(--g-border-neutral); border-radius: 12px;
+}
+.chiudi-app button[value=si] { border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 22%, var(--g-elev-bg)); }
+.chiudi-app button:focus-visible { border-color: var(--g-text); }
+/* messaggio "Premi ancora Indietro per uscire" */
+.chiudi-ancora {
+    position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300;
+    padding: 12px 18px; font: 600 1rem var(--g-body-font); white-space: nowrap; color: var(--g-text);
+    background: var(--g-elev-bg); border: 1px solid var(--g-accent); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}

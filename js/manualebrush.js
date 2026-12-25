@@ -1,0 +1,186 @@
+/* manualebrush.js - TESTI del manuale di bald brush (presentazione e istruzioni). La pagina manualebrush.html li mostra e basta:
+   per aggiornare il manuale si modifica solo questo file.
+
+   COME SI AGGIORNA
+   - Ogni testo e' una coppia: [`italiano`, `inglese`]. La lingua e' quella scelta nel Setup.
+   - Quando cambia una funzione: si cerca la sua voce nella sezione e si riscrive la coppia.
+   - Funzione nuova: si aggiunge una riga { nome, testo } nella sezione giusta. Funzione tolta: si cancella la sua riga.
+   - Sezione nuova: si copia un blocco { titolo, righe } intero. L'indice in cima alla pagina si aggiorna da solo.
+   - Alla fine si cambia il numero di versione dell'app, come scritto in js/config.js.
+
+   TIPI DI RIGA
+     { testo: [it, en] }                          paragrafo
+     { sotto: [it, en] }                          titoletto
+     { nome: [it, en], testo: [it, en] }          comando con la sua spiegazione; "icona" (facoltativa) = disegno del pulsante
+     { passi: [it, en], lista: [[it, en], ...] }  istruzioni numerate
+     { vai: 'pagina.html', testo: [it, en] }      pulsante verso un'altra pagina dell'app
+   Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
+window.MANUALE = {
+    tool: 'bald brush',
+    versione: '1.00.012',
+
+    presentazione: {
+        titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
+        testo: [
+            [`bald brush è un programma di fotoritocco mobile.<br>Apri una foto, la correggi, ci metti sopra altre foto, scritte, fumetti e disegni, poi salvi l'immagine finita.<br>Come 10'000 altre app, ma agggratis.`,
+             `bald brush is a mobile photo editor.<br>Open a photo, correct it, add other photos, text, speech bubbles and drawings on top, then save the finished image.<br>Like 10,000 other apps, but for freeee.`],
+            [`Le immagini originali non vengono mai modificate: bald brush lavora su una copia. Tutto il lavoro si svolge sul dispositivo, senza inviare le foto a nessun servizio esterno.`,
+             `The original images are never changed: bald brush works on a copy. All the work happens on the device, and your photos are never sent to any external service.`]
+        ],
+        punti: [
+            [`<b>Livelli</b> Ogni foto, scritta o disegno resta separato: lo sposti, lo cambi o lo togli quando vuoi.`, `<b>Layers</b> Every photo, text or drawing stays separate: move it, change it or remove it whenever you like.`],
+            [`<b>Elimina sfondo</b> Trova il soggetto da solo e toglie quello che c'è dietro, oppure il contrario.`, `<b>Remove background</b> Finds the subject by itself and removes what is behind it, or the other way round.`],
+            [`<b>Colori e filtri</b> Luce, colore, struttura, vignettatura e 15 filtri.`, `<b>Colours and filters</b> Light, colour, structure, vignette and 15 filters.`],
+            [`<b>Testi e fumetti</b> 12 caratteri, contorno, ombra e nuvolette.`, `<b>Text and bubbles</b> 12 fonts, outline, shadow and speech bubbles.`],
+            [`<b>Gomma e pennello</b> Cancelli e ripristini parti di foto, disegni a mano libera o con le forme.`, `<b>Eraser and brush</b> Erase and restore parts of a photo, draw freehand or with shapes.`]
+        ]
+    },
+
+    sezioni: [
+        {
+            titolo: [`Per iniziare`, `Getting started`],
+            righe: [
+                { passi: [`Correggere una foto`, `Correcting a photo`], lista: [
+                    [`Tocca <b>Apri una foto</b> e scegli l'immagine.`, `Tap <b>Open a photo</b> and choose the image.`],
+                    [`Nella barra in basso tocca <b>Filtri</b> o <b>Modifica</b>, scegli cosa cambiare e muovi il cursore.`, `In the bar at the bottom tap <b>Filters</b> or <b>Adjust</b>, choose what to change and move the slider.`],
+                    [`Conferma con il segno di spunta. La <b>X</b> annulla quello che hai fatto con lo strumento.`, `Confirm with the tick. The <b>X</b> discards what you did with the tool.`],
+                    [`Tocca il pulsante con la freccia in giù, in alto, e salva l'immagine.`, `Tap the down arrow button at the top and save the image.`]
+                ] },
+                { nome: [`Tela vuota`, `Blank canvas`], testo: [`Parte da un foglio vuoto. Scegli una misura pronta o scrivila, fino a 4096 pixel per lato, e il colore di fondo.`, `Starts from an empty sheet. Choose a preset size or enter your own, up to 4096 pixels per side, and the background colour.`] },
+                { nome: [`I tuoi progetti`, `Your projects`], testo: [`Il lavoro si salva da solo: lo ritrovi qui, con tutti i livelli. I tre puntini aprono Rinomina, Duplica, Esporta in un file ed Elimina.`, `Your work saves itself: you find it here, with all its layers. The three dots open Rename, Duplicate, Export to a file and Delete.`] },
+                { nome: [`Foto molto grandi`, `Very large photos`], testo: [`Se un lato supera i 4096 pixel la foto viene ridotta, e un avviso dice di quanto.`, `If a side is over 4096 pixels the photo is reduced, and a message tells you by how much.`] },
+                { nome: [`Indietro`, `Back`], testo: [`Chiude lo strumento aperto, poi torna ai progetti. All'ultimo passo chiede conferma prima di chiudere.`, `Closes the open tool, then goes back to the projects. At the last step it asks before closing.`] },
+                { nome: [`Nascondere le opzioni`, `Hiding the options`], testo: [`Le opzioni di uno strumento restano aperte mentre le usi. Si abbassano toccando il nome dello strumento, in basso, oppure l'immagine. Per riaprirle tocca di nuovo il nome. I filtri restano sempre visibili.`, `A tool's options stay open while you use them. They lower when you tap the tool's name at the bottom, or the image. Tap the name again to reopen them. The filters always stay visible.`] }
+            ]
+        },
+        {
+            titolo: [`Globale e Livelli`, `Global and Layers`],
+            righe: [
+                { testo: [`Il selettore in alto decide su cosa agisci. È la cosa più importante da ricordare: gli stessi strumenti lavorano su tutta l'immagine o su un solo livello.`, `The switch at the top decides what you are working on. It is the most important thing to remember: the same tools work on the whole image or on a single layer.`] },
+                { nome: [`Globale`, `Global`], testo: [`Strumenti e dita agiscono su tutta l'immagine.`, `Tools and fingers act on the whole image.`] },
+                { nome: [`Livelli`, `Layers`], testo: [`Strumenti e dita agiscono sul livello scelto. Per sceglierlo toccalo sull'immagine. Sopra la barra compaiono <b>Duplica</b>, <b>Elimina</b> e <b>Opacità</b>.`, `Tools and fingers act on the selected layer. Tap a layer on the image to select it. <b>Duplicate</b>, <b>Delete</b> and <b>Opacity</b> appear above the bar.`] },
+                { nome: [`Aggiungi`, `Add`], testo: [`Mette una o più foto sopra l'immagine, ognuna sul suo livello.`, `Places one or more photos on top of the image, each on its own layer.`] },
+                { sotto: [`Gesti`, `Gestures`] },
+                { nome: [`Vedere da vicino`, `Zooming in`], testo: [`In Globale allarga due dita. Con un dito sposti la vista, con un doppio tocco torni a vedere tutto.`, `In Global spread two fingers. Move the view with one finger, double tap to see everything again.`] },
+                { nome: [`Muovere un livello`, `Moving a layer`], testo: [`In Livelli lo trascini con un dito. Con due dita lo ingrandisci, lo riduci e lo ruoti. Si aggancia da solo al centro e agli angoli dritti.`, `In Layers drag it with one finger. With two fingers you enlarge, shrink and rotate it. It snaps to the centre and to right angles.`] },
+                { nome: [`Le maniglie`, `The handles`], testo: [`Gli angoli cambiano la grandezza, i lati allungano o schiacciano il livello, la maniglia staccata dal riquadro lo ruota.`, `The corners change the size, the sides stretch or squash the layer, the handle away from the frame rotates it.`] },
+                { nome: [`Vedere com'era prima`, `Seeing it before`], testo: [`Con uno strumento di colore, i filtri, la fusione o Elimina sfondo aperti, tieni il dito fermo sull'immagine. Quando lo alzi torna la modifica.`, `With a colour tool, the filters, blend or Remove background open, keep your finger still on the image. When you lift it the change comes back.`] },
+                { sotto: [`Correggere un errore`, `Fixing a mistake`] },
+                { icona: `<path d="M8 5 L4 9 l4 4 M4 9 h10 a5.500 5.500 0 0 1 0 11 h-4"/>`, nome: [`Annulla e Ripeti`, `Undo and Redo`], testo: [`Le due frecce in alto tornano indietro e avanti tra le modifiche, finché il progetto è aperto. In Gomma e in Disegna valgono per ogni passata del dito.`, `The two arrows at the top go back and forth through your changes, while the project is open. In Eraser and Draw they work on each stroke.`] }
+            ]
+        },
+        {
+            titolo: [`Colori`, `Colours`],
+            righe: [
+                { testo: [`Le regolazioni non rovinano la foto: puoi riaprire lo strumento e cambiarle anche dopo giorni. Il pallino segna le voci già usate, <b>Azzera</b> in fondo alle icone le riporta tutte ai valori di partenza, comprese Struttura e Vignettatura.`, `Adjustments do not damage the photo: you can reopen the tool and change them even days later. The dot marks the ones already used, <b>Reset</b> at the end of the icons returns them all to their starting values, Structure and Vignette included.`] },
+                { sotto: [`Modifica`, `Adjust`] },
+                { testo: [`Ogni regolazione ha la sua icona: scorri la fila, toccane una e muovi il cursore. <b>Struttura</b> e <b>Vignettatura</b> aprono sotto le icone le loro voci, con un <b>Azzera</b> che vale solo per quelle.`, `Each adjustment has its own icon: scroll the row, tap one and move the slider. <b>Structure</b> and <b>Vignette</b> open their own options below the icons, with a <b>Reset</b> that applies only to those.`] },
+                { nome: [`Luminosità, Contrasto, Esposizione`, `Brightness, Contrast, Exposure`], testo: [`Schiariscono o scuriscono tutto. Il contrasto allontana i chiari dagli scuri.`, `Lighten or darken everything. Contrast moves the lights and darks apart.`] },
+                { nome: [`Atmosfera`, `Ambience`], testo: [`Riequilibra la luce zona per zona: apre le parti scure e ravviva la scena.`, `Rebalances the light area by area: opens up the dark parts and livens up the scene.`] },
+                { nome: [`Saturazione e Vividezza`, `Saturation and Vibrance`], testo: [`Rendono i colori più o meno intensi. La vividezza agisce di più su quelli spenti, quindi è più naturale.`, `Make colours more or less intense. Vibrance acts more on dull ones, so it looks more natural.`] },
+                { nome: [`Luci, Ombre, Bianchi, Neri`, `Highlights, Shadows, Whites, Blacks`], testo: [`Cambiano solo le parti chiare o solo quelle scure.`, `Change only the light parts or only the dark ones.`] },
+                { nome: [`Temperatura, Tinta, Tonalità`, `Temperature, Tint, Hue`], testo: [`<b>Temperatura</b> va dall'azzurro al giallo, <b>Tinta</b> dal verde al viola. <b>Tonalità</b> sostituisce i colori facendoli girare.`, `<b>Temperature</b> goes from blue to yellow, <b>Tint</b> from green to purple. <b>Hue</b> replaces the colours by rotating them.`] },
+                { sotto: [`Struttura`, `Structure`] },
+                { nome: [`Struttura`, `Structure`], testo: [`Fa risaltare la trama delle cose, come stoffa, legno e pietra. Sotto zero la ammorbidisce.`, `Brings out the texture of things, such as fabric, wood and stone. Below zero it softens it.`] },
+                { nome: [`Nitidezza`, `Sharpness`], testo: [`Rende più netti i bordi sottili. Se esageri si vede la grana.`, `Makes fine edges crisper. If you overdo it, grain shows up.`] },
+                { sotto: [`Filtri`, `Filters`] },
+                { testo: [`Scegline uno dalle anteprime, fatte con la tua foto, e regola l'<b>Intensità</b>: a 50 il filtro è normale, a 100 è molto più forte, a 0 non si vede. <b>Originale</b> lo toglie.`, `Choose one from the previews, made with your own photo, and set the <b>Strength</b>: at 50 the filter is normal, at 100 much stronger, at 0 it does not show. <b>Original</b> removes it.`] }
+            ]
+        },
+        {
+            titolo: [`Vignettatura`, `Vignette`],
+            righe: [
+                { testo: [`Si trova in <b>Modifica</b>. Scurisce o schiarisce i bordi per portare lo sguardo dove vuoi tu. Il contorno tratteggiato racchiude la zona che non cambia.`, `It is in <b>Adjust</b>. Darkens or lightens the edges to draw the eye where you want. The dashed outline encloses the area that does not change.`] },
+                { nome: [`Il punto al centro`, `The centre point`], testo: [`Trascinalo per spostare la vignettatura, per esempio su un viso.`, `Drag it to move the vignette, for example onto a face.`] },
+                { nome: [`I punti sui lati`, `The side points`], testo: [`Trascinali per allargarla o stringerla. È come cambiare <b>Larghezza</b> e <b>Altezza</b> con il cursore.`, `Drag them to widen or narrow it. It is the same as changing <b>Width</b> and <b>Height</b> with the slider.`] },
+                { nome: [`Bordi`, `Edges`], testo: [`Sotto zero i bordi diventano scuri, sopra zero chiari. A zero la vignettatura non c'è.`, `Below zero the edges get dark, above zero light. At zero there is no vignette.`] },
+                { nome: [`Sfumatura`, `Feather`], testo: [`Quanto è graduale il passaggio.`, `How gradual the transition is.`] },
+                { nome: [`Forma e Rotazione`, `Shape and Rotation`], testo: [`<b>Forma</b> va dall'ellisse, a 0, al rettangolo, a 100. <b>Rotazione</b> la inclina.`, `<b>Shape</b> goes from an ellipse, at 0, to a rectangle, at 100. <b>Rotation</b> tilts it.`] }
+            ]
+        },
+        {
+            titolo: [`Gomma e Disegna`, `Eraser and Draw`],
+            righe: [
+                { nome: [`Grandezza e Morbidezza`, `Size and Softness`], testo: [`Mentre muovi i cursori vedi la punta com'è davvero. A morbidezza 0 il bordo è netto, a 50 sfuma dalla metà, a 100 sfuma già dal centro.`, `While you move the sliders you see the real tip. At softness 0 the edge is sharp, at 50 it fades from halfway, at 100 it fades from the centre.`] },
+                { nome: [`Lavorare da vicino`, `Working up close`], testo: [`Con due dita ingrandisci e sposti la vista, con uno usi la punta. La grandezza della punta sullo schermo non cambia, quindi da vicino sei più preciso.`, `Zoom and move the view with two fingers, use the tip with one. The tip stays the same size on screen, so up close you are more precise.`] },
+                { sotto: [`Gomma`, `Eraser`] },
+                { testo: [`Si trova in <b>Livelli</b> e lavora sul livello scelto: dove cancelli si vede quello che c'è sotto.`, `It is in <b>Layers</b> and works on the selected layer: where you erase, you see what is underneath.`] },
+                { nome: [`Cancella e Ripristina`, `Erase and Restore`], testo: [`<b>Ripristina</b> fa tornare le parti cancellate, anche riaprendo il progetto un altro giorno. <b>Ripristina tutto</b> le fa tornare tutte insieme.`, `<b>Restore</b> brings back the erased parts, even if you reopen the project another day. <b>Restore all</b> brings them all back at once.`] },
+                { sotto: [`Disegna`, `Draw`] },
+                { testo: [`Ogni volta che apri Disegna crei un livello nuovo, che poi puoi spostare e ingrandire. Non scrive sui livelli che ci sono già, nemmeno su quelli vuoti.`, `Each time you open Draw you create a new layer, which you can then move and enlarge. It does not draw on existing layers, not even empty ones.`] },
+                { nome: [`Le forme`, `The shapes`], testo: [`Pennello, linea, freccia, rettangolo e cerchio, vuoti o pieni. La morbidezza vale solo per il pennello.`, `Brush, line, arrow, rectangle and circle, empty or filled. Softness applies only to the brush.`] },
+                { nome: [`Colore e Opacità`, `Colour and Opacity`], testo: [`L'ultimo riquadro dei colori, quello sfumato, ne apre uno qualsiasi. Con l'opacità bassa si vede la foto sotto il tratto.`, `The last colour box, the rainbow one, lets you pick any colour. With low opacity the photo shows through the stroke.`] }
+            ]
+        },
+        {
+            titolo: [`Elimina sfondo`, `Remove background`],
+            righe: [
+                { testo: [`Si trova in <b>Livelli</b>. <b>Generico</b> tiene quello che risalta di più: un animale, un oggetto, anche una persona. <b>Persona</b> cerca solo figure umane ed è più preciso sui ritratti. Puoi provarli tutti e due prima di confermare, e tenendo il dito fermo sull'immagine rivedi la foto intera.`, `It is in <b>Layers</b>. <b>Generic</b> keeps what stands out most: an animal, an object, a person too. <b>Person</b> looks only for human figures and is more precise on portraits. You can try both before confirming, and keeping your finger still on the image shows the whole photo again.`] },
+                { nome: [`Inverti`, `Invert`], testo: [`Compare quando il soggetto è stato trovato: tiene lo sfondo e nasconde il soggetto. Toccalo di nuovo per tornare indietro.`, `Appears once the subject has been found: it keeps the background and hides the subject. Tap it again to go back.`] },
+                { nome: [`La prima volta`, `The first time`], testo: [`Scarica i file che gli servono, fino a 60 MB, meglio con il Wi-Fi. Poi restano sul telefono e funziona anche senza rete. La foto non viene inviata a nessuno.`, `It downloads the files it needs, up to 60 MB, preferably over Wi-Fi. They then stay on the phone and it also works offline. The photo is never sent to anyone.`] },
+                { nome: [`Correggere il ritaglio`, `Fixing the cutout`], testo: [`Lo sfondo è solo nascosto: con la <b>Gomma</b> cancelli quello che è rimasto e con <b>Ripristina</b> fai tornare i pezzi mancanti. Le parti cancellate restano cancellate anche se ripeti Elimina sfondo: per ripartire dalla foto intera usa <b>Ripristina tutto</b>.`, `The background is only hidden: with the <b>Eraser</b> you erase what is left and with <b>Restore</b> you bring back missing parts. Erased parts stay erased even if you repeat Remove background: to start again from the whole photo use <b>Restore all</b>.`] },
+                { passi: [`Mettere un colore dietro a una persona`, `Putting a colour behind a person`], lista: [
+                    [`Togli lo sfondo alla foto e conferma.`, `Remove the background from the photo and confirm.`],
+                    [`Tocca <b>Ordina</b>, poi il <b>+</b>, e scegli <b>Livello colorato</b>. Scegli il colore e conferma.`, `Tap <b>Arrange</b>, then <b>+</b>, and choose <b>Colour layer</b>. Pick the colour and confirm.`],
+                    [`Tocca di nuovo <b>Ordina</b> e trascina il livello colorato sotto la foto, dalle tre righe.`, `Tap <b>Arrange</b> again and drag the colour layer below the photo, by its three lines.`]
+                ] }
+            ]
+        },
+        {
+            titolo: [`Testo e fumetti`, `Text and speech bubbles`],
+            righe: [
+                { passi: [`Aggiungere una scritta`, `Adding text`], lista: [
+                    [`Tocca <b>Testo</b> e scrivi.`, `Tap <b>Text</b> and type.`],
+                    [`Scegli carattere, colore, contorno e ombra dalle schede.`, `Choose font, colour, outline and shadow from the tabs.`],
+                    [`Se vuoi la nuvoletta, scegline una dalla scheda <b>Fumetto</b>.`, `If you want a bubble, choose one from the <b>Speech bubble</b> tab.`],
+                    [`Trascina la scritta dove vuoi e conferma.`, `Drag the text where you want it and confirm.`]
+                ] },
+                { nome: [`Cambiare una scritta`, `Changing text`], testo: [`In Livelli sceglila e tocca di nuovo <b>Testo</b>: si riaprono le schede, e in <b>Testo</b> trovi <b>Cambia il testo</b> e l'allineamento.`, `In Layers select it and tap <b>Text</b> again: the tabs reopen, and under <b>Text</b> you find <b>Edit text</b> and the alignment.`] },
+                { nome: [`Scheda Fumetto`, `Speech bubble tab`], testo: [`Riquadro, fumetto, pensiero o urlo, con il suo colore. <b>Direzione</b> gira la punta, <b>Punta</b> la allunga. La scritta resta ferma.`, `Box, speech bubble, thought or shout, with its own colour. <b>Direction</b> turns the tail, <b>Tail</b> makes it longer. The text stays still.`] },
+                { nome: [`Ingrandire`, `Enlarging`], testo: [`La scritta resta nitida anche quando la ingrandisci.`, `Text stays sharp even when you enlarge it.`] }
+            ]
+        },
+        {
+            titolo: [`Forma e misure`, `Shape and size`],
+            righe: [
+                { nome: [`Ritaglia`, `Crop`], testo: [`Trascina i lati, gli angoli o tutto il riquadro, libero o con una proporzione fissa. In Globale taglia l'immagine, in Livelli solo il livello scelto: in quel caso riaprendo Ritaglia puoi riallargarlo.`, `Drag the sides, the corners or the whole frame, freely or with a fixed ratio. In Global it crops the image, in Layers only the selected layer: in that case you can reopen Crop and widen it again.`] },
+                { nome: [`Ruota 90° e Specchia`, `Rotate 90° and Flip`], testo: [`Sono dentro <b>Ritaglia</b>. In Globale girano tutta l'immagine, in Livelli solo il livello scelto, se non è bloccato.`, `They are inside <b>Crop</b>. In Global they turn the whole image, in Layers only the selected layer, if it is not locked.`] },
+                { sotto: [`In Globale`, `In Global`] },
+                { nome: [`Tela`, `Canvas`], testo: [`Cambia il colore di fondo e le misure. <b>Tutta l'immagine</b> ingrandisce o riduce anche i livelli, <b>Solo la tela</b> aggiunge o toglie spazio attorno.`, `Changes the background colour and the size. <b>Whole image</b> scales the layers too, <b>Canvas only</b> adds or removes space around.`] },
+                { sotto: [`In Livelli`, `In Layers`] },
+                { nome: [`Posiziona`, `Position`], testo: [`<b>Rotazione</b> inclina il livello, <b>Centra</b> lo porta al centro. <b>Adatta</b> lo fa stare tutto nella tela, <b>Riempi</b> la copre tutta, <b>Proporzioni originali</b> toglie gli allungamenti.`, `<b>Rotation</b> tilts the layer, <b>Centre</b> moves it to the centre. <b>Fit</b> makes it fit inside the canvas, <b>Fill</b> covers all of it, <b>Original proportions</b> removes any stretching.`] }
+            ]
+        },
+        {
+            titolo: [`Ordinare i livelli`, `Arranging layers`],
+            righe: [
+                { testo: [`In Livelli tocca <b>Ordina</b>: il primo della lista è quello che sta davanti.`, `In Layers tap <b>Arrange</b>: the first in the list is the one in front.`] },
+                { icona: `<path d="M12 5 v14 M5 12 h14"/>`, nome: [`Aggiungere un livello`, `Adding a layer`], testo: [`Scegli tra <b>Foto</b>, <b>Livello vuoto</b> e <b>Livello colorato</b>. Vuoto e colorato sono grandi come tutta l'immagine e si mettono subito sopra il livello scelto. Quello vuoto non si vede: per sceglierlo usa la lista. Per cambiare il colore dopo, scegli il livello e tocca <b>Colore</b> nella barra.`, `Choose between <b>Photo</b>, <b>Empty layer</b> and <b>Colour layer</b>. Empty and colour layers are as big as the whole image and go just above the selected layer. The empty one cannot be seen: select it from the list. To change the colour later, select the layer and tap <b>Colour</b> in the bar.`] },
+                { icona: `<path d="M5 8 h14 M5 12 h14 M5 16 h14"/>`, nome: [`Cambiare ordine`, `Changing the order`], testo: [`Trascina un livello dalle tre righe.`, `Drag a layer by its three lines.`] },
+                { icona: `<path d="M2.5 12 C6 6 18 6 21.5 12 18 18 6 18 2.5 12 Z"/><circle cx="12" cy="12" r="2.8"/>`, nome: [`Nascondi`, `Hide`], testo: [`L'occhio nasconde o mostra il livello. Un livello nascosto non compare nell'immagine salvata.`, `The eye hides or shows the layer. A hidden layer does not appear in the saved image.`] },
+                { icona: `<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"/>`, nome: [`Blocca`, `Lock`], testo: [`Il livello non si sposta più per sbaglio. La foto di partenza è già bloccata: per muoverla sceglila dalla lista e tocca <b>Sblocca</b>.`, `The layer can no longer be moved by mistake. The starting photo is already locked: to move it select it in the list and tap <b>Unlock</b>.`] },
+                { nome: [`Unisci sotto`, `Merge down`], testo: [`Fa del livello scelto e di quello sotto un livello solo. Dopo non si possono più separare, se non con Annulla.`, `Turns the selected layer and the one below into a single layer. Afterwards they can only be separated with Undo.`] },
+                { nome: [`Fusione`, `Blend`], testo: [`Decide come il livello si mescola con quelli sotto. <b>Moltiplica</b> scurisce e fa sparire il bianco, <b>Scolora</b> schiarisce e fa sparire il nero, <b>Sovrapponi</b> aumenta il contrasto. Le altre si provano a occhio.`, `Decides how the layer mixes with those below. <b>Multiply</b> darkens and makes white disappear, <b>Screen</b> lightens and makes black disappear, <b>Overlay</b> adds contrast. Try the others by eye.`] }
+            ]
+        },
+        {
+            titolo: [`Salvare`, `Saving`],
+            righe: [
+                { testo: [`Tocca il pulsante con la freccia in giù. <b>Salva</b> mette l'immagine tra i file scaricati, <b>Condividi</b> la manda a un'altra app, se il telefono lo permette.`, `Tap the down arrow button. <b>Save</b> puts the image in your downloads, <b>Share</b> sends it to another app, if the phone allows it.`] },
+                { nome: [`PNG`, `PNG`], testo: [`Tiene tutta la qualità e le parti trasparenti.`, `Keeps full quality and the transparent parts.`] },
+                { nome: [`JPG`, `JPG`], testo: [`Pesa meno, con la qualità che scegli. Le parti trasparenti diventano bianche.`, `Smaller, with the quality you choose. Transparent parts turn white.`] },
+                { nome: [`Misure`, `Size`], testo: [`Intera, metà o un quarto per lato.`, `Full, half or a quarter per side.`] },
+                { nome: [`Esporta in un file`, `Export to a file`], testo: [`Salva il progetto con tutti i livelli in un file <b>.bldbrush</b>. Per riaprirlo, anche su un altro dispositivo, tocca <b>Importa</b> nella pagina dei progetti.`, `Saves the project with all its layers in a <b>.bldbrush</b> file. To reopen it, on another device too, tap <b>Import</b> on the projects page.`] }
+            ]
+        },
+        {
+            titolo: [`Setup`, `Setup`],
+            righe: [
+                { nome: [`Lingua`, `Language`], testo: [`Italiano o inglese.`, `Italian or English.`] },
+                { nome: [`Tutorial`, `Tutorial`], testo: [`Apre queste pagine.`, `Opens these pages.`] },
+                { nome: [`Memoria`, `Storage`], testo: [`Dice quanti progetti hai e quanto spazio occupano. Se cancelli i dati del browser i progetti si perdono: esporta in un file quelli importanti.`, `Shows how many projects you have and how much space they take. If you clear the browser's data the projects are lost: export the important ones to a file.`] },
+                { nome: [`Installa`, `Install`], testo: [`Mette bald brush tra le app del telefono. Non compare se l'hai già aperto come app. Su iPhone usa Condividi, poi Aggiungi alla schermata Home.`, `Adds bald brush to the phone's apps. It does not appear if you already opened it as an app. On iPhone use Share, then Add to Home Screen.`] }
+            ]
+        }
+    ]
+};

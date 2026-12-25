@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f151c">
+<title>bald brush</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/base.css?v=1.00.012">
+<link rel="stylesheet" href="css/caratteri.css?v=1.00.012">
+<link rel="stylesheet" href="css/baldbrush.css?v=1.00.012">
+<script src="js/config.js?v=1.00.012"></script>
+<script src="js/base.js?v=1.00.012"></script>
+</head>
+<body data-pagina="progetti">
+
+<!-- baldbrush.html - bald brush: elenco dei progetti, schermata di lavoro e Setup, in una pagina sola.
+     Script: js/brushdb.js (memoria e file di progetto), brushdoc.js (livelli, disegno, annulla), brushcolore.js (colori, struttura, filtri), brushtratto.js (passata del pennello), brushgomma.js (gomma), brushsfondo.js e brushsfondolav.js (elimina sfondo), brushdisegna.js (disegno), brushtesto.js (testo e fumetti), brushtela.js (gesti),
+     brushlingua.js (inglese), baldbrush.js (schermate, strumenti, finestre).
+     Comuni a tutte le pagine: css/base.css e js/base.js (dissolvenze, avviso di chiusura, installazione), js/config.js (nome e versione). -->
+
+<!-- ---------- Progetti ---------- -->
+<div class="pag" id="p-progetti">
+    <header class="testata"><div class="box head"><span class="logo"><span class="logo-1">bald</span><span class="logo-2">brush</span></span><button type="button" class="tondino" data-setup aria-label="Setup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.38 4.98 L10.50 2.52 L13.50 2.52 L13.62 4.98 L15.82 5.89 L17.64 4.23 L19.77 6.36 L18.11 8.18 L19.02 10.38 L21.48 10.50 L21.48 13.50 L19.02 13.62 L18.11 15.82 L19.77 17.64 L17.64 19.77 L15.82 18.11 L13.62 19.02 L13.50 21.48 L10.50 21.48 L10.38 19.02 L8.18 18.11 L6.36 19.77 L4.23 17.64 L5.89 15.82 L4.98 13.62 L2.52 13.50 L2.52 10.50 L4.98 10.38 L5.89 8.18 L4.23 6.36 L6.36 4.23 L8.18 5.89 Z"/></svg></button></div></header>
+    <main>
+        <div class="due">
+            <label class="btn pieno grosso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.700"/><path d="M4 17 l5-4 3.500 2.500 4-4 4 3.500"/></svg>Apri una foto<input type="file" id="fFoto" accept="image/*"></label>
+            <button type="button" class="btn grosso" id="nuova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 v14 M5 12 h14"/></svg>Tela vuota</button>
+        </div>
+        <div class="tt"><h1>I tuoi progetti</h1><label class="testuale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 18.500 V6 h6 l2 2.500 h9 v10 Z"/></svg>Importa<input type="file" id="fProg"></label></div>
+        <div class="griglia" id="elenco"></div>
+        <div class="vuoto" id="vuoto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.700"/><path d="M4 17 l5-4 3.500 2.500 4-4 4 3.500"/></svg><p>Nessun progetto. Apri una foto per cominciare.</p></div>
+    </main>
+</div>
+
+<!-- ---------- Schermata di lavoro ---------- -->
+<div class="pag" id="p-lavoro" hidden>
+    <header class="ts">
+        <button type="button" class="q" id="esci" aria-label="Torna ai progetti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 H5 M11 6 l-6 6 6 6"/></svg></button>
+        <!-- su cosa agiscono gli strumenti e le dita -->
+        <div class="modo" id="modo" role="group" aria-label="Su cosa agire"><button type="button" data-v="globale">Globale</button><button type="button" data-v="livelli">Livelli</button></div>
+        <button type="button" class="q" id="annulla" aria-label="Annulla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 L4 9 l4 4 M4 9 h10 a5.500 5.500 0 0 1 0 11 h-4"/></svg></button>
+        <button type="button" class="q" id="ripeti" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5 l4 4 -4 4 M20 9 H10 a5.500 5.500 0 0 0 0 11 h4"/></svg></button>
+        <button type="button" class="q pr" id="salva" aria-label="Salva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 v11 M7.500 11 l4.500 4.500 4.500-4.500 M4.500 19.500 h15"/></svg></button>
+    </header>
+    <div class="scena" id="scena"><canvas id="tela" role="img" aria-label="Immagine"></canvas><canvas id="sopra" aria-hidden="true"></canvas><div class="prima" id="prima" hidden>Prima della modifica</div></div>
+    <!-- parte bassa, sempre della stessa altezza: le opzioni degli strumenti si aprono sopra l'immagine senza spostarla -->
+    <div class="sotto">
+        <aside class="livelli" id="livelli" aria-label="Livelli" hidden>
+            <div class="lh"><b>Livelli</b><button type="button" class="q" id="lAggiungi" aria-label="Aggiungi un livello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 v14 M5 12 h14"/></svg></button><input type="file" id="fLivello" data-aggiungi accept="image/*" multiple hidden></div>
+            <div class="lista" id="lista"></div>
+            <div class="la"><button type="button" class="ic " id="lRinomina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 l1-4 L16.500 4.500 l3 3 L9 18 Z"/></svg><span>Rinomina</span></button><button type="button" class="ic " id="lBlocca"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11 V8 a3.500 3.500 0 0 1 7 0 v3"/></svg><span>Blocca</span></button><button type="button" class="ic " id="lUnisci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 v9 M8.500 8.500 L12 12 l3.500-3.500 M4 14 l8 4 8-4 M4 18 l8 4 8-4"/></svg><span>Unisci sotto</span></button></div>
+        </aside>
+        <!-- Globale: nome e misure -->
+        <button type="button" class="nome" id="nome"><b class="mio"></b><span></span></button>
+        <!-- Livelli: livello scelto -->
+        <div class="az" id="azioni"><button type="button" class="ic " id="duplica"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 5 H6.500 A2 2 0 0 0 4.500 7 v9"/></svg><span>Duplica</span></button><button type="button" class="ic " id="elimina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7 h14 M9.500 7 V4.500 h5 V7 M7 7 l.8 12.500 h8.400 L17 7"/></svg><span>Elimina</span></button><label class="cu"><span>Opacità</span><input type="range" id="opac" min="0" max="100" value="100"><b id="opacV">100</b></label></div>
+        <p class="invito" id="invito">Tocca un livello per sceglierlo</p>
+        <!-- strumenti -->
+        <nav class="st" id="stGlobale">
+            <button type="button" class="ic" data-ritaglia><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 v14 h14 M3 7 h14 v14"/></svg><span>Ritaglia</span></button>
+            <button type="button" class="ic" data-modifica><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 v5 M6 13 v7 M12 4 v9 M12 17 v3 M18 4 v3 M18 11 v9"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="9" r="2"/></svg><span>Modifica</span></button>
+            <button type="button" class="ic" data-filtri><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><circle cx="8.5" cy="15" r="5"/><circle cx="15.5" cy="15" r="5"/></svg><span>Filtri</span></button>
+            <label class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.700"/><path d="M4 17 l5-4 3.500 2.500 4-4 4 3.500"/></svg><span>Aggiungi</span><input type="file" data-aggiungi accept="image/*" multiple></label>
+            <button type="button" class="ic" data-disegna><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 L10.5 12.5 M8.5 13 a3.2 3.2 0 0 1 3 3.5 c0 2.5-3 3.5-7.5 3 1.5-1 1.2-2 1.4-3.5 A3.2 3.2 0 0 1 8.5 13 Z"/></svg><span>Disegna</span></button>
+            <button type="button" class="ic" data-testo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5 V5 h14 v2.5 M12 5 v14 M9 19 h6"/></svg><span>Testo</span></button>
+            <button type="button" class="ic " id="sTela"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 15 l5-5 6 6 M13 14 l3-3 4 4"/><path d="M8 20 v2 M16 20 v2"/></svg><span>Tela</span></button>
+        </nav>
+        <nav class="st" id="stLivelli" hidden>
+            <button type="button" class="ic" id="bLivelli" aria-expanded="false" aria-controls="livelli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 L21 8.500 12 13.500 3 8.500 Z M4 12.500 l8 4.500 8-4.500 M4 16.500 l8 4.500 8-4.500"/></svg><span>Ordina</span></button>
+            <button type="button" class="ic" id="sColore" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500 C15 7.500 18 10.500 18 14 a6 6 0 0 1 -12 0 C6 10.500 9 7.500 12 3.500 Z M9 14 a3 3 0 0 0 3 3"/></svg><span>Colore</span></button>
+            <button type="button" class="ic " id="sPosiziona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 v18 M3 12 h18 M9.500 5.500 L12 3 l2.500 2.500 M9.500 18.500 L12 21 l2.500-2.500 M5.500 9.500 L3 12 l2.500 2.500 M18.500 9.500 L21 12 l-2.500 2.500"/></svg><span>Posiziona</span></button>
+            <button type="button" class="ic" id="sGomma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19.500 L4 14.500 14 4.500 20 10.500 11 19.500 Z M9 9.500 l6 6 M11 19.500 h9"/></svg><span>Gomma</span></button>
+            <button type="button" class="ic" id="sSfondo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8 V4 h4 M16 4 h4 v4 M4 16 v4 h4 M16 20 h4 v-4"/><circle cx="12" cy="9.500" r="2.500"/><path d="M7.500 17 a4.500 4 0 0 1 9 0"/></svg><span>Elimina sfondo</span></button>
+            <button type="button" class="ic " id="sFusione"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Fusione</span></button>
+            <button type="button" class="ic" data-ritaglia><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 v14 h14 M3 7 h14 v14"/></svg><span>Ritaglia</span></button>
+            <button type="button" class="ic" data-modifica><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 v5 M6 13 v7 M12 4 v9 M12 17 v3 M18 4 v3 M18 11 v9"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="9" r="2"/></svg><span>Modifica</span></button>
+            <button type="button" class="ic" data-filtri><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><circle cx="8.5" cy="15" r="5"/><circle cx="15.5" cy="15" r="5"/></svg><span>Filtri</span></button>
+            <label class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="9" cy="10" r="1.700"/><path d="M4 17 l5-4 3.500 2.500 4-4 4 3.500"/></svg><span>Aggiungi</span><input type="file" data-aggiungi accept="image/*" multiple></label>
+            <button type="button" class="ic" data-disegna><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 L10.5 12.5 M8.5 13 a3.2 3.2 0 0 1 3 3.5 c0 2.5-3 3.5-7.5 3 1.5-1 1.2-2 1.4-3.5 A3.2 3.2 0 0 1 8.5 13 Z"/></svg><span>Disegna</span></button>
+            <button type="button" class="ic" data-testo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5 V5 h14 v2.5 M12 5 v14 M9 19 h6"/></svg><span>Testo</span></button>
+        </nav>
+        <!-- opzioni dello strumento aperto: si abbassano toccando il nome in basso o l'immagine, toccando il nome si riaprono -->
+        <section class="pn" id="t-posiziona" hidden>
+            <div class="op"><div class="op-in">
+            <div class="quattro"><button type="button" class="ic " id="pAdatta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span>Adatta</span></button><button type="button" class="ic " id="pRiempi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 H4 v5 M15 4 h5 v5 M9 20 H4 v-5 M15 20 h5 v-5 M4 4 l5.500 5.500 M20 4 l-5.500 5.500 M4 20 l5.500-5.500 M20 20 l-5.500-5.500"/></svg><span>Riempi</span></button><button type="button" class="ic " id="pCentra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3 v5 M12 16 v5 M3 12 h5 M16 12 h5"/></svg><span>Centra</span></button><button type="button" class="ic " id="pProp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="1.500"/><path d="M8 12 h8 M10 10 L8 12 l2 2 M14 10 l2 2-2 2"/></svg><span>Proporzioni originali</span></button></div>
+            <label class="cu"><span>Rotazione</span><input type="range" id="giro" min="-180" max="180" value="0"><b id="giroV">0°</b></label>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Posiziona</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-fusione" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips" id="fusioni"></div>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Fusione</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-ritaglia" hidden>
+            <div class="op"><div class="op-in">
+            <div class="tre"><button type="button" class="ic " id="r90"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 a7 7 0 1 1 -2.200-5.100 M17.500 3 v4.200 h-4.200"/></svg><span>Ruota 90°</span></button><button type="button" class="ic " id="rSpO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 v18" stroke-dasharray="2.500 2.500"/><path d="M9 7 L3.500 17 H9 Z M15 7 l5.500 10 H15 Z"/></svg><span>Specchia ↔</span></button><button type="button" class="ic " id="rSpV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 h18" stroke-dasharray="2.500 2.500"/><path d="M7 9 L17 3.500 V9 Z M7 15 l10 5.500 V15 Z"/></svg><span>Specchia ↕</span></button></div>
+            <div class="chips" id="prop"></div>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Ritaglia</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <!-- Modifica: icone di js/baldbrush.js; Struttura e Vignettatura mostrano sotto le loro voci. Filtri (classe "fisso") sta nello spazio della barra e non si abbassa -->
+        <section class="pn basso" id="t-modifica" hidden>
+            <div class="op"><div class="op-in">
+            <div class="voci" id="mVoci"></div>
+            <div class="chips" id="mSotto" hidden></div>
+            <label class="cu" id="mCursore"><span></span><input type="range"><b></b></label>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Modifica</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn basso fisso" id="t-filtri" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips filtri" id="filtri"></div>
+            <label class="cu"><span>Intensità</span><input type="range" id="fInt" min="0" max="100"><b id="fIntV"></b></label>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><b class="cf-n">Filtri</b><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-disegna" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips" id="dForma"></div>
+            <div class="campioni" id="dColore"></div>
+            <label class="cu"><span>Grandezza</span><input type="range" id="dGrande" min="2" max="160" step="1"><b id="dGrandeV"></b></label>
+            <label class="cu"><span>Morbidezza</span><input type="range" id="dMorbida" min="0" max="100" step="5"><b id="dMorbidaV"></b></label>
+            <label class="cu"><span>Opacità</span><input type="range" id="dForza" min="5" max="100" step="5"><b id="dForzaV"></b></label>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Disegna</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-testo" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips schede" id="xSchede"></div>
+            <div class="op-in2" id="xArea"></div>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Testo</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-colore" hidden>
+            <div class="op"><div class="op-in">
+            <div class="campioni" id="cColori"></div>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Colore</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-gomma" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips" id="gModo"></div>
+            <label class="cu"><span>Grandezza</span><input type="range" id="gGrande" min="4" max="200"><b id="gGrandeV"></b></label>
+            <label class="cu"><span>Morbidezza</span><input type="range" id="gMorbida" min="0" max="100" step="5"><b id="gMorbidaV"></b></label>
+            <button type="button" class="btn" id="gTutto">Ripristina tutto</button>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Gomma</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-sfondo" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips" id="fScelte"></div>
+            <button type="button" class="btn" id="fInverti" aria-pressed="false" hidden>Inverti</button>
+            <p class="testo" id="fStato" role="status"></p>
+            <progress id="fBarra" max="1" aria-label="Avanzamento" hidden></progress>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Elimina sfondo</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+        <section class="pn" id="t-tela" hidden>
+            <div class="op"><div class="op-in">
+            <div class="campioni" id="telaColori"></div>
+            <button type="button" class="btn" id="misure">Cambia le misure</button>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Tela</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
+    </div>
+</div>
+
+<!-- ---------- Setup ---------- -->
+<div class="pag" id="p-setup" hidden>
+    <header class="testata"><div class="box head"><span class="logo"><span class="logo-1">bald</span><span class="logo-2">brush</span></span><button type="button" class="tondino" data-setup aria-label="Setup" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.38 4.98 L10.50 2.52 L13.50 2.52 L13.62 4.98 L15.82 5.89 L17.64 4.23 L19.77 6.36 L18.11 8.18 L19.02 10.38 L21.48 10.50 L21.48 13.50 L19.02 13.62 L18.11 15.82 L19.77 17.64 L17.64 19.77 L15.82 18.11 L13.62 19.02 L13.50 21.48 L10.50 21.48 L10.38 19.02 L8.18 18.11 L6.36 19.77 L4.23 17.64 L5.89 15.82 L4.98 13.62 L2.52 13.50 L2.52 10.50 L4.98 10.38 L5.89 8.18 L4.23 6.36 L6.36 4.23 L8.18 5.89 Z"/></svg></button></div></header>
+    <main>
+        <div class="box"><div class="section-title">Lingua</div><div class="due" id="lingua"><button type="button" class="btn" data-l="en" lang="en">English</button><button type="button" class="btn" data-l="it" lang="it">Italiano</button></div></div>
+        <div class="box"><button type="button" class="btn largo" id="tutorial">Tutorial</button></div>
+        <div class="box"><div class="section-title">Memoria</div><p class="testo" id="memo"></p><p class="testo">Foto e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.</p></div>
+        <div class="box" id="installa" hidden><div class="section-title">Installa bald brush</div><button type="button" class="btn largo" id="bInstalla">Installa</button><div class="status" id="stInstalla" role="status"></div></div>
+        <div class="box"><div class="section-title">Versione e crediti</div><p class="testo"><b>bald brush</b> <span data-versione></span><br>Spennellato da <b>baldofabioscotti</b></p><p class="testo">Caratteri: Montserrat, Oswald, Anton, Bebas Neue, Playfair Display, Lobster, Pacifico, Caveat, Permanent Marker, Bangers, Righteous, Special Elite. <a href="font/LICENZE.txt" target="_blank" rel="noopener">Licenze</a></p><p class="testo">Elimina sfondo: MODNet, Silueta (U-2-Net), ONNX Runtime.</p></div>
+    </main>
+</div>
+
+<div class="avviso" id="avviso" role="status" hidden></div>
+<div class="attesa" id="attesa" role="status" hidden><i></i><span></span></div>
+
+<script src="js/brushdb.js?v=1.00.012"></script>
+<script src="js/brushdoc.js?v=1.00.012"></script>
+<script src="js/brushcolore.js?v=1.00.012"></script>
+<script src="js/brushtratto.js?v=1.00.012"></script>
+<script src="js/brushgomma.js?v=1.00.012"></script>
+<script src="js/brushsfondo.js?v=1.00.012"></script>
+<script src="js/brushdisegna.js?v=1.00.012"></script>
+<script src="js/brushtesto.js?v=1.00.012"></script>
+<script src="js/brushtela.js?v=1.00.012"></script>
+<script src="js/brushlingua.js?v=1.00.012"></script>
+<script src="js/baldbrush.js?v=1.00.012"></script>
+</body>
+</html>
