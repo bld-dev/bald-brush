@@ -15,6 +15,7 @@ var FILE = [
     'css/base.css',
     'css/caratteri.css',
     'css/manuale.css',
+    'css/sky.css',
     'css/splashbrush.css',
     'font/anton.woff2',
     'font/bangers.woff2',

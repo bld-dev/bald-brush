@@ -1,20 +1,20 @@
 /* splashbrush.css - schermata iniziale di bald brush (splashbrush.html). */
-html { background: #07111a; }
+html { background: #15466c; }
 body { position: fixed; inset: 0; margin: 0; padding: 0; overflow: hidden; background: none; animation: none; }
-.sp { position: absolute; inset: 0; overflow: hidden; opacity: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(75cqmax 42cqmax at 50% 50%, #17486d, #07111a); container-type: size; }
+.sp { position: absolute; inset: 0; overflow: hidden; opacity: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #15466c, #3a7aa3 62%, #1b4c6e); container-type: size; }
 /* .scena = parte centrale, in proporzione 756 x 1344: larga quanto lo schermo, oppure alta quanto lo schermo se questo e' largo.
    --u = un centesimo della sua larghezza */
 .scena { --u: min(1cqw, .5625cqh); position: relative; flex: none; width: calc(var(--u) * 100); height: calc(var(--u) * 177.778); pointer-events: none; }
 .disegno { position: absolute; left: 21%; top: calc(var(--u) * 62); width: 58%; height: auto; overflow: visible; filter: drop-shadow(0 0 calc(var(--u) * 3.4) rgba(135, 206, 250, .5)); }
 
-/* titolo come nelle altre pagine: "bald" bianco, "brush" nel riquadro luminoso; le lettere poggiano sulla stessa linea */
-.titolo { --tg-size: .6; position: absolute; left: 0; right: 0; top: calc(var(--u) * 28); display: flex; justify-content: center; align-items: flex-end; gap: .15em; font-size: calc(var(--u) * 12.6); line-height: 1; }
+/* titolo come nelle altre pagine: "bald" bianco, "brush" azzurro; le lettere poggiano sulla stessa linea */
+.titolo { position: absolute; left: 0; right: 0; top: calc(var(--u) * 28); display: flex; justify-content: center; align-items: flex-end; gap: .24em; font-size: calc(var(--u) * 12.6); line-height: 1; }
 .titolo svg { display: block; height: auto; fill: currentColor; }
-.titolo .logo-1 { position: relative; z-index: 1; margin-bottom: .285em; color: #fff; }                /* .285 = spazio sotto + bordo di "brush" */
-.titolo .logo-2 { color: #87cefa; background: #0b1016; border: .045em solid #87cefa; border-radius: .23em; padding: .16em .2em .24em; }
+.titolo .logo-1 { position: relative; z-index: 1; color: #fff; }
+.titolo .logo-2 { padding: 0; color: #8fd0ff; background: none; border: 0; box-shadow: none; }
 
-.carica { position: absolute; left: 18%; width: 64%; top: calc(var(--u) * 160); height: calc(var(--u) * 3.3); box-sizing: border-box; padding: calc(var(--u) * .55); border: calc(var(--u) * .35) solid #a9def8; border-radius: 99px; background: rgba(10, 42, 78, .5); box-shadow: 0 0 calc(var(--u) * 2) rgba(135, 206, 250, .45); }
-.carica i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #12dcf5, #63f7b4); box-shadow: 0 0 calc(var(--u) * 1.8) rgba(60, 240, 220, .8); }
+.carica { position: absolute; left: 18%; width: 64%; top: calc(var(--u) * 160); height: calc(var(--u) * 3.3); box-sizing: border-box; padding: calc(var(--u) * .55); border: calc(var(--u) * .3) solid rgba(255, 255, 255, .35); border-radius: 99px; background: rgba(5, 20, 34, .3); }
+.carica i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #8fd0ff, #ffffff); }
 
 .firma { position: absolute; left: 0; right: 0; top: min(calc(var(--u) * 168.8), calc(50cqh + var(--u) * 76.4)); text-align: center; color: #fff; font: 500 calc(var(--u) * 2.9)/1.2 var(--g-body-font); }
 .firma div + div { margin-top: calc(var(--u) * 3.9); }

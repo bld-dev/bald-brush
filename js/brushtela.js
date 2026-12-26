@@ -14,7 +14,7 @@
     'use strict';
     var B = w.Brush, T = B.Tela = {}, box, tela, sopra, dpr = 1, LW = 0, LH = 0;
     var v = { z: 1, x: 0, y: 0 };        /* inquadratura: punto dello schermo = punto della tela * z + (x, y) */
-    var BORDO = 14, MANI = 24, SOGLIA = 7, AZZURRO = '#87cefa', TAU = Math.PI * 2;
+    var BORDO = 14, MANI = 24, SOGLIA = 7, AZZURRO = '#8fd0ff', TAU = Math.PI * 2;
     var guide = { x: false, y: false };
     /* mentre si ritaglia: { x, y, w, h, r, W, H, l }   r = proporzione fissa oppure 0; W H = misure intere; l = livello, null = tutta l'immagine */
     T.ritaglio = null;
@@ -102,7 +102,7 @@
         var P = B[T.pennello], p = T.punta, r = P.grande / 2;
         if (T.prova) {
             p = { x: LW / 2, y: Math.max(116, LH * .33) }; var mor = P.forma && P.forma !== 'pennello' ? 0 : P.morbida, m = Math.max(r + 16, 46);
-            s.fillStyle = 'rgba(11,16,22,.82)'; s.beginPath(); if (s.roundRect) s.roundRect(p.x - m, p.y - m, 2 * m, 2 * m, 18); else s.rect(p.x - m, p.y - m, 2 * m, 2 * m); s.fill(); s.lineWidth = 1; s.strokeStyle = 'rgba(135,206,250,.5)'; s.stroke();
+            s.fillStyle = 'rgba(12,34,56,.85)'; s.beginPath(); if (s.roundRect) s.roundRect(p.x - m, p.y - m, 2 * m, 2 * m, 18); else s.rect(p.x - m, p.y - m, 2 * m, 2 * m); s.fill(); s.lineWidth = 1; s.strokeStyle = 'rgba(135,206,250,.5)'; s.stroke();
             s.globalAlpha = (P.forza || 100) / 100; s.drawImage(B.Disegno.timbro(mor, P.colore || '#ffffff'), p.x - r, p.y - r, 2 * r, 2 * r); s.globalAlpha = 1;
         }
         if (!p) return; s.beginPath(); s.arc(p.x, p.y, r, 0, TAU); s.lineWidth = 3.5; s.strokeStyle = 'rgba(11,16,22,.7)'; s.stroke(); s.lineWidth = 1.5; s.strokeStyle = '#fff'; s.stroke();
@@ -138,7 +138,7 @@
     }
     T.centro = function () { return { x: LW / 2, y: LH / 2 }; };
     function lati(A) { return [[0, 1, 'a'], [1, 2, 'd'], [2, 3, 'b'], [3, 0, 's']].map(function (q) { return { k: q[2], x: (A.v[q[0]].x + A.v[q[1]].x) / 2, y: (A.v[q[0]].y + A.v[q[1]].y) / 2 }; }); }
-    function tondo(s, p, r) { s.beginPath(); s.arc(p.x, p.y, r, 0, TAU); s.fillStyle = '#0b1016'; s.fill(); s.lineWidth = 2.5; s.stroke(); }
+    function tondo(s, p, r) { s.beginPath(); s.arc(p.x, p.y, r, 0, TAU); s.fillStyle = '#0c2238'; s.fill(); s.lineWidth = 2.5; s.stroke(); }
     function disegnaScelta(s) {
         s.lineWidth = 1.5; s.strokeStyle = '#ffd60a';
         if (guide.x) { s.beginPath(); s.moveTo(B.doc.w / 2 * v.z + v.x, 0); s.lineTo(B.doc.w / 2 * v.z + v.x, LH); s.stroke(); }
@@ -152,7 +152,7 @@
         s.beginPath(); s.moveTo(A.base.x, A.base.y); s.lineTo(A.g.x, A.g.y); s.stroke();
         lati(A).forEach(function (p) {   /* barrette sui lati */
             if ((/[ab]/.test(p.k) ? A.a : A.b) < MANI) return; s.save(); s.translate(p.x, p.y); s.rotate(l.rot + (/[sd]/.test(p.k) ? TAU / 4 : 0));
-            s.beginPath(); if (s.roundRect) s.roundRect(-11, -5, 22, 10, 5); else s.rect(-11, -5, 22, 10); s.fillStyle = '#0b1016'; s.fill(); s.lineWidth = 2.5; s.stroke(); s.restore();
+            s.beginPath(); if (s.roundRect) s.roundRect(-11, -5, 22, 10, 5); else s.rect(-11, -5, 22, 10); s.fillStyle = '#0c2238'; s.fill(); s.lineWidth = 2.5; s.stroke(); s.restore();
         });
         A.v.forEach(function (p) { tondo(s, p, 7); }); tondo(s, A.g, 8);
     }
@@ -343,7 +343,7 @@
         var c = T.ritaglio, x = c.x, y = c.y, W = c.w, H = c.h, i, gr = grana(), L = Math.min(22 / gr.x, W / 3), N = Math.min(22 / gr.y, H / 3);
         function vai(a, b) { var p = suSchermo(a, b); s.moveTo(p.x, p.y); } function linea(a, b) { var p = suSchermo(a, b); s.lineTo(p.x, p.y); }
         function bordo() { vai(x, y); linea(x + W, y); linea(x + W, y + H); linea(x, y + H); s.closePath(); }
-        s.fillStyle = 'rgba(8,12,17,.72)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
+        s.fillStyle = 'rgba(5,20,34,.68)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
         s.strokeStyle = 'rgba(255,255,255,.4)'; s.lineWidth = 1; s.beginPath();
         for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
         s.stroke(); s.strokeStyle = AZZURRO; s.lineWidth = 2; s.beginPath(); bordo(); s.stroke();
