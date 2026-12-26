@@ -401,12 +401,12 @@
     /* mostra solo i comandi che servono in quel momento */
     function pannelloMaschera() {
         if (!ma) return; var o = ma.occupata, vuota = MK.vuota(), correggi = ma.cosa === 'oggetto' || !vuota;
-        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova;
+        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova; $('kMigliora').hidden = !MK.migliorabile();
         premi($('kModo'), MK.modo); premi($('kVerso'), MK.recupera ? 'si' : 'no'); T.pennello = correggi && !o ? 'Maschera' : null; T.fermo = !T.pennello;
         $('t-maschera').querySelectorAll('.op button').forEach(function (b) { b.disabled = o; }); $('t-maschera').querySelector('[data-si]').disabled = o || vuota;
     }
     function erroreMaschera(e) {
-        console.error(e); statoMaschera(e.tipo === 'rete' ? 'Scaricamento non riuscito: controlla la connessione e riprova' : e.tipo === 'niente' ? 'Qui non ho trovato nessun oggetto' : 'Su questo dispositivo non è riuscito: forse la memoria non basta', undefined, true);
+        if (!/^(niente|grande|peggio)$/.test(e.tipo)) console.error(e); statoMaschera(e.tipo === 'rete' ? 'Scaricamento non riuscito: controlla la connessione e riprova' : e.tipo === 'niente' ? 'Qui non ho trovato nessun oggetto' : e.tipo === 'grande' ? 'L\'oggetto occupa già quasi tutta la foto: da vicino non cambia' : e.tipo === 'peggio' ? 'Non sono riuscito a migliorarla: la selezione resta com\'era' : 'Su questo dispositivo non è riuscito: forse la memoria non basta', undefined, true);
     }
     /* i file ci sono gia': si prepara prima del primo tocco, senza farlo vedere. Un errore qui si ripresenta, e si mostra, col tocco */
     function scalda(q) { if (ma === q) MK.prepara(function () {}).catch(function () {}); }
@@ -443,6 +443,7 @@
         catch (e) { if (ma === q && e.tipo !== 'fermato') erroreMaschera(e); }
         if (ma === q) q.occupata = false;
     };
+    $('kMigliora').addEventListener('click', function () { MK.migliora(); });
     MK.suCambio = function () { if (ma) { pannelloMaschera(); aggiorna(); } };
     scelte($('kModo'), [['tocchi', 'Tocchi'], ['pennello', 'Pennello']], 'tocchi', async function (v) {
         var q = ma; MK.modo = v; if (v === 'pennello') statoMaschera(''); pannelloMaschera(); T.ridisegna(); if (v !== 'tocchi') return;

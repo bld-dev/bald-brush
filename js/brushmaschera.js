@@ -100,7 +100,8 @@
 
     /* m0 = maschera di partenza, m1 = con le correzioni finite, m = con anche quella in corso */
     function copia(da, a) { var x = a.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, a.width, a.height); if (da) { x.imageSmoothingQuality = 'high'; x.drawImage(da, 0, 0, a.width, a.height); } }
-    function rifai() { var a = M.attiva; copia(a.m0, a.m1); a.passate.forEach(function (p) { applica(p, a.m1); }); copia(a.m1, a.m); a.sfumata = null; }
+    /* una correzione migliorata (sopra) prende il posto di quella prima, che resta nell'elenco per poter annullare */
+    function rifai() { var a = M.attiva; copia(a.m0, a.m1); a.passate.forEach(function (p, i) { var q = a.passate[i + 1]; if (!q || !q.sopra) applica(p, a.m1); }); copia(a.m1, a.m); a.sfumata = null; }
     function nuova(p) { var a = M.attiva, t = new B.Tratto(a.m.width, a.m.height, p.rx * a.k, p.ry * a.k, p.mor, '#ffffff'); return t; }
     function inMasc(l) { var k = M.attiva.k; return l.map(function (q) { return { x: q.x * k, y: q.y * k }; }); }
     function applica(p, dove, t) {
@@ -165,20 +166,70 @@
             if (M.attiva !== a) throw errore('fermato', ''); avviso(null); await guida(a);
             await l.chiedi({ k: 'avvia', modulo: l.indirizzo(d[0], 'text/javascript'), colla: l.indirizzo(d[1], 'text/javascript'), wasm: l.indirizzo(d[2], 'application/wasm'), modello: d[3] }, [d[3]]);
             var k = Math.min(1, 1024 / Math.max(a.m.width, a.m.height)), c = B.canvas(a.m.width * k, a.m.height * k), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(M.foto(), 0, 0, c.width, c.height);
-            var f = pixel(c); await l.chiedi({ k: 'foto', pixel: f.data, w: f.width, h: f.height }, [f.data.buffer]);
+            var f = pixel(c); await l.chiedi({ k: 'foto', pixel: f.data, w: f.width, h: f.height }, [f.data.buffer]); a.vista = '';
         })();
         p.catch(function () { if (a.pronto === p) a.pronto = null; }); return p;
     };
     M.suTocco = async function (fai) { await fai(); };               /* js/baldbrush.js ci mette intorno messaggi ed errori */
-    /* il tocco p: partendo da niente i tocchi formano insieme un oggetto solo; se c'e' gia' una maschera, l'oggetto toccato si aggiunge o si toglie */
-    function tocca(p) {
-        var a = M.attiva, insieme = !a.piena && a.passate.every(function (q) { return q.tocco; }), l = insieme ? a.passate.concat(p) : [p]; if (insieme && !p.rec && !a.passate.length) return;
-        a.conto = true;
+    /* prepara la vista per il modello: z = riquadro { x, y, w, h } in pixel dell'immagine, visto da vicino; null = tutta la foto */
+    async function guarda(a, z) {
+        var k = z ? [z.x, z.y, z.w, z.h].join() : ''; if (a.vista === k) return; a.vista = null;
+        var q = z || { x: 0, y: 0, w: a.W, h: a.H }, r = Math.min(z ? 4 : 1, 1024 / Math.max(q.w, q.h)), c = B.canvas(q.w * r, q.h * r), x = c.getContext('2d', { willReadFrequently: true }), l = a.l && B.livello(a.l), sx = c.width / q.w, sy = c.height / q.h;
+        x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        if (!z) x.drawImage(M.foto(), 0, 0, c.width, c.height);
+        else if (l) x.drawImage(B.resa(Object.assign({}, l, { id: '-', reg: null, zone: null }), true), -q.x * sx, -q.y * sy, a.W * sx, a.H * sy); else B.disegna(x, sx, -q.x * sx, -q.y * sy, true);
+        var f = pixel(c), g = z && f.data.slice(); await a.lav.chiedi({ k: 'foto', pixel: f.data, w: f.width, h: f.height }, [f.data.buffer]);
+        if (z) await a.lav.chiedi({ k: 'guida', g: 1, pixel: g, W: f.width, H: f.height }, [g.buffer]); a.vista = k;
+    }
+    /* cerca l'oggetto indicato dai tocchi l; z come sopra -> { c: maschera, coperto } */
+    async function cerca(a, l, insieme, z) {
+        await guarda(a, z); if (M.attiva !== a) throw errore('fermato', ''); var q = z || { x: 0, y: 0, w: a.W, h: a.H };
+        function tra(v) { return Math.min(1, Math.max(0, v)); }
+        var r = await a.lav.chiedi({ k: 'tocchi', g: z ? 1 : 0, tratti: l.map(function (p) { return { brushMode: insieme && !p.rec ? 2 : 1, point: p.punti.map(function (u) { return { x: tra((u.x - q.x) / q.w), y: tra((u.y - q.y) / q.h) }; }), isCompleted: true }; }) });
+        if (M.attiva !== a) throw errore('fermato', ''); if (!z) return { c: inCanvas(a, r.m), coperto: r.coperto };
+        var k = Math.min(4, 1024 / Math.max(q.w, q.h)), p = B.canvas(q.w * k, q.h * k), o = B.canvas(a.m.width, a.m.height), x = o.getContext('2d'); p.getContext('2d').putImageData(new ImageData(r.m, p.width, p.height), 0, 0);
+        x.imageSmoothingQuality = 'high'; x.drawImage(p, q.x * a.k, q.y * a.k, q.w * a.k, q.h * a.k); return { c: o, coperto: r.coperto };
+    }
+    /* riquadro attorno all'oggetto gia' trovato (m) e ai tocchi, con un po' di margine. Contano solo le parti della maschera che toccano il dito */
+    function attorno(a, m, l) {
+        var k = 256 / Math.max(a.W, a.H), c = B.canvas(a.W * k, a.H * k), W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0, W, H);
+        var d = x.getImageData(0, 0, W, H).data, visti = new Uint8Array(W * H), pila = [], x0 = W, y0 = H, x1 = -1, y1 = -1;
+        function conta(X, Y) { if (X < x0) x0 = X; if (Y < y0) y0 = Y; if (X > x1) x1 = X; if (Y > y1) y1 = Y; }
+        l.forEach(function (p) { p.punti.forEach(function (u) { var X = Math.min(W - 1, Math.max(0, Math.floor(u.x * k))), Y = Math.min(H - 1, Math.max(0, Math.floor(u.y * k))); conta(X, Y); pila.push(X, Y); }); });
+        while (pila.length) {
+            var Y = pila.pop(), X = pila.pop(), i = Y * W + X; if (visti[i]) continue; visti[i] = 1; if (d[i * 4 + 3] < 128) continue; conta(X, Y);
+            if (X) pila.push(X - 1, Y); if (X < W - 1) pila.push(X + 1, Y); if (Y) pila.push(X, Y - 1); if (Y < H - 1) pila.push(X, Y + 1);
+        }
+        var w = (x1 - x0 + 1) / k, h = (y1 - y0 + 1) / k, g = Math.max(w, h) * .2 + 2 / k, s = Math.max(0, x0 / k - g), t = Math.max(0, y0 / k - g), z = { x: Math.round(s), y: Math.round(t) };
+        z.w = Math.round(Math.min(a.W, (x1 + 1) / k + g)) - z.x; z.h = Math.round(Math.min(a.H, (y1 + 1) / k + g)) - z.y; return z;
+    }
+    function dentro(z, p) { return p.punti.every(function (u) { return u.x >= z.x && u.y >= z.y && u.x <= z.x + z.w && u.y <= z.y + z.h; }); }
+    /* tocchi che formano un oggetto solo, senza ripetere quelli migliorati */
+    function diBase(l) { return l.filter(function (q) { return !q.sopra; }); }
+    /* fa partire un calcolo che aggiunge una correzione; intanto non si tocca altro */
+    function lancia(fai) {
+        var a = M.attiva; a.conto = true;
         M.suTocco(async function (avviso) {
-            await M.prepara(avviso); if (M.attiva !== a) throw errore('fermato', '');
-            var r = await a.lav.chiedi({ k: 'tocchi', tratti: l.map(function (q) { return { brushMode: insieme && !q.rec ? 2 : 1, point: q.punti.map(function (u) { return { x: Math.min(1, Math.max(0, u.x / a.W)), y: Math.min(1, Math.max(0, u.y / a.H)) }; }), isCompleted: true }; }) });
-            if (M.attiva !== a) throw errore('fermato', ''); if (r.coperto < .0002 && p.rec) throw errore('niente', '');
-            p.m = inCanvas(a, r.m); p.intera = insieme; a.passate.push(p); a.tolte = []; rifai();
+            await M.prepara(avviso); if (M.attiva !== a) throw errore('fermato', ''); var p = await fai(a); if (M.attiva !== a) throw errore('fermato', '');
+            a.passate.push(p); a.tolte = []; rifai();
         }).finally(function () { a.conto = false; if (M.attiva === a) M.suCambio(); });
     }
+    /* il tocco p: partendo da niente i tocchi formano insieme un oggetto solo; se c'e' gia' una maschera, l'oggetto toccato si aggiunge o si toglie.
+       Se l'oggetto e' gia' stato migliorato si continua a guardarlo da vicino */
+    function tocca(p) {
+        var a = M.attiva, prima = a.passate[a.passate.length - 1], insieme = !a.piena && a.passate.every(function (q) { return q.tocco; }), l = insieme ? diBase(a.passate).concat(p) : [p]; if (insieme && !p.rec && !prima) return;
+        lancia(async function () {
+            var z = insieme && prima && prima.zoom || null; if (z && !dentro(z, p)) z = attorno(a, prima.m, l);
+            var r = await cerca(a, l, insieme, z); if (r.coperto < .0002 && p.rec) throw errore('niente', ''); p.m = r.c; p.intera = insieme; p.zoom = z; return p;
+        });
+    }
+    /* Migliora: l'ultimo oggetto toccato si cerca di nuovo guardando solo la parte di foto che lo contiene, alla massima definizione */
+    M.migliorabile = function () { var a = M.attiva, p = a && a.passate[a.passate.length - 1]; return !!(p && p.tocco && !p.zoom); };
+    M.migliora = function () {
+        if (!M.migliorabile() || M.occupata()) return;
+        lancia(async function (a) {
+            var p = a.passate[a.passate.length - 1], l = p.intera ? diBase(a.passate) : [p], z = attorno(a, p.m, l); if (z.w * z.h > a.W * a.H * .8) throw errore('grande', '');
+            var r = await cerca(a, l, p.intera, z); if (r.coperto < .005) throw errore('peggio', ''); return { rec: p.rec, tocco: true, punti: p.punti, m: r.c, intera: p.intera, zoom: z, sopra: true };
+        });
+    };
 })(window);

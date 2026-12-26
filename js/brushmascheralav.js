@@ -1,17 +1,18 @@
 /* brushmascheralav.js - calcoli delle maschere, in un lavoratore separato: la pagina non si blocca.
 
    Messaggi ricevuti da js/brushmaschera.js, ognuno con un numero "n" che torna nella risposta:
-     guida    { pixel, W, H }                       foto su cui rifinire i bordi, grande come la maschera da ottenere
+     guida    { pixel, W, H, g }                    foto su cui rifinire i bordi, grande come la maschera da ottenere
      rifinisci { m, w, h }                          maschera di partenza (un byte per punto), anche piu' piccola -> { m } grande come la guida
      avvia    { modulo, colla, wasm, modello }      modello che riconosce un oggetto da un tocco (MagicTouch di Google, MediaPipe)
      foto     { pixel, w, h }                       foto su cui toccare: la parte lenta, una volta sola
      tocchi   { tratti }                            -> { m, coperto }; tratti = [{ brushMode: 1 aggiungi | 2 togli, point: [{ x, y }], isCompleted }]
+   g = quale guida usare: 0 tutta la foto, 1 la parte vista da vicino.
    Risposta { n, ... } oppure { n, errore }.
 
    Rifinitura ("filtro guidato" a colori): in ogni zona piccola si cerca come passare dai colori della foto alla maschera, cosi' il bordo si
    sposta dove cambia davvero il colore. I conti si fanno su una copia ridotta, il risultato a misura intera. */
 'use strict';
-var G = null, motore = null, CALCOLO = 1024, EPS = 6e-4;
+var G = null, guide = [], motore = null, CALCOLO = 1024, EPS = 6e-4;
 
 /* media dei valori in un quadrato di raggio r: a -> b, con t di appoggio. Ai bordi conta solo i punti che ci sono */
 function media(a, b, t, w, h, r) {
@@ -41,7 +42,7 @@ function porta(m, w, h, W, H) {
 }
 function guida(d) {
     var W = d.W, H = d.H, p = d.pixel, k = Math.min(1, CALCOLO / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k)), n = w * h, c, x, y, i;
-    G = { W: W, H: H, w: w, h: h, p: p, I: [0, 1, 2].map(function () { return new Float32Array(n); }), r: 0 };
+    G = guide[d.g || 0] = { W: W, H: H, w: w, h: h, p: p, I: [0, 1, 2].map(function () { return new Float32Array(n); }), r: 0 };
     /* copia ridotta: media dei punti che cadono in ognuno */
     for (y = 0; y < h; y++) {
         var y0 = Math.floor(y * H / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * H / h));
@@ -99,7 +100,7 @@ function tocchi(tratti) {
 if (typeof self !== 'undefined') self.onmessage = async function (e) {
     var d = e.data, r = {};
     try {
-        if (d.k === 'guida') guida(d); else if (d.k === 'rifinisci') r = { m: rifinisci(d.m, d.w, d.h) }; else if (d.k === 'avvia') await avvia(d);
+        G = guide[d.g || 0]; if (d.k === 'guida') guida(d); else if (d.k === 'rifinisci') r = { m: rifinisci(d.m, d.w, d.h) }; else if (d.k === 'avvia') await avvia(d);
         else if (d.k === 'foto') motore.setImage(new ImageData(d.pixel, d.w, d.h)); else if (d.k === 'tocchi') r = tocchi(d.tratti);
         r.n = d.n; self.postMessage(r, r.m ? [r.m.buffer] : []);
     } catch (er) { self.postMessage({ n: d.n, errore: String(er && er.message || er).slice(0, 500) }); }

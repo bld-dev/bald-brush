@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.013',
+    versione: '1.00.014',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -137,6 +137,7 @@ window.MANUALE = {
                 ] },
                 { nome: [`Soggetto e Sfondo`, `Subject and Background`], testo: [`Cercano da soli, come in Elimina sfondo: <b>Generico</b> per quello che risalta di più, <b>Persona</b> per i ritratti.`, `They search by themselves, as in Remove background: <b>Generic</b> for what stands out most, <b>Person</b> for portraits.`] },
                 { nome: [`Oggetto`, `Object`], testo: [`Tocca l'oggetto, o passaci sopra il dito. Se manca un pezzo toccalo, se ce n'è uno in più scegli <b>Togli</b> e toccalo. La prima volta scarica circa 45 MB.`, `Tap the object, or run your finger over it. If a piece is missing tap it, if there is one too many choose <b>Remove</b> and tap it. The first time it downloads about 45 MB.`] },
+                { nome: [`Migliora selezione oggetto`, `Improve object selection`], testo: [`Compare dopo aver toccato un oggetto: lo analizza di nuovo guardandolo da vicino. Serve soprattutto con gli oggetti piccoli e richiede un po' più di tempo. Se prima era meglio, tocca <b>Annulla</b> in alto.`, `Appears after you tap an object: it analyses it again from up close. It helps most with small objects and takes a little longer. If it was better before, tap <b>Undo</b> at the top.`] },
                 { nome: [`Correggere`, `Correcting`], testo: [`Con <b>Pennello</b> dipingi a mano, con <b>Tocchi</b> aggiungi o togli un oggetto intero. <b>Bordo morbido</b> sfuma il passaggio tra la zona e il resto. Per correggerla più avanti, scegli la maschera e tocca di nuovo <b>Maschera</b>: lì trovi anche <b>Elimina la maschera</b>.`, `With <b>Brush</b> you paint by hand, with <b>Taps</b> you add or remove a whole object. <b>Soft edge</b> blends the area into the rest. To correct it later, select the mask and tap <b>Mask</b> again: <b>Delete mask</b> is there too.`] },
                 { nome: [`Più maschere`, `Several masks`], testo: [`Con <b>+ Nuova</b> ne aggiungi altre, fino a 8 per ogni livello e in Globale. <b>Tutto</b> torna alle regolazioni di tutta la foto.`, `With <b>+ New</b> you add more, up to 8 for each layer and in Global. <b>Everything</b> goes back to the adjustments for the whole photo.`] },
                 { nome: [`Disegnare dentro una maschera`, `Drawing inside a mask`], testo: [`Se nel progetto c'è almeno una maschera, in <b>Disegna</b> compare la scelta della zona: il disegno non esce da lì.`, `If the project has at least one mask, <b>Draw</b> lets you choose the area: the drawing stays inside it.`] }
