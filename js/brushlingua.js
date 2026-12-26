@@ -34,7 +34,12 @@
         'Elimina sfondo': 'Remove background', 'Generico': 'Generic', 'Persona': 'Person', 'Inverti': 'Invert', 'Avanzamento': 'Progress', 'Preparo…': 'Preparing…', 'Cerco il soggetto…': 'Finding the subject…', 'Scegli cosa tenere': 'Choose what to keep', 'Non ho trovato nessun soggetto': 'No subject found',
         'Scegli cosa tenere. La prima volta si scaricano fino a 60 MB, meglio con il Wi-Fi.': 'Choose what to keep. The first time up to 60 MB are downloaded, preferably over Wi-Fi.', 'Questo livello non ha uno sfondo da togliere': 'This layer has no background to remove',
         'Scaricamento non riuscito: controlla la connessione e riprova': 'Download failed: check your connection and try again', 'Su questo dispositivo non è riuscito: forse la memoria non basta': 'It didn\'t work on this device: there may not be enough memory',
-        'Elimina sfondo: MODNet, Silueta (U-2-Net), ONNX Runtime.': 'Remove background: MODNet, Silueta (U-2-Net), ONNX Runtime.',
+        'Elimina sfondo e maschere: MODNet, Silueta (U-2-Net), ONNX Runtime, MagicTouch, MediaPipe.': 'Remove background and masks: MODNet, Silueta (U-2-Net), ONNX Runtime, MagicTouch, MediaPipe.',
+        /* maschere */
+        'Maschera': 'Mask', 'Tutto': 'Everything', '+ Nuova': '+ New', 'Soggetto': 'Subject', 'Oggetto': 'Object', 'Tocchi': 'Taps', 'Togli': 'Remove', 'Bordo morbido': 'Soft edge', 'Elimina la maschera': 'Delete mask', 'Ovunque': 'Anywhere', 'Come correggere': 'How to correct', 'Aggiungi o togli': 'Add or remove',
+        'Scegli cosa selezionare': 'Choose what to select', 'Scegli che soggetto cercare': 'Choose which subject to look for', 'Scegli che soggetto cercare. La prima volta si scaricano fino a 60 MB, meglio con il Wi-Fi.': 'Choose which subject to look for. The first time up to 60 MB are downloaded, preferably over Wi-Fi.',
+        'Tocca un oggetto, oppure passaci sopra il dito': 'Tap an object, or run your finger over it', 'Tocca un oggetto. La prima volta si scaricano circa 45 MB, meglio con il Wi-Fi.': 'Tap an object. The first time about 45 MB are downloaded, preferably over Wi-Fi.',
+        'Rifinisco i bordi…': 'Refining the edges…', 'Cerco l\'oggetto…': 'Finding the object…', 'Preparo la foto…': 'Preparing the photo…', 'Qui non ho trovato nessun oggetto': 'No object found here', 'Nei livelli di testo le maschere non ci sono': 'Masks are not available on text layers',
         /* fusioni */
         'Normale': 'Normal', 'Moltiplica': 'Multiply', 'Scolora': 'Screen', 'Sovrapponi': 'Overlay', 'Luce soffusa': 'Soft light', 'Luce intensa': 'Hard light', 'Scurisci': 'Darken', 'Schiarisci': 'Lighten',
         'Colore schiarito': 'Colour dodge', 'Colore bruciato': 'Colour burn', 'Differenza': 'Difference', 'Esclusione': 'Exclusion', 'Tonalità': 'Hue', 'Saturazione': 'Saturation', 'Colore': 'Colour', 'Luminanza': 'Luminosity',
@@ -42,7 +47,7 @@
         'Sfondo': 'Background', 'Nessun livello': 'No layers', 'bloccato': 'locked', 'Nascondi': 'Hide', 'Mostra': 'Show', 'Trascina per cambiare ordine': 'Drag to reorder', 'Blocca': 'Lock', 'Sblocca': 'Unlock', 'Unisci sotto': 'Merge down',
         'Aggiungi un livello': 'Add a layer', 'Livello vuoto': 'Empty layer', 'Livello colorato': 'Colour layer',
         /* salvataggio */
-        'Formato': 'Format', 'Misure': 'Size', 'Qualità': 'Quality', 'Condividi': 'Share', 'Progetto con tutti i livelli': 'Project with all layers',
+        'Formato': 'Format', 'Calcolo la dimensione…': 'Working out the size…', 'Dimensione non disponibile': 'Size not available', 'Misure': 'Size', 'Qualità': 'Quality', 'Condividi': 'Share', 'Progetto con tutti i livelli': 'Project with all layers',
         'Mantiene le parti trasparenti e tutta la qualità.': 'Keeps transparency and full quality.', 'Pesa meno. Le parti trasparenti diventano bianche.': 'Smaller file. Transparent areas become white.',
         /* messaggi */
         'Prima scegli un livello': 'Select a layer first', 'Il livello è bloccato: sbloccalo dal pannello Livelli': 'The layer is locked: unlock it in the Layers panel', 'Per unirli, i due livelli devono essere visibili': 'Both layers must be visible to merge them',
@@ -63,7 +68,8 @@
         'il browser non ha proposto l\'installazione (app forse già installata, oppure browser non compatibile)': 'the browser did not offer installation (the app may already be installed, or the browser is not supported)'
     };
     var FORME = [
-        [/^Scarico, solo la prima volta… (\d+)%$/, 'Downloading, first time only… $1%'],
+        [/^Ci sono già (\d+) maschere: eliminane una$/, 'There are already $1 masks: delete one'],
+        [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Scarico, solo la prima volta… (\d+)%$/, 'Downloading, first time only… $1%'],
         [/^Foto ridotta a (.+) \(era (.+)\)$/, 'Photo reduced to $1 (was $2)'], [/^Le misure vanno da 1 a (\d+) pixel$/, 'Sizes go from 1 to $1 pixels'],
         [/^Progetti: (\d+) - spazio usato: (.+)$/, 'Projects: $1 - space used: $2'], [/^Progetti: (\d+)$/, 'Projects: $1']
     ];

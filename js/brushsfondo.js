@@ -28,13 +28,11 @@
     function errore(tipo, e) { var x = new Error(String(e && e.message || e)); x.tipo = tipo; return x; }
     async function deposito() { try { return await caches.open(DEPOSITO); } catch (e) { return null; } }
     /* true se quel modello e il motore sono gia' sul dispositivo */
-    S.pronto = async function (nome) {
-        var c = await deposito(), l = MOTORE.concat([MODELLI[nome].file]); if (!c) return false;
-        for (var f of l) if (!await c.match(f[0])) return false; return true;
-    };
+    S.salvati = async function (l) { var c = await deposito(); if (!c) return false; for (var f of l) if (!await c.match(f[0])) return false; return true; };
+    S.pronto = function (nome) { return S.salvati(MOTORE.concat([MODELLI[nome].file])); };
 
     /* scarica i file che mancano -> i loro dati, nello stesso ordine; avanza(parte da 0 a 1) solo se c'e' da scaricare */
-    async function prendi(l, segnale, avanza) {
+    async function prendi(l, segnale, avanza) {      /* usata anche da js/brushmaschera.js */
         var c = await deposito(), dati = [], manca = [], tot = 0, fatto = 0;
         for (var i = 0; i < l.length; i++) { var r = c && await c.match(l[i][0]); if (r) dati[i] = await r.arrayBuffer(); else { manca.push(i); tot += l[i][1]; } }
         for (var k of manca) {
@@ -49,7 +47,8 @@
         if (c) try { (await c.keys()).forEach(function (q) { if (/\/onnxruntime-web@/.test(q.url) && !MOTORE.some(function (f) { return f[0] === q.url; })) c.delete(q); }); } catch (e) {}      /* motori vecchi */
         return dati;
     }
-    function ingresso(i, m) {
+    S.prendi = prendi;
+    function ingresso(i, m) {            /* i = { bmp, w, h } */
         var W = m.lato, H = m.lato;
         if (!W) { var k = 512 / Math.min(i.w, i.h), giu = function (v) { return Math.max(32, Math.min(1536, Math.floor(v * k / 32 + .001) * 32)); }; W = giu(i.w); H = giu(i.h); }
         var c = B.canvas(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; x.drawImage(i.bmp, 0, 0, W, H); return x.getImageData(0, 0, W, H);
@@ -64,20 +63,24 @@
             lav.postMessage({ ort: u[0], colla: u[1], wasm: dati[2], modello: dati[3], pixel: foto.data, w: foto.width, h: foto.height, media: m.media, scala: m.scala });
         });
     }
-    /* trova il soggetto nell'immagine del livello -> id della maschera, null se non c'e' nessun soggetto.
-       prima = maschera che il livello aveva gia' (gomma): le parti cancellate restano cancellate. avviso(parte) = scaricamento, avviso(null) = calcolo.
-       Errori: e.tipo = 'rete', 'calcolo' o 'fermato' */
-    S.trova = async function (nome, img, prima, avviso) {
-        S.ferma(); var o = ora = { stop: new AbortController(), lav: null }, m = MODELLI[nome], i = B.immagine(img), r;
+    /* cerca il soggetto in un'immagine i = { bmp, w, h } -> { maschera (RGBA), W, H }, null se non c'e' nessun soggetto.
+       avviso(parte) = scaricamento, avviso(null) = calcolo. Errori: e.tipo = 'rete', 'calcolo' o 'fermato' */
+    S.cerca = async function (nome, i, avviso) {
+        S.ferma(); var o = ora = { stop: new AbortController(), lav: null }, m = MODELLI[nome], r;
         try {
             var dati = await prendi(MOTORE.concat([m.file]), o.stop.signal, function (p) { if (ora === o) avviso(p); });
             if (ora !== o) throw errore('fermato', ''); avviso(null); r = await calcola(o, m, dati, ingresso(i, m));
-            if (ora !== o) throw errore('fermato', ''); if (r.coperto < .01) return null;
-            var p = B.canvas(r.W, r.H); p.getContext('2d').putImageData(new ImageData(r.maschera, r.W, r.H), 0, 0);
-            var k = Math.min(1, LATO / Math.max(i.w, i.h)), c = B.canvas(i.w * k, i.h * k), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, c.width, c.height);
-            if (prima) { x.globalCompositeOperation = 'destination-in'; x.drawImage(B.immagine(prima).bmp, 0, 0, c.width, c.height); }
-            return B.registra(B.nuovoId(), c, null, false);
+            if (ora !== o) throw errore('fermato', ''); return r.coperto < .01 ? null : r;
         } catch (e) { throw ora === o ? e : errore('fermato', ''); } finally { if (ora === o) ora = null; }
+    };
+    /* trova il soggetto nell'immagine del livello -> id della maschera, null se non c'e' nessun soggetto.
+       prima = maschera che il livello aveva gia' (gomma): le parti cancellate restano cancellate */
+    S.trova = async function (nome, img, prima, avviso) {
+        var i = B.immagine(img), r = await S.cerca(nome, i, avviso); if (!r) return null;
+        var p = B.canvas(r.W, r.H); p.getContext('2d').putImageData(new ImageData(r.maschera, r.W, r.H), 0, 0);
+        var k = Math.min(1, LATO / Math.max(i.w, i.h)), c = B.canvas(i.w * k, i.h * k), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p, 0, 0, c.width, c.height);
+        if (prima) { x.globalCompositeOperation = 'destination-in'; x.drawImage(B.immagine(prima).bmp, 0, 0, c.width, c.height); }
+        return B.registra(B.nuovoId(), c, null, false);
     };
     /* maschera contraria a quella trovata: tiene lo sfondo e nasconde il soggetto. Quello che era gia' cancellato (prima) resta cancellato */
     S.inverti = function (masc, prima) {

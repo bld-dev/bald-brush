@@ -40,6 +40,8 @@ var FILE = [
     'js/brushdoc.js',
     'js/brushgomma.js',
     'js/brushlingua.js',
+    'js/brushmaschera.js',
+    'js/brushmascheralav.js',
     'js/brushsfondo.js',
     'js/brushsfondolav.js',
     'js/brushtela.js',

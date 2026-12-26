@@ -9,15 +9,20 @@
     G.inizia = function (nome) {
         var D = B.doc, k = Math.min(1, LATO / Math.max(D.w, D.h)), base = B.canvas(D.w * k, D.h * k), id = B.registra(B.nuovoId(), base, null, false);
         var l = B.nuovoLivello(nome, { img: id, w: base.width, h: base.height }, { tipo: 'disegno', sx: D.w / base.width, sy: D.h / base.height });
-        G.attiva = { id: l.id, base: base, tratto: B.canvas(base.width, base.height), fuori: B.canvas(base.width, base.height), passate: [], tolte: [], ora: null }; return l;
+        G.attiva = { id: l.id, base: base, clip: null, tratto: B.canvas(base.width, base.height), fuori: B.canvas(base.width, base.height), passate: [], tolte: [], ora: null }; return l;
     };
+    /* il disegno non esce dalla zona: c = canvas grande come il foglio, opaco dove si puo' disegnare; null = ovunque */
+    G.dentro = function (c) { var a = G.attiva; a.clip = c; aggiorna([0, 0, a.fuori.width, a.fuori.height]); };
+    G.foglio = function () { var b = G.attiva.base; return B.canvas(b.width, b.height); };
     /* chiude; se si e' disegnato qualcosa il livello prende l'immagine finita. Restituisce false se non c'e' niente da tenere */
     G.fine = function (l) {
         var a = G.attiva; G.attiva = null; if (!a || !l || !a.passate.length) return false;
         var r = null; a.passate.forEach(function (p) { var q = limiti(p); r = r ? [Math.min(r[0], q[0]), Math.min(r[1], q[1]), Math.max(r[2], q[2]), Math.max(r[3], q[3])] : q; });
         var x = Math.max(0, Math.floor(r[0])), y = Math.max(0, Math.floor(r[1])), W = Math.min(a.base.width, Math.ceil(r[2])) - x, H = Math.min(a.base.height, Math.ceil(r[3])) - y; if (W < 1 || H < 1) return false;
         var c = B.canvas(W, H); c.getContext('2d').drawImage(a.base, x, y, W, H, 0, 0, W, H);
-        l.x += (x + W / 2 - l.w / 2) * l.sx; l.y += (y + H / 2 - l.h / 2) * l.sy; l.w = W; l.h = H; l.img = B.registra(B.nuovoId(), c, null, false); return true;
+        l.x += (x + W / 2 - l.w / 2) * l.sx; l.y += (y + H / 2 - l.h / 2) * l.sy; l.w = W; l.h = H; l.img = B.registra(B.nuovoId(), c, null, false);
+        if (a.clip) { c = B.canvas(W, H); c.getContext('2d').drawImage(a.clip, x, y, W, H, 0, 0, W, H); l.masc = B.registra(B.nuovoId(), c, null, false); }      /* quello che esce si puo' recuperare con Gomma, Ripristina */
+        return true;
     };
     function limiti(p) {                 /* rettangolo occupato da un tratto */
         var X = p.punti.map(function (q) { return q.x; }), Y = p.punti.map(function (q) { return q.y; }), m = p.r * (p.forma === 'freccia' ? 6 : 1.5) + 3;
@@ -52,6 +57,7 @@
         var a = G.attiva, X = Math.max(0, Math.floor(r[0])), Y = Math.max(0, Math.floor(r[1])), W = Math.min(a.fuori.width, Math.ceil(r[2])) - X, H = Math.min(a.fuori.height, Math.ceil(r[3])) - Y; if (W <= 0 || H <= 0) return;
         var x = a.fuori.getContext('2d'); x.clearRect(X, Y, W, H); x.drawImage(a.base, X, Y, W, H, X, Y, W, H);
         if (a.ora) { x.globalAlpha = a.ora.forza; if (a.ora.t) a.ora.t.metti(x, [X, Y, W, H]); else x.drawImage(a.tratto, X, Y, W, H, X, Y, W, H); x.globalAlpha = 1; }
+        if (a.clip) { x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.globalCompositeOperation = 'destination-in'; x.drawImage(a.clip, 0, 0); x.restore(); }
     }
     function fissa(p) { var a = G.attiva, x = a.tratto.getContext('2d'); pulisci(a.tratto); traccia(x, p, 0); unisci(p); }
     function unisci(p) { var a = G.attiva, x = a.base.getContext('2d'); x.globalAlpha = p.forza; if (p.t) { p.t.metti(x); p.t = null; } else x.drawImage(a.tratto, 0, 0); x.globalAlpha = 1; pulisci(a.tratto); }

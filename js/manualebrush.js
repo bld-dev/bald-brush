@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.012',
+    versione: '1.00.013',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -127,6 +127,22 @@ window.MANUALE = {
             ]
         },
         {
+            titolo: [`Maschere`, `Masks`],
+            righe: [
+                { testo: [`Una maschera è una zona della foto con le sue regolazioni: per esempio lo sfondo più scuro e il viso più chiaro. Il pulsante <b>Maschera</b> si trova in basso dentro <b>Modifica</b> e <b>Filtri</b>, sia in Globale sia in Livelli.`, `A mask is an area of the photo with its own adjustments: for example a darker background and a brighter face. The <b>Mask</b> button is at the bottom inside <b>Adjust</b> and <b>Filters</b>, both in Global and in Layers.`] },
+                { passi: [`Regolare solo una zona`, `Adjusting only one area`], lista: [
+                    [`Apri <b>Modifica</b> o <b>Filtri</b> e tocca <b>Maschera</b>.`, `Open <b>Adjust</b> or <b>Filters</b> and tap <b>Mask</b>.`],
+                    [`Scegli <b>Soggetto</b>, <b>Sfondo</b> o <b>Oggetto</b>. La zona scelta si colora di rosa.`, `Choose <b>Subject</b>, <b>Background</b> or <b>Object</b>. The selected area turns pink.`],
+                    [`Conferma: la maschera compare in alto nel pannello, già scelta. Le regolazioni che fai adesso valgono solo lì.`, `Confirm: the mask appears at the top of the panel, already selected. The adjustments you make now apply only there.`]
+                ] },
+                { nome: [`Soggetto e Sfondo`, `Subject and Background`], testo: [`Cercano da soli, come in Elimina sfondo: <b>Generico</b> per quello che risalta di più, <b>Persona</b> per i ritratti.`, `They search by themselves, as in Remove background: <b>Generic</b> for what stands out most, <b>Person</b> for portraits.`] },
+                { nome: [`Oggetto`, `Object`], testo: [`Tocca l'oggetto, o passaci sopra il dito. Se manca un pezzo toccalo, se ce n'è uno in più scegli <b>Togli</b> e toccalo. La prima volta scarica circa 45 MB.`, `Tap the object, or run your finger over it. If a piece is missing tap it, if there is one too many choose <b>Remove</b> and tap it. The first time it downloads about 45 MB.`] },
+                { nome: [`Correggere`, `Correcting`], testo: [`Con <b>Pennello</b> dipingi a mano, con <b>Tocchi</b> aggiungi o togli un oggetto intero. <b>Bordo morbido</b> sfuma il passaggio tra la zona e il resto. Per correggerla più avanti, scegli la maschera e tocca di nuovo <b>Maschera</b>: lì trovi anche <b>Elimina la maschera</b>.`, `With <b>Brush</b> you paint by hand, with <b>Taps</b> you add or remove a whole object. <b>Soft edge</b> blends the area into the rest. To correct it later, select the mask and tap <b>Mask</b> again: <b>Delete mask</b> is there too.`] },
+                { nome: [`Più maschere`, `Several masks`], testo: [`Con <b>+ Nuova</b> ne aggiungi altre, fino a 8 per ogni livello e in Globale. <b>Tutto</b> torna alle regolazioni di tutta la foto.`, `With <b>+ New</b> you add more, up to 8 for each layer and in Global. <b>Everything</b> goes back to the adjustments for the whole photo.`] },
+                { nome: [`Disegnare dentro una maschera`, `Drawing inside a mask`], testo: [`Se nel progetto c'è almeno una maschera, in <b>Disegna</b> compare la scelta della zona: il disegno non esce da lì.`, `If the project has at least one mask, <b>Draw</b> lets you choose the area: the drawing stays inside it.`] }
+            ]
+        },
+        {
             titolo: [`Testo e fumetti`, `Text and speech bubbles`],
             righe: [
                 { passi: [`Aggiungere una scritta`, `Adding text`], lista: [
@@ -168,7 +184,7 @@ window.MANUALE = {
             righe: [
                 { testo: [`Tocca il pulsante con la freccia in giù. <b>Salva</b> mette l'immagine tra i file scaricati, <b>Condividi</b> la manda a un'altra app, se il telefono lo permette.`, `Tap the down arrow button. <b>Save</b> puts the image in your downloads, <b>Share</b> sends it to another app, if the phone allows it.`] },
                 { nome: [`PNG`, `PNG`], testo: [`Tiene tutta la qualità e le parti trasparenti.`, `Keeps full quality and the transparent parts.`] },
-                { nome: [`JPG`, `JPG`], testo: [`Pesa meno, con la qualità che scegli. Le parti trasparenti diventano bianche.`, `Smaller, with the quality you choose. Transparent parts turn white.`] },
+                { nome: [`JPG`, `JPG`], testo: [`Pesa meno, con la qualità che scegli: sotto il cursore leggi la dimensione del file. Le parti trasparenti diventano bianche.`, `Smaller, with the quality you choose: the file size is shown below the slider. Transparent parts turn white.`] },
                 { nome: [`Misure`, `Size`], testo: [`Intera, metà o un quarto per lato.`, `Full, half or a quarter per side.`] },
                 { nome: [`Esporta in un file`, `Export to a file`], testo: [`Salva il progetto con tutti i livelli in un file <b>.bldbrush</b>. Per riaprirlo, anche su un altro dispositivo, tocca <b>Importa</b> nella pagina dei progetti.`, `Saves the project with all its layers in a <b>.bldbrush</b> file. To reopen it, on another device too, tap <b>Import</b> on the projects page.`] }
             ]

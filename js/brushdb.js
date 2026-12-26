@@ -1,7 +1,7 @@
 /* brushdb.js - progetti salvati sul telefono (IndexedDB) e file di progetto.
 
    Memoria "baldbrush":
-     progetti   { id, nome, w, h, sfondo, reg, livelli, creato, modif, mini }     mini = anteprima per l'elenco
+     progetti   { id, nome, w, h, sfondo, reg, zone, livelli, creato, modif, mini }     mini = anteprima per l'elenco
      immagini   { prog, id, blob }                                           immagini dei livelli, una volta sola ciascuna
 
    File di progetto (.bldbrush): e' uno zip senza compressione con dentro progetto.json e le immagini. */
@@ -97,9 +97,9 @@
     B.nuovoId = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
 
     Db.esporta = async function (id) {
-        var p = await Db.leggi(id), l = await Db.immagini(id), usate = B.usate(p.livelli);
+        var p = await Db.leggi(id), l = await Db.immagini(id), usate = B.usate(p);
         l = l.filter(function (x) { return usate.indexOf(x.id) >= 0; });
-        var j = { formato: 'bald brush', versione: 1, valori: p.valori || 1, nome: p.nome, w: p.w, h: p.h, sfondo: p.sfondo, reg: p.reg || null, livelli: p.livelli, creato: p.creato, immagini: {} };
+        var j = { formato: 'bald brush', versione: 1, valori: p.valori || 1, nome: p.nome, w: p.w, h: p.h, sfondo: p.sfondo, reg: p.reg || null, zone: p.zone || null, livelli: p.livelli, creato: p.creato, immagini: {} };
         var file = l.map(function (x) { var n = 'immagini/' + x.id + '.' + (EST[x.blob.type] || 'png'); j.immagini[x.id] = { file: n, tipo: x.blob.type }; return { nome: n, blob: x.blob }; });
         file.unshift({ nome: 'progetto.json', blob: new Blob([JSON.stringify(j)]) });
         return { nome: p.nome, blob: await creaZip(file) };
@@ -115,14 +115,15 @@
             var x = j.immagini[k], u = z[x.file]; if (!u || !EST[x.tipo]) throw new Error('immagini');
             cambio[k] = B.nuovoId(); nuove.push({ id: cambio[k], blob: new Blob([u], { type: x.tipo }) });
         });
+        function nuova(m) { return cambio[m] || null; }
         var livelli = j.livelli.map(function (l) {
             if (!cambio[l.img]) throw new Error('immagini');
             return { id: B.nuovoId(), nome: String(l.nome || '').slice(0, 60), tipo: l.tipo === 'testo' && B.Testo.pulisci(l.txt) ? 'testo' : l.tipo === 'disegno' || l.tipo === 'colore' ? l.tipo : 'foto', col: l.tipo === 'colore' && /^#[0-9a-f]{6}$/i.test(l.col) ? l.col : null, txt: l.tipo === 'testo' ? B.Testo.pulisci(l.txt) : null, img: cambio[l.img], px: num(l.px, 0, 8192, 0), py: num(l.py, 0, 8192, 0), w: num(l.w, 1, 8192, 1), h: num(l.h, 1, 8192, 1),
                 x: num(l.x, -1e5, 1e5, 0), y: num(l.y, -1e5, 1e5, 0), sx: num(l.sx, -1e3, 1e3, 1) || 1, sy: num(l.sy, -1e3, 1e3, 1) || 1, rot: num(l.rot, -1e3, 1e3, 0),
-                op: num(l.op, 0, 1, 1), fus: B.FUSIONI.some(function (f) { return f[0] === l.fus; }) ? l.fus : 'source-over', vis: l.vis !== false, blocc: !!l.blocc, reg: regola(l.reg), masc: cambio[l.masc] || null };
+                op: num(l.op, 0, 1, 1), fus: B.FUSIONI.some(function (f) { return f[0] === l.fus; }) ? l.fus : 'source-over', vis: l.vis !== false, blocc: !!l.blocc, reg: regola(l.reg), masc: cambio[l.masc] || null, zone: B.pulisciZone(l.zone, nuova) };
         });
         var p = { id: id, nome: String(j.nome || 'Progetto').slice(0, 60), w: Math.round(num(j.w, 1, B.LATO, 1080)), h: Math.round(num(j.h, 1, B.LATO, 1080)),
-            sfondo: /^#[0-9a-f]{6}$/i.test(j.sfondo) ? j.sfondo : null, reg: regola(j.reg), valori: 2, livelli: livelli, creato: num(j.creato, 0, ora, ora), modif: ora, mini: null };
+            sfondo: /^#[0-9a-f]{6}$/i.test(j.sfondo) ? j.sfondo : null, reg: regola(j.reg), zone: (B.pulisciZone(j.zone, nuova) || []).filter(function (z) { return z.w; }), valori: 2, livelli: livelli, creato: num(j.creato, 0, ora, ora), modif: ora, mini: null };
         await Db.salva(p, nuove);
         return id;
     };

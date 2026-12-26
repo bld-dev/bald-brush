@@ -8,16 +8,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="css/base.css?v=1.00.012">
-<link rel="stylesheet" href="css/caratteri.css?v=1.00.012">
-<link rel="stylesheet" href="css/baldbrush.css?v=1.00.012">
-<script src="js/config.js?v=1.00.012"></script>
-<script src="js/base.js?v=1.00.012"></script>
+<link rel="stylesheet" href="css/base.css?v=1.00.013">
+<link rel="stylesheet" href="css/caratteri.css?v=1.00.013">
+<link rel="stylesheet" href="css/baldbrush.css?v=1.00.013">
+<script src="js/config.js?v=1.00.013"></script>
+<script src="js/base.js?v=1.00.013"></script>
 </head>
 <body data-pagina="progetti">
 
 <!-- baldbrush.html - bald brush: elenco dei progetti, schermata di lavoro e Setup, in una pagina sola.
-     Script: js/brushdb.js (memoria e file di progetto), brushdoc.js (livelli, disegno, annulla), brushcolore.js (colori, struttura, filtri), brushtratto.js (passata del pennello), brushgomma.js (gomma), brushsfondo.js e brushsfondolav.js (elimina sfondo), brushdisegna.js (disegno), brushtesto.js (testo e fumetti), brushtela.js (gesti),
+     Script: js/brushdb.js (memoria e file di progetto), brushdoc.js (livelli, disegno, annulla), brushcolore.js (colori, struttura, filtri), brushtratto.js (passata del pennello), brushgomma.js (gomma), brushmaschera.js e brushmascheralav.js (maschere), brushsfondo.js e brushsfondolav.js (elimina sfondo), brushdisegna.js (disegno), brushtesto.js (testo e fumetti), brushtela.js (gesti),
      brushlingua.js (inglese), baldbrush.js (schermate, strumenti, finestre).
      Comuni a tutte le pagine: css/base.css e js/base.js (dissolvenze, avviso di chiusura, installazione), js/config.js (nome e versione). -->
 
@@ -45,7 +45,7 @@
         <button type="button" class="q" id="ripeti" aria-label="Ripeti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5 l4 4 -4 4 M20 9 H10 a5.500 5.500 0 0 0 0 11 h4"/></svg></button>
         <button type="button" class="q pr" id="salva" aria-label="Salva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 v11 M7.500 11 l4.500 4.500 4.500-4.500 M4.500 19.500 h15"/></svg></button>
     </header>
-    <div class="scena" id="scena"><canvas id="tela" role="img" aria-label="Immagine"></canvas><canvas id="sopra" aria-hidden="true"></canvas><div class="prima" id="prima" hidden>Prima della modifica</div></div>
+    <div class="scena" id="scena"><canvas id="tela" role="img" aria-label="Immagine"></canvas><canvas id="sopra" aria-hidden="true"></canvas><div class="prima" id="prima" hidden>Prima della modifica</div><div class="prima" id="kPillola" hidden></div></div>
     <!-- parte bassa, sempre della stessa altezza: le opzioni degli strumenti si aprono sopra l'immagine senza spostarla -->
     <div class="sotto">
         <aside class="livelli" id="livelli" aria-label="Livelli" hidden>
@@ -106,23 +106,26 @@
         <!-- Modifica: icone di js/baldbrush.js; Struttura e Vignettatura mostrano sotto le loro voci. Filtri (classe "fisso") sta nello spazio della barra e non si abbassa -->
         <section class="pn basso" id="t-modifica" hidden>
             <div class="op"><div class="op-in">
+            <div class="chips zone" data-zone hidden></div>
             <div class="voci" id="mVoci"></div>
             <div class="chips" id="mSotto" hidden></div>
             <label class="cu" id="mCursore"><span></span><input type="range"><b></b></label>
             </div></div>
-            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Modifica</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Modifica</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="cf-m" data-maschera><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="12" cy="12" r="4.300" fill="currentColor"/></svg><span>Maschera</span></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
         </section>
         <section class="pn basso fisso" id="t-filtri" hidden>
             <div class="op"><div class="op-in">
+            <div class="chips zone" data-zone hidden></div>
             <div class="chips filtri" id="filtri"></div>
             <label class="cu"><span>Intensità</span><input type="range" id="fInt" min="0" max="100"><b id="fIntV"></b></label>
             </div></div>
-            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><b class="cf-n">Filtri</b><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><b class="cf-n">Filtri</b><button type="button" class="cf-m" data-maschera><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="12" cy="12" r="4.300" fill="currentColor"/></svg><span>Maschera</span></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
         </section>
         <section class="pn" id="t-disegna" hidden>
             <div class="op"><div class="op-in">
             <div class="chips" id="dForma"></div>
             <div class="campioni" id="dColore"></div>
+            <div class="chips" id="dZona" hidden></div>
             <label class="cu"><span>Grandezza</span><input type="range" id="dGrande" min="2" max="160" step="1"><b id="dGrandeV"></b></label>
             <label class="cu"><span>Morbidezza</span><input type="range" id="dMorbida" min="0" max="100" step="5"><b id="dMorbidaV"></b></label>
             <label class="cu"><span>Opacità</span><input type="range" id="dForza" min="5" max="100" step="5"><b id="dForzaV"></b></label>
@@ -151,6 +154,20 @@
             </div></div>
             <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Gomma</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
         </section>
+        <!-- Maschera: si apre sopra Modifica o Filtri e alla fine ci torna -->
+        <section class="pn" id="t-maschera" hidden>
+            <div class="op"><div class="op-in">
+            <div class="chips" id="kCosa"></div>
+            <div class="chips" id="kTipo" hidden></div>
+            <p class="testo" id="kStato" role="status"></p>
+            <progress id="kBarra" max="1" aria-label="Avanzamento" hidden></progress>
+            <div class="coppia" id="kCorreggi" hidden><div class="modo" id="kModo" role="group" aria-label="Come correggere"></div><div class="modo" id="kVerso" role="group" aria-label="Aggiungi o togli"></div></div>
+            <label class="cu" id="kPunta" hidden><span>Grandezza</span><input type="range" id="kGrande" min="4" max="200"><b id="kGrandeV"></b></label>
+            <label class="cu" id="kBordo" hidden><span>Bordo morbido</span><input type="range" id="kSfuma" min="0" max="100"><b id="kSfumaV"></b></label>
+            <button type="button" class="btn rosso" id="kElimina" hidden>Elimina la maschera</button>
+            </div></div>
+            <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Maschera</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
+        </section>
         <section class="pn" id="t-sfondo" hidden>
             <div class="op"><div class="op-in">
             <div class="chips" id="fScelte"></div>
@@ -178,23 +195,24 @@
         <div class="box"><button type="button" class="btn largo" id="tutorial">Tutorial</button></div>
         <div class="box"><div class="section-title">Memoria</div><p class="testo" id="memo"></p><p class="testo">Foto e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.</p></div>
         <div class="box" id="installa" hidden><div class="section-title">Installa bald brush</div><button type="button" class="btn largo" id="bInstalla">Installa</button><div class="status" id="stInstalla" role="status"></div></div>
-        <div class="box"><div class="section-title">Versione e crediti</div><p class="testo"><b>bald brush</b> <span data-versione></span><br>Spennellato da <b>baldofabioscotti</b></p><p class="testo">Caratteri: Montserrat, Oswald, Anton, Bebas Neue, Playfair Display, Lobster, Pacifico, Caveat, Permanent Marker, Bangers, Righteous, Special Elite. <a href="font/LICENZE.txt" target="_blank" rel="noopener">Licenze</a></p><p class="testo">Elimina sfondo: MODNet, Silueta (U-2-Net), ONNX Runtime.</p></div>
+        <div class="box"><div class="section-title">Versione e crediti</div><p class="testo"><b>bald brush</b> <span data-versione></span><br>Spennellato da <b>baldofabioscotti</b></p><p class="testo">Caratteri: Montserrat, Oswald, Anton, Bebas Neue, Playfair Display, Lobster, Pacifico, Caveat, Permanent Marker, Bangers, Righteous, Special Elite. <a href="font/LICENZE.txt" target="_blank" rel="noopener">Licenze</a></p><p class="testo">Elimina sfondo e maschere: MODNet, Silueta (U-2-Net), ONNX Runtime, MagicTouch, MediaPipe.</p></div>
     </main>
 </div>
 
 <div class="avviso" id="avviso" role="status" hidden></div>
 <div class="attesa" id="attesa" role="status" hidden><i></i><span></span></div>
 
-<script src="js/brushdb.js?v=1.00.012"></script>
-<script src="js/brushdoc.js?v=1.00.012"></script>
-<script src="js/brushcolore.js?v=1.00.012"></script>
-<script src="js/brushtratto.js?v=1.00.012"></script>
-<script src="js/brushgomma.js?v=1.00.012"></script>
-<script src="js/brushsfondo.js?v=1.00.012"></script>
-<script src="js/brushdisegna.js?v=1.00.012"></script>
-<script src="js/brushtesto.js?v=1.00.012"></script>
-<script src="js/brushtela.js?v=1.00.012"></script>
-<script src="js/brushlingua.js?v=1.00.012"></script>
-<script src="js/baldbrush.js?v=1.00.012"></script>
+<script src="js/brushdb.js?v=1.00.013"></script>
+<script src="js/brushdoc.js?v=1.00.013"></script>
+<script src="js/brushcolore.js?v=1.00.013"></script>
+<script src="js/brushtratto.js?v=1.00.013"></script>
+<script src="js/brushgomma.js?v=1.00.013"></script>
+<script src="js/brushsfondo.js?v=1.00.013"></script>
+<script src="js/brushmaschera.js?v=1.00.013"></script>
+<script src="js/brushdisegna.js?v=1.00.013"></script>
+<script src="js/brushtesto.js?v=1.00.013"></script>
+<script src="js/brushtela.js?v=1.00.013"></script>
+<script src="js/brushlingua.js?v=1.00.013"></script>
+<script src="js/baldbrush.js?v=1.00.013"></script>
 </body>
 </html>

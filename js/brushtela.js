@@ -6,6 +6,7 @@
                       le maniglie agli angoli lo ingrandiscono, quelle sui lati lo allungano cambiando le proporzioni;
                       fuori dal livello scelto le dita agiscono come in Globale
    Con gomma e disegno: un dito lavora, due dita ingrandiscono l'immagine
+   Con le maschere:   un dito tocca l'oggetto o dipinge la zona, due dita ingrandiscono
    Con filtri e colori: tenendo premuto si vede la foto senza la modifica in corso
    Due tocchi rapidi tolgono l'ingrandimento.
    La tela e' disegnata sul canvas #tela; maniglie, guide e ritaglio sul canvas #sopra. */
@@ -65,7 +66,8 @@
         B.componi(x, v.z * dpr, v.x * dpr, v.y * dpr);
         quadretti(x);
         var s = sopra.getContext('2d'); s.setTransform(dpr, 0, 0, dpr, 0, 0); s.clearRect(0, 0, LW, LH);
-        if (T.ritaglio) disegnaRitaglio(s); else if (T.pennello) disegnaPunta(s); else if (T.cornice) disegnaCornice(s); else disegnaScelta(s);
+        if (T.velo) disegnaVelo(s);
+        if (T.ritaglio) disegnaRitaglio(s); else if (T.pennello) disegnaPunta(s); else if (T.cornice) disegnaCornice(s); else if (!T.fermo) disegnaScelta(s);
     }
     /* quadretti sotto le parti trasparenti; un pixel piu' stretti della tela, se no ai bordi si vedrebbe una linea */
     var motivo = null, lato = 0;
@@ -85,7 +87,15 @@
         if (g.x < 12 || g.y < 12 || g.x > LW - 12 || g.y > LH - 12) { var h = q(0, b + 34); if (h.x > 12 && h.y > 12 && h.x < LW - 12 && h.y < LH - 12) { g = h; base = q(0, b); } }
         return { c: { x: cx, y: cy }, a: a, b: b, v: [q(-a, -b), q(a, -b), q(a, b), q(-a, b)], g: g, base: base };
     }
-    T.pennello = null;                   /* 'Gomma' o 'Disegno' mentre quello strumento e' aperto */
+    /* zona di una maschera, colorata sopra l'immagine: T.velo(x, z, ox, oy) la disegna in bianco su un canvas grande come lo schermo */
+    T.velo = null; var foglio = null;
+    T.fermo = false;                     /* true: le dita spostano solo la vista, non i livelli */
+    function disegnaVelo(s) {
+        foglio = foglio || B.canvas(1, 1); foglio.width = sopra.width; foglio.height = sopra.height; var x = foglio.getContext('2d'); T.velo(x, v.z * dpr, v.x * dpr, v.y * dpr);
+        x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ff2d6f'; x.fillRect(0, 0, foglio.width, foglio.height);
+        s.save(); s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = .5; s.drawImage(foglio, 0, 0); s.restore();
+    }
+    T.pennello = null;                   /* 'Gomma', 'Disegno' o 'Maschera' mentre quello strumento e' aperto */
     T.punta = null;                      /* cerchio che mostra la grandezza della punta: { x, y } sullo schermo, null = nascosto */
     T.prova = false;                     /* true mentre si regola la punta: la si mostra al centro, a grandezza e durezza vere */
     function disegnaPunta(s) {
@@ -172,6 +182,7 @@
         g = { tipo: '', da: p, mosso: false, v0: { x: v.x, y: v.y } };
         if (T.ritaglio) { g.tipo = 'ritaglia'; g.presa = presaRitaglio(p); g.r0 = Object.assign({}, T.ritaglio); return; }
         if (T.pennello) { g.tipo = 'gomma'; T.punta = p; var q0 = suFoto(p); B[T.pennello].giu(q0, q0.rx, q0.ry); T.ridisegna(); return; }
+        if (T.fermo) { g.tipo = 'vista'; return; }
         if (T.cornice) { g.presa = presaCornice(p); g.tipo = g.presa ? 'cornice' : 'vista'; if (!g.presa) lungo(true); return; }
         lungo(true);
         if (B.modo !== 'livelli') { g.tipo = 'vista'; return; }
@@ -193,7 +204,7 @@
     function dueDita() {
         var q = Array.from(dita.values()), m = { x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2 }, s = B.scelto(), prima = g;
         if (T.pennello) { B[T.pennello].lascia(); T.punta = null; }
-        if (T.ritaglio || T.pennello || T.cornice || B.modo !== 'livelli') { if (prima && prima.r0) Object.assign(T.ritaglio, prima.r0); g = { tipo: 'vista2', mosso: true }; }
+        if (T.ritaglio || T.pennello || T.cornice || T.fermo || B.modo !== 'livelli') { if (prima && prima.r0) Object.assign(T.ritaglio, prima.r0); g = { tipo: 'vista2', mosso: true }; }
         else {
             var l = prima && prima.l || (s && s.vis && !s.blocc && (dentro(s, m, 30) || dentro(s, q[0], 12)) ? s : null);
             g = l ? { tipo: 'livello2', l: l, l0: copia(l), mosso: true } : { tipo: 'vista2', mosso: true };
@@ -259,17 +270,17 @@
             var ora = Date.now();
             if (ora - ultimo.t < 320 && lontani(f.da, ultimo) < 30) { ultimo.t = 0; T.adatta(); return; }
             ultimo = { t: ora, x: f.da.x, y: f.da.y };
-            if (B.modo === 'livelli' && !T.cornice && !/^(ruota|scala|lato)$/.test(f.tipo)) scegli(sotto(f.da));
+            if (B.modo === 'livelli' && !T.cornice && !T.fermo && !/^(ruota|scala|lato)$/.test(f.tipo)) scegli(sotto(f.da));
         }
         T.ridisegna();
     }
     function scegli(l) { var id = l ? l.id : null; if (id === B.sel) return; B.sel = id; T.suScelta(); }
     /* punto dello schermo -> pixel dell'immagine del livello su cui si lavora, con la grandezza della punta */
     function suFoto(p) {
-        var l = B.scelto(), x = (p.x - v.x) / v.z - l.x, y = (p.y - v.y) / v.z - l.y, co = Math.cos(l.rot), se = Math.sin(l.rot), R = B[T.pennello].grande / 2 / v.z;
+        var P = B[T.pennello], l = P.dove ? P.dove() : B.scelto(), x = (p.x - v.x) / v.z - l.x, y = (p.y - v.y) / v.z - l.y, co = Math.cos(l.rot), se = Math.sin(l.rot), R = P.grande / 2 / v.z;
         return { x: (x * co + y * se) / l.sx + l.w / 2 + (l.px || 0), y: (y * co - x * se) / l.sy + l.h / 2 + (l.py || 0), rx: R / Math.abs(l.sx), ry: R / Math.abs(l.sy) };
     }
-    T.lascia = function () { lungo(false); if (g && g.tipo === 'confronto') T.suLungo(false); T.punta = null; T.prova = false; T.cornice = null; T.nascondi = false; dita.clear(); g = null; guide.x = guide.y = false; };
+    T.lascia = function () { lungo(false); if (g && g.tipo === 'confronto') T.suLungo(false); T.punta = null; T.prova = false; T.velo = null; T.fermo = false; T.cornice = null; T.nascondi = false; dita.clear(); g = null; guide.x = guide.y = false; };
 
     /* ---------------- ritaglio ---------------- */
     /* Il riquadro e' in pixel della tela, oppure dell'immagine del livello: in quel caso segue la sua rotazione.

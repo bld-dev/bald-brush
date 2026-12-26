@@ -209,7 +209,7 @@
     }
     $('modo').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { cambiaModo(b.dataset.v); }); });
     function aggiorna() {
-        if (!B.doc) return;
+        if (!B.doc) return; if (ma) pannelloMaschera();
         var s = B.scelto(), D = B.doc, liv = B.modo === 'livelli';
         premi($('modo'), B.modo); $('modo').querySelectorAll('button').forEach(function (b) { b.disabled = !!strumento; });
         $('nome').firstElementChild.textContent = D.nome; $('nome').lastElementChild.textContent = D.w + ' × ' + D.h;
@@ -218,6 +218,7 @@
         $('invito').textContent = D.livelli.length ? 'Tocca un livello per sceglierlo' : 'Tela vuota: aggiungi una foto';
         $('sColore').hidden = !s || s.tipo !== 'colore';
         if (s) { $('opac').value = Math.round(s.op * 100); $('opacV').textContent = $('opac').value; $('giro').value = Math.round(s.rot * 180 / Math.PI); $('giroV').textContent = $('giro').value + '°'; }
+        if (strumento) mostraZone();
         if (strumento && strumento.nome === 'modifica') mostraReg();
         if (strumento && strumento.nome === 'filtri') mostraFiltri();
         if (strumento && strumento.nome === 'fusione') premi($('fusioni'), s ? s.fus : '');
@@ -260,7 +261,7 @@
         return s;
     }
     $('duplica').addEventListener('click', function () {
-        var s = B.scelto(); if (!s) return; var D = B.doc, k = Math.min(D.w, D.h) * .04, n = Object.assign({}, s, { id: B.nuovoId(), nome: s.nome.slice(0, 50) + ' ' + t('copia'), x: s.x + k, y: s.y + k, blocc: false });
+        var s = B.scelto(); if (!s) return; var D = B.doc, k = Math.min(D.w, D.h) * .04, n = Object.assign({}, s, { id: B.nuovoId(), nome: s.nome.slice(0, 50) + ' ' + t('copia'), x: s.x + k, y: s.y + k, blocc: false, reg: s.reg && Object.assign({}, s.reg), zone: B.copiaZone(s.zone) });
         D.livelli.splice(D.livelli.indexOf(s) + 1, 0, n); B.sel = n.id; fatto();
     });
     function elimina() { var s = B.scelto(); if (!s || strumento) return; B.doc.livelli.splice(B.doc.livelli.indexOf(s), 1); B.sel = null; fatto(); }
@@ -271,18 +272,18 @@
     /* ---------- strumenti ---------- */
     function apriStrumento(nome) {
         chiudiLivelli();
-        strumento = { nome: nome, prima: B.stato(), sel: B.sel, modo: B.modo }; strumento.passo = apriPasso(function () { chiudiStrumento(false); });
+        zona = null; strumento = { nome: nome, prima: B.stato(), sel: B.sel, modo: B.modo }; strumento.passo = apriPasso(function () { chiudiStrumento(false); });
         $('t-' + nome).hidden = false; abbassa(false); aggiorna();
     }
     /* opzioni dello strumento: giu = true lascia solo la riga con X, nome e conferma. Si abbassano toccando il nome o l'immagine, non scegliendo un'opzione */
     function abbassa(giu) {
-        if (!strumento) return; var p = $('t-' + strumento.nome);
-        if (p.classList.contains('fisso')) return; p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu);
+        if (!strumento) return; var p = $('t-' + (ma ? 'maschera' : strumento.nome));
+        if (p.classList.contains('fisso')) return; p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu); pillola();
     }
     var tieni = false;
     function chiudiStrumento() {         /* "tieni" = true se si e' premuta la conferma */
         var s = strumento; if (!s) return; strumento = null; $('t-' + s.nome).hidden = true; T.lascia();
-        var ok = tieni; T.pennello = null;
+        var ok = tieni; T.pennello = null; zona = null;
         if (s.nome === 'gomma') B.Gomma.fine(ok ? B.scelto() : null);
         if (s.nome === 'disegna') ok = B.Disegno.fine(ok ? B.scelto() : null);
         if (s.nome === 'sfondo') { sfondo = null; B.Sfondo.ferma(); }
@@ -293,8 +294,9 @@
     }
     d.querySelectorAll('.pn').forEach(function (p) {
         var ap = p.querySelector('[data-apri]'); if (ap) ap.addEventListener('click', function () { abbassa(!p.classList.contains('giu')); });
-        p.querySelector('[data-no]').addEventListener('click', function () { if (strumento) chiudiPasso(strumento.passo); });
-        p.querySelector('[data-si]').addEventListener('click', function () { if (!strumento) return; tieni = true; try { chiudiPasso(strumento.passo); } finally { tieni = false; } });
+        function passo() { return p.id === 't-maschera' ? ma && ma.passo : strumento && strumento.passo; }       /* la maschera si chiude da sola, senza chiudere lo strumento da cui e' partita */
+        p.querySelector('[data-no]').addEventListener('click', function () { if (passo()) chiudiPasso(passo()); });
+        p.querySelector('[data-si]').addEventListener('click', function () { if (!passo()) return; tieni = true; try { chiudiPasso(passo()); } finally { tieni = false; } });
     });
 
     /* Posiziona */
@@ -316,7 +318,10 @@
     /* Modifica: in Globale agisce su tutta l'immagine, in Livelli sul livello scelto. Ogni regolazione ha la sua icona;
        quelle in GRUPPI ne raccolgono piu' d'una, mostrate sotto le icone. voce = icona scelta, k = regolazione scelta nel gruppo */
     var COL = B.Colore, GRUPPI = { dettagli: { nome: 'Struttura', voci: COL.DETTAGLI, k: 'str' }, vignetta: { nome: 'Vignettatura', voci: COL.VIGNETTA, k: 'vq' } }, voce = 'lum';
-    function soggetto() { return B.modo === 'globale' ? B.doc : B.scelto(); }
+    function intero() { return B.modo === 'globale' ? B.doc : B.scelto(); }
+    var zona = null;                     /* id della maschera su cui si agisce, null = tutto */
+    function zonaScelta() { var s = intero(); return zona && s && (s.zone || []).find(function (z) { return z.id === zona; }) || null; }
+    function soggetto() { return zonaScelta() || intero(); }
     function azzera(voci) { var s = soggetto(); if (!s) return; voci.forEach(function (v) { s.reg = COL.metti(s.reg, v[0], v[4]); }); aggiorna(); }
     function conIcona(v, nome, fai) { var b = nodo('button', 'ic'); b.innerHTML = icona(v); b.appendChild(nodo('span', '', nome)); b.addEventListener('click', fai); $('mVoci').appendChild(b); return b; }
     COL.COLORI.concat(Object.keys(GRUPPI).map(function (g) { return [g, GRUPPI[g].nome]; })).forEach(function (v) { conIcona(v[0], v[1], function () { apriVoce(v[0]); }).dataset.v = v[0]; });
@@ -347,9 +352,106 @@
     });
     /* forma e centro della vignettatura, trascinati sull'immagine */
     var CORNICE = {
-        leggi: function () { var s = soggetto(); if (!s) return null; var l = s === B.doc ? null : s, o = { l: l, W: s.w, H: s.h }; ['vx', 'vy', 'va', 'vb', 'vr', 'vt'].forEach(function (k) { o[k] = B.Colore.valore(s.reg, k); }); return o; },
+        leggi: function () { var r = soggetto(), s = intero(); if (!s) return null; var l = s === B.doc ? null : s, o = { l: l, W: s.w, H: s.h }; ['vx', 'vy', 'va', 'vb', 'vr', 'vt'].forEach(function (k) { o[k] = B.Colore.valore(r.reg, k); }); return o; },
         scrivi: function (x) { var s = soggetto(); Object.keys(x).forEach(function (k) { s.reg = B.Colore.metti(s.reg, k, x[k]); }); mostraReg(); }
     };
+    /* ---------- maschere ----------
+       Da Modifica e Filtri si sceglie dove agire: tutto oppure una zona. "Maschera" corregge la zona scelta, o ne crea una nuova.
+       ma = { passo, l, z, nuova, cosa, tipo, fatti, occupata } mentre il pannello e' aperto: l = livello o null, z = zona, fatti = soggetti gia' trovati */
+    var ma = null, MK = B.Maschera, tLampo = 0;
+    function mostraZone() {
+        var s = intero(), l = s && s.zone || []; if (zona && !zonaScelta()) zona = null; if (!/^(modifica|filtri)$/.test(strumento.nome)) return;
+        var c = $('t-' + strumento.nome).querySelector('[data-zone]'), k = JSON.stringify(l.map(function (z) { return [z.id, z.nome]; })); c.hidden = !l.length;
+        if (c.dataset.k !== k) {
+            c.dataset.k = k; c.replaceChildren(); scelte(c, [['', 'Tutto']].concat(l.map(function (z) { return [z.id, z.nome]; })), zona || '', scegliZona); c.appendChild(bottone('+ Nuova', function () { apriMaschera(null); }, '')).className = '';
+        }
+        premi(c, zona || ''); c.querySelectorAll('[data-v]').forEach(function (b) { var z = l.find(function (x) { return x.id === b.dataset.v; }); b.classList.toggle('usato', B.Colore.serve(z ? z.reg : s.reg)); });
+    }
+    function scegliZona(id) {
+        zona = id || null; if (strumento.nome === 'filtri') anteprime(); else apriVoce(voce === 'vignetta' ? 'lum' : voce);
+        var z = zonaScelta(), l = B.modo === 'livelli' ? B.scelto() : null; clearTimeout(tLampo); T.velo = null;
+        if (z) { T.velo = function (x, k, ox, oy) { B.mettiZona(x, z, l, k, ox, oy); }; tLampo = setTimeout(function () { if (!ma) { T.velo = null; T.ridisegna(); } }, 700); }      /* si vede per un attimo dov'e' */
+        T.ridisegna();
+    }
+    d.querySelectorAll('[data-maschera]').forEach(function (b) { b.addEventListener('click', function () { if (strumento) apriMaschera(zonaScelta()); }); });
+    function apriMaschera(z) {
+        var s = intero(), l = B.modo === 'livelli' ? s : null; if (!s || ma) return;
+        if (l && l.tipo === 'testo') { avviso('Nei livelli di testo le maschere non ci sono'); return; } if (l && !l.vis) { avviso('Il livello è nascosto'); return; }
+        if (!z && s.zone && s.zone.length >= B.ZONE) { avviso('Ci sono già ' + B.ZONE + ' maschere: eliminane una'); return; }
+        clearTimeout(tLampo); T.cornice = null; ma = { l: l, z: z, id: z && z.id, nuova: !z, cosa: z ? 'gia' : '', tipo: '', fatti: {}, occupata: false };
+        MK.inizia(l, z); MK.modo = z ? 'pennello' : 'tocchi'; MK.recupera = true; B.nascosta = z && z.id;
+        $('t-' + strumento.nome).hidden = true; $('t-maschera').hidden = false; ma.passo = apriPasso(function () { chiudiMaschera(); }); abbassa(false);
+        T.velo = MK.velo; premi($('kCosa'), ''); premi($('kTipo'), ''); $('kSfuma').value = z ? z.sf : 0; $('kSfumaV').textContent = $('kSfuma').value;
+        statoMaschera(z ? '' : 'Scegli cosa selezionare'); pannelloMaschera(); aggiorna();
+    }
+    function chiudiMaschera() {
+        var q = ma, s = intero(), z; if (!q) return; ma = null; B.Sfondo.ferma(); B.nascosta = null; T.lascia(); T.pennello = null; $('t-maschera').hidden = true;
+        if (tieni && s && !MK.vuota()) {
+            z = q.nuova ? { id: B.nuovoId(), nome: nomeZona(s, q.cosa), masc: null, inv: q.cosa === 'sfondo', sf: 0, reg: null } : (s.zone || []).find(function (x) { return x.id === q.id; });
+            MK.fine(z || null); if (z && q.nuova) s.zone = (s.zone || []).concat(z); if (z) zona = z.id;
+        } else MK.fine(null);
+        if (!strumento) return; $('t-' + strumento.nome).hidden = false; abbassa(false); if (strumento.nome === 'filtri') anteprime(); else apriVoce(voce === 'vignetta' && !COL.valore((soggetto() || {}).reg, 'vq') ? 'lum' : voce);
+    }
+    function nomeZona(s, cosa) { var n = t(cosa === 'sfondo' ? 'Sfondo' : cosa === 'oggetto' ? 'Oggetto' : 'Soggetto'), i = 1, v = n; while ((s.zone || []).some(function (z) { return z.nome === v; })) v = n + ' ' + ++i; return v; }
+    /* col pannello abbassato quello che succede si legge sopra l'immagine */
+    function pillola() { var s = $('kStato').textContent, b = $('kPillola'), v = !ma || !s || !ma.detto || !$('t-maschera').classList.contains('giu'); b.hidden = v; if (!v) b.textContent = s; }
+    /* parte = avanzamento da 0 a 1, null = in corso, niente = fermo; errore = da mostrare anche col pannello abbassato */
+    function statoMaschera(s, parte, errore) { if (ma) ma.detto = parte !== undefined || errore; metteStato(s, parte); pillola(); }
+    function metteStato(s, parte) { $('kStato').textContent = s; $('kStato').hidden = !s; var b = $('kBarra'); b.hidden = parte === undefined; if (parte == null) b.removeAttribute('value'); else b.value = parte; }
+    /* mostra solo i comandi che servono in quel momento */
+    function pannelloMaschera() {
+        if (!ma) return; var o = ma.occupata, vuota = MK.vuota(), correggi = ma.cosa === 'oggetto' || !vuota;
+        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova;
+        premi($('kModo'), MK.modo); premi($('kVerso'), MK.recupera ? 'si' : 'no'); T.pennello = correggi && !o ? 'Maschera' : null; T.fermo = !T.pennello;
+        $('t-maschera').querySelectorAll('.op button').forEach(function (b) { b.disabled = o; }); $('t-maschera').querySelector('[data-si]').disabled = o || vuota;
+    }
+    function erroreMaschera(e) {
+        console.error(e); statoMaschera(e.tipo === 'rete' ? 'Scaricamento non riuscito: controlla la connessione e riprova' : e.tipo === 'niente' ? 'Qui non ho trovato nessun oggetto' : 'Su questo dispositivo non è riuscito: forse la memoria non basta', undefined, true);
+    }
+    /* i file ci sono gia': si prepara prima del primo tocco, senza farlo vedere. Un errore qui si ripresenta, e si mostra, col tocco */
+    function scalda(q) { if (ma === q) MK.prepara(function () {}).catch(function () {}); }
+    var DATOCCARE = 'Tocca un oggetto, oppure passaci sopra il dito';
+    scelte($('kCosa'), [['soggetto', 'Soggetto'], ['sfondo', 'Sfondo'], ['oggetto', 'Oggetto']], '', async function (v) {
+        var q = ma, prima = q.cosa; if (!q || prima === v) return; q.cosa = v;
+        if (v === 'oggetto') {
+            MK.modo = 'tocchi'; MK.recupera = true; MK.base(null); statoMaschera(DATOCCARE); pannelloMaschera(); aggiorna();
+            var p = await MK.pronto(); if (p) scalda(q); if (ma === q && q.cosa === v && !q.occupata && MK.vuota() && !p) statoMaschera('Tocca un oggetto. La prima volta si scaricano circa 45 MB, meglio con il Wi-Fi.');
+            return;
+        }
+        MK.modo = 'pennello'; if (q.fatti[q.tipo]) metteSoggetto(q); else { MK.base(null); statoMaschera('Scegli che soggetto cercare'); avvisaPeso(q); }
+        pannelloMaschera(); aggiorna();
+    });
+    async function avvisaPeso(q) { var p = await Promise.all(B.Sfondo.SCELTE.map(function (x) { return B.Sfondo.pronto(x[0]); })); if (ma === q && !q.occupata && MK.vuota() && q.cosa !== 'oggetto' && p.indexOf(false) >= 0) statoMaschera('Scegli che soggetto cercare. La prima volta si scaricano fino a 60 MB, meglio con il Wi-Fi.'); }
+    function metteSoggetto(q) {
+        var c = q.fatti[q.tipo]; if (q.cosa === 'sfondo') { var n = B.canvas(c.width, c.height), x = n.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, n.width, n.height); x.globalCompositeOperation = 'destination-out'; x.drawImage(c, 0, 0); c = n; }
+        MK.base(c); statoMaschera('');
+    }
+    scelte($('kTipo'), B.Sfondo.SCELTE, '', async function (v) {
+        var q = ma; if (!q) return; q.tipo = v; if (q.fatti[v]) { metteSoggetto(q); pannelloMaschera(); aggiorna(); return; }
+        q.occupata = true; statoMaschera('Preparo…', null); pannelloMaschera();
+        try {
+            var f = MK.foto(), r = await B.Sfondo.cerca(v, { bmp: f, w: f.width, h: f.height }, function (p) { if (ma === q) { if (p === null) statoMaschera('Cerco il soggetto…', null); else statoMaschera('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } });
+            if (ma !== q) return; if (r) { statoMaschera('Rifinisco i bordi…', null); r = await MK.rifinisci(r); if (ma !== q) return; q.fatti[v] = r; metteSoggetto(q); }
+            else { MK.base(null); statoMaschera('Non ho trovato nessun soggetto'); }
+        } catch (e) { if (ma !== q || e.tipo === 'fermato') return; q.tipo = ''; premi($('kTipo'), ''); MK.base(null); erroreMaschera(e); }
+        q.occupata = false; pannelloMaschera(); aggiorna();
+    });
+    /* tocco su un oggetto: messaggi mentre si calcola. Intanto si puo' ingrandire e scorrere, non toccare altro */
+    MK.suTocco = async function (fai) {
+        var q = ma; q.occupata = true; statoMaschera('Cerco l\'oggetto…', null); pannelloMaschera(); aggiorna();
+        try { await fai(function (p) { if (ma === q) { if (p === null) statoMaschera('Preparo la foto…', null); else statoMaschera('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } }); if (ma === q) statoMaschera(''); }
+        catch (e) { if (ma === q && e.tipo !== 'fermato') erroreMaschera(e); }
+        if (ma === q) q.occupata = false;
+    };
+    MK.suCambio = function () { if (ma) { pannelloMaschera(); aggiorna(); } };
+    scelte($('kModo'), [['tocchi', 'Tocchi'], ['pennello', 'Pennello']], 'tocchi', async function (v) {
+        var q = ma; MK.modo = v; if (v === 'pennello') statoMaschera(''); pannelloMaschera(); T.ridisegna(); if (v !== 'tocchi') return;
+        statoMaschera(DATOCCARE); var p = await MK.pronto(); if (p) scalda(q); if (ma === q && !p && !q.occupata && MK.modo === 'tocchi') statoMaschera('Tocca un oggetto. La prima volta si scaricano circa 45 MB, meglio con il Wi-Fi.');
+    });
+    scelte($('kVerso'), [['si', 'Aggiungi'], ['no', 'Togli']], 'si', function (v) { MK.recupera = v === 'si'; });
+    $('kSfuma').addEventListener('input', function () { $('kSfumaV').textContent = this.value; MK.sfuma(+this.value); T.ridisegna(); });
+    $('kElimina').addEventListener('click', function () { var q = ma, s = intero(); if (!q || !s) return; chiudiPasso(q.passo); s.zone = (s.zone || []).filter(function (z) { return z.id !== q.id; }); if (!s.zone.length) s.zone = null; scegliZona(null); aggiorna(); });
+
     /* tenendo premuta l'immagine si vede com'era prima di aprire lo strumento */
     var adesso = null;
     T.suLungo = function (mostra) {
@@ -366,8 +468,9 @@
         });
     });
     function anteprime() {
-        var s = soggetto(), D = B.doc, l = B.modo === 'livelli' ? s : null, p = l ? B.resa(Object.assign({}, l, { id: '-', reg: null }), false) : null, W = p ? p.width : D.w, H = p ? p.height : D.h, k = 150 / Math.min(W, H, 150 * Math.max(W, H) / 400), c = B.canvas(W * k, H * k), x = c.getContext('2d');
+        var s = soggetto(), D = B.doc, l = B.modo === 'livelli' ? intero() : null, z = !!zonaScelta(), p = l ? B.resa(Object.assign({}, l, { id: '-', reg: z ? l.reg : null, zone: null }), false) : null, W = p ? p.width : D.w, H = p ? p.height : D.h, k = 150 / Math.min(W, H, 150 * Math.max(W, H) / 400), c = B.canvas(W * k, H * k), x = c.getContext('2d');
         x.imageSmoothingQuality = 'high'; if (p) x.drawImage(p, 0, 0, c.width, c.height); else B.disegna(x, c.width / D.w, 0, 0);
+        if (!p && z && B.Colore.serve(D.reg)) c = B.Colore.applica(c, D.reg);
         $('filtri').replaceChildren.apply($('filtri'), B.Colore.FILTRI.map(function (f) {
             var b = nodo('button'), r = B.Colore.pulisci(Object.assign({}, s.reg, { fil: f[0], fi: 50 })); b.dataset.v = f[0];
             b.append(B.Colore.serve(r) ? B.Colore.applica(c, r) : copiaDi(c), nodo('span', '', f[1])); b.addEventListener('click', function () { var s = soggetto(); if (!s) return; s.reg = B.Colore.metti(B.Colore.metti(s.reg, 'fil', f[0]), 'fi', 50); aggiorna(); }); return b;
@@ -389,7 +492,7 @@
             i.addEventListener('change', function () { clearTimeout(tProva); tProva = setTimeout(function () { T.prova = false; T.ridisegna(); }, 900); });
         });
     }
-    punta('Gomma', [['gGrande', 'grande'], ['gMorbida', 'morbida']]);
+    punta('Gomma', [['gGrande', 'grande'], ['gMorbida', 'morbida']]); punta('Maschera', [['kGrande', 'largo']]);
     $('gTutto').addEventListener('click', function () { B.Gomma.tutto(); aggiorna(); });
     $('sGomma').addEventListener('click', async function () {
         var l = bersaglio(); if (!l) return; if (!l.vis) { avviso('Il livello è nascosto'); return; }
@@ -432,9 +535,18 @@
     d.querySelectorAll('[data-disegna]').forEach(function (b) {
         b.addEventListener('click', function () {
             apriStrumento('disegna'); campioni($('dColore'), B.Disegno.colore, function (c) { B.Disegno.colore = c; }, true);
-            var l = B.Disegno.inizia(t('Disegno')); B.modo = 'livelli'; B.doc.livelli.push(l); B.sel = l.id; T.pennello = 'Disegno'; aggiorna();
+            var l = B.Disegno.inizia(t('Disegno')); B.modo = 'livelli'; B.doc.livelli.push(l); B.sel = l.id; T.pennello = 'Disegno'; zoneDisegno(l); aggiorna();
         });
     });
+
+    /* Disegna solo dentro una maschera: tutte quelle del progetto, in Globale e nei livelli */
+    function zoneDisegno(nuovo) {
+        var c = $('dZona'), D = B.doc, l = (D.zone || []).map(function (z) { return { z: z, l: null, nome: z.nome }; }); D.livelli.forEach(function (q) { if (q !== nuovo && q.vis) (q.zone || []).forEach(function (z) { l.push({ z: z, l: q, nome: z.nome + ' · ' + q.nome }); }); });
+        c.hidden = !l.length; c.replaceChildren(); scelte(c, [['', 'Ovunque']].concat(l.map(function (x, i) { return [i, x.nome]; })), '', function (v) {
+            var x = l[v], f = null; if (x) { f = B.Disegno.foglio(); B.mettiZona(f.getContext('2d'), x.z, x.l, f.width / D.w, 0, 0); } B.Disegno.dentro(f); T.ridisegna();
+        });
+        c.querySelectorAll('button').forEach(function (b, i) { if (i) b.classList.add('mio'); });
+    }
 
     /* Testo, con il fumetto come una delle sue schede */
     function chiediScritta(valore, fatta) {
@@ -514,18 +626,19 @@
             apriStrumento('ritaglia'); premi($('prop'), '0'); $('prop').scrollLeft = 0; T.iniziaRitaglio(l);
         });
     });
+    function conZone(D) { return D.livelli.concat(D.zone || []); }       /* tutto cio' che ha un posto sulla tela: livelli e maschere di Globale */
     function ritaglia() {
         var c = T.ritaglio, D = B.doc; if (!c) return; var l = c.l;
         var x = Math.round(c.x), y = Math.round(c.y), W = Math.max(1, Math.min(c.W - x, Math.round(c.w))), H = Math.max(1, Math.min(c.H - y, Math.round(c.h)));
         if (l) { var m = T.inTela(x + W / 2, y + H / 2); l.x = m.x; l.y = m.y; l.px = x; l.py = y; l.w = W; l.h = H; return; }       /* la parte che resta non si sposta */
-        D.livelli.forEach(function (q) { q.x -= x; q.y -= y; }); D.w = W; D.h = H;
+        conZone(D).forEach(function (q) { q.x -= x; q.y -= y; }); D.w = W; D.h = H;
     }
     /* ruota e specchia, dentro Ritaglia: tutta l'immagine, o il livello che si ritaglia. Il riquadro segue l'immagine */
     function gira(id, mossa, tutta, uno) {
         $(id).addEventListener('click', function () {
             var c = T.ritaglio, D = B.doc; if (!c) return;
             if (c.l && c.l.blocc) { avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return; }
-            if (c.l) uno(c.l); else { D.livelli.forEach(function (l) { tutta(l, D); }); if (mossa === 'gira') { var a = D.w; D.w = D.h; D.h = a; } T.giraRitaglio(mossa); }
+            if (c.l) uno(c.l); else { conZone(D).forEach(function (l) { tutta(l, D); }); if (mossa === 'gira') { var a = D.w; D.w = D.h; D.h = a; } T.giraRitaglio(mossa); }
             if (mossa === 'gira') {      /* 4:5 diventa 5:4 */
                 var on = $('prop').querySelector('[aria-pressed="true"]'), v = on ? +on.dataset.v : 0, p = v && PROP.find(function (x) { return Math.abs(x[0] - 1 / v) < .001; });
                 if (p) { premi($('prop'), p[0]); $('prop').querySelector('[aria-pressed="true"]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -548,8 +661,8 @@
             scelte(q, [['tutto', 'Tutta l\'immagine'], ['tela', 'Solo la tela']], 'tutto', function (v) { modo = v; if (v === 'tutto') { m.i[0].value = D.w; m.i[1].value = D.h; } spiega(); }); spiega();
             r.append(bottone('Annulla', chiudi), bottone('Applica', function () {
                 var x = m.leggi(); if (!x) return; chiudi();
-                if (modo === 'tutto') { var k = x.w / D.w; D.livelli.forEach(function (l) { l.x *= k; l.y *= x.h / D.h; l.sx *= k; l.sy *= k; }); }
-                else { var a = (x.w - D.w) / 2, b = (x.h - D.h) / 2; D.livelli.forEach(function (l) { l.x += a; l.y += b; }); }
+                if (modo === 'tutto') { var k = x.w / D.w; conZone(D).forEach(function (l) { l.x *= k; l.y *= x.h / D.h; l.sx *= k; l.sy *= k; }); }
+                else { var a = (x.w - D.w) / 2, b = (x.h - D.h) / 2; conZone(D).forEach(function (l) { l.x += a; l.y += b; }); }
                 D.w = x.w; D.h = x.h; aggiorna(); T.adatta();
             }, 'pieno'));
             c.append(nota, r);
@@ -587,7 +700,7 @@
     }
     var mini = new WeakMap();            /* miniature gia' fatte, per immagine e parte visibile */
     function miniatura(l) {
-        var i = B.immagine(l.img), q = mini.get(i) || {}, px = l.px || 0, py = l.py || 0, n = [px, py, l.w, l.h, l.masc, JSON.stringify(l.reg)].join(), m = q[n];
+        var i = B.immagine(l.img), q = mini.get(i) || {}, px = l.px || 0, py = l.py || 0, n = [px, py, l.w, l.h, l.masc, JSON.stringify([l.reg, l.zone])].join(), m = q[n];
         if (!m) { var k = 92 / Math.max(l.w, l.h), f = B.resa(l, false), r = f.width / i.w; if (Object.keys(q).length > 12) q = {}; m = B.canvas(l.w * k, l.h * k); var x = m.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(f, px * r, py * r, l.w * r, l.h * r, 0, 0, m.width, m.height); q[n] = m; mini.set(i, q); }
         var c = B.canvas(m.width, m.height); c.getContext('2d').drawImage(m, 0, 0); return c;
     }
@@ -619,16 +732,28 @@
 
     /* ---------------- salvataggio dell'immagine ---------------- */
     var opz = { tipo: 'png', q: 92, k: '1' };
+    function inByte(n) { var mb = n / 1048576; return mb < 1 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (mb < 10 ? mb.toFixed(1) : String(Math.round(mb))).replace('.', B.sep) + ' MB'; }
     $('salva').addEventListener('click', function () {
         chiudiLivelli();
-        finestra('Salva', function (c, chiudi) {
-            var D = B.doc, tipo = nodo('div', 'chips'), mis = nodo('div', 'chips'), ql = nodo('label', 'cu'), qi = nodo('input'), qv = nodo('b', '', opz.q), nota = nodo('p', 'testo'), r = nodo('div', 'due'), pronta = null;
-            qi.type = 'range'; qi.min = 40; qi.max = 100; qi.value = opz.q; ql.append(nodo('span', '', 'Qualità'), qi, qv); qi.addEventListener('input', function () { opz.q = +qi.value; qv.textContent = qi.value; pronta = null; });
-            function cambia() { pronta = null; ql.hidden = opz.tipo !== 'jpg'; nota.textContent = opz.tipo === 'png' ? 'Mantiene le parti trasparenti e tutta la qualità.' : 'Pesa meno. Le parti trasparenti diventano bianche.'; }
+        var chiusa = false, tela = null, f0 = finestra('Salva', function (c, chiudi) {
+            var D = B.doc, tipo = nodo('div', 'chips'), mis = nodo('div', 'chips'), ql = nodo('label', 'cu'), qi = nodo('input'), qv = nodo('b', '', opz.q), nota = nodo('p', 'testo'), r = nodo('div', 'due'), peso = nodo('p', 'testo'), pronta = null, tMisura = 0, misuro = false;
+            qi.type = 'range'; qi.min = 40; qi.max = 100; qi.value = opz.q; ql.append(nodo('span', '', 'Qualità'), qi, qv); qi.addEventListener('input', function () { opz.q = +qi.value; qv.textContent = qi.value; pronta = null; misura(60); });
+            function cambia() { pronta = null; ql.hidden = peso.hidden = opz.tipo !== 'jpg'; if (opz.tipo === 'jpg') { peso.textContent = 'Calcolo la dimensione…'; misura(120); } nota.textContent = opz.tipo === 'png' ? 'Mantiene le parti trasparenti e tutta la qualità.' : 'Pesa meno. Le parti trasparenti diventano bianche.'; }
             scelte(tipo, [['png', 'PNG'], ['jpg', 'JPG']], opz.tipo, function (v) { opz.tipo = v; cambia(); });
             scelte(mis, [['1', 1], ['0.5', .5], ['0.25', .25]].map(function (x) { return [x[0], Math.max(1, Math.round(D.w * x[1])) + ' × ' + Math.max(1, Math.round(D.h * x[1]))]; }), opz.k, function (v) { opz.k = v; cambia(); }); cambia();
+            /* immagine finita con formato e misure scelti: si ridisegna solo se cambiano */
+            function disegnata() { var n = opz.tipo + opz.k; if (!tela || tela.n !== n) { tela = null; tela = { n: n, c: B.finita(+opz.k, opz.tipo === 'jpg' ? '#ffffff' : null) }; } return tela.c; }
+            async function crea() { var j = opz.tipo === 'jpg', b = await B.inBlob(disegnata(), j ? 'image/jpeg' : 'image/png', opz.q / 100); return new File([b], nomeFile(D.nome) + '.' + (j ? 'jpg' : 'png'), { type: b.type }); }
+            /* dimensione del JPG: si crea davvero il file, che poi serve anche per salvare. Un calcolo alla volta: se intanto si muove il cursore, si rifa' con l'ultimo valore */
+            function misura(ms) { if (!tMisura) tMisura = setTimeout(calcola, ms); }
+            async function calcola() { tMisura = 0;
+                if (misuro || chiusa || opz.tipo !== 'jpg') return; misuro = true; var n = opz.k + '/' + opz.q, f = null;
+                try { f = await crea(); } catch (e) { console.error(e); } misuro = false; if (chiusa || opz.tipo !== 'jpg') return;
+                if (n.split('/')[0] === opz.k) peso.textContent = f ? 'Dimensione del file: ' + inByte(f.size) : 'Dimensione non disponibile';
+                if (n === opz.k + '/' + opz.q) pronta = f; else misura(0);
+            }
             async function prepara() {
-                if (!pronta) pronta = await conAttesa('Preparo l\'immagine…', async function () { var j = opz.tipo === 'jpg', x = B.finita(+opz.k, j ? '#ffffff' : null), b = await B.inBlob(x, j ? 'image/jpeg' : 'image/png', opz.q / 100); return new File([b], nomeFile(D.nome) + '.' + opz.tipo, { type: b.type }); }, 'L\'immagine non è stata creata. Prova con misure più piccole.');
+                if (!pronta) pronta = await conAttesa('Preparo l\'immagine…', crea, 'L\'immagine non è stata creata. Prova con misure più piccole.');
                 return pronta;
             }
             r.append(bottone('Salva', async function () { var f = await prepara(); if (f) { scarica(f, f.name); chiudi(); avviso('Immagine salvata tra i file scaricati'); } }, 'pieno'));
@@ -637,8 +762,9 @@
                 var f = await prepara(); if (!f) return;
                 try { await navigator.share({ files: [f] }); chiudi(); } catch (e) { if (e.name === 'NotAllowedError') avviso('Immagine pronta: tocca di nuovo Condividi'); else if (e.name !== 'AbortError') avviso('Condivisione non riuscita'); }
             })); else r.style.gridTemplateColumns = '1fr';
-            c.append(nodo('div', 'etichetta', 'Formato'), tipo, nota, ql, nodo('div', 'etichetta', 'Misure'), mis, r, nodo('div', 'etichetta', 'Progetto con tutti i livelli'), bottone('Esporta in un file', async function () { chiudi(); await B.salva(); esportaProgetto(D.id); }, 'largo'));
+            c.append(nodo('div', 'etichetta', 'Formato'), tipo, nota, ql, peso, nodo('div', 'etichetta', 'Misure'), mis, r, nodo('div', 'etichetta', 'Progetto con tutti i livelli'), bottone('Esporta in un file', async function () { chiudi(); await B.salva(); esportaProgetto(D.id); }, 'largo'));
         });
+        f0.addEventListener('close', function () { chiusa = true; tela = null; });
     });
 
     /* ---------------- Setup ---------------- */

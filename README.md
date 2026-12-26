@@ -20,4 +20,4 @@ Free software under the GNU General Public License, version 3: you may use, stud
 ## Crediti di terzi / Third-party credits
 
 - **Caratteri / fonts** (`font/`): licenza / license SIL OFL 1.1, autori e testo in / authors and text in `font/LICENZE.txt`
-- **Elimina sfondo / background removal**: motore / engine ONNX Runtime Web e modelli / and models MODNet e / and Silueta. Non sono in questo repository: l'app li scarica al primo uso da jsDelivr e Hugging Face, con le rispettive licenze / not in this repository: the app downloads them on first use from jsDelivr and Hugging Face, under their own licenses
+- **Elimina sfondo e maschere / background removal and masks**: motori / engines ONNX Runtime Web e / and MediaPipe Tasks Vision, modelli / models MODNet, Silueta e / and MagicTouch. Non sono in questo repository: l'app li scarica al primo uso da jsDelivr e Hugging Face, con le rispettive licenze / not in this repository: the app downloads them on first use from jsDelivr and Hugging Face, under their own licenses
