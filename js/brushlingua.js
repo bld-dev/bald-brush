@@ -7,15 +7,15 @@
     'use strict';
     var B = w.Brush, EN = {
         /* progetti */
-        'Apri una foto': 'Open a photo', 'Tela vuota': 'Blank canvas', 'I tuoi progetti': 'Your projects', 'Importa': 'Import', 'Nessun progetto. Apri una foto per cominciare.': 'No projects. Open a photo to start.',
+        'Apri un\'immagine': 'Open an image', 'Tela vuota': 'Blank canvas', 'I tuoi progetti': 'Your projects', 'Importa': 'Import', 'Nessun progetto. Apri un\'immagine per cominciare.': 'No projects. Open an image to start.',
         'Altre azioni': 'More actions', 'Apri': 'Open', 'Rinomina': 'Rename', 'Duplica': 'Duplicate', 'copia': 'copy', 'Esporta in un file': 'Export to a file', 'Elimina': 'Delete', 'Nome': 'Name', 'Annulla': 'Undo',
         'Elimina il progetto': 'Delete project', 'Il progetto e i suoi livelli si cancellano da questo dispositivo. Non si può annullare.': 'The project and its layers will be deleted from this device. This can\'t be undone.',
-        'Foto': 'Photo', 'Nuova tela': 'New canvas', 'Quadrato': 'Square', 'Post 4:5': 'Post 4:5', 'Storia 9:16': 'Story 9:16', 'Schermo 16:9': 'Screen 16:9', 'Foglio A4': 'A4 sheet',
+        'Nuova tela': 'New canvas', 'Quadrato': 'Square', 'Post 4:5': 'Post 4:5', 'Storia 9:16': 'Story 9:16', 'Schermo 16:9': 'Screen 16:9', 'Foglio A4': 'A4 sheet',
         'Larghezza': 'Width', 'Altezza': 'Height', 'Colore di fondo': 'Background colour', 'Crea': 'Create',
         'Trasparente': 'Transparent', 'Bianco': 'White', 'Nero': 'Black', 'Azzurro': 'Light blue', 'Rosso': 'Red', 'Giallo': 'Yellow', 'Altro colore': 'Other colour',
         /* lavoro */
-        'Torna ai progetti': 'Back to projects', 'Ripeti': 'Redo', 'Livelli': 'Layers', 'Salva': 'Save', 'Immagine': 'Image', 'Aggiungi una foto': 'Add a photo', 'Aggiungi': 'Add', 'Opacità': 'Opacity',
-        'Tocca un livello per sceglierlo': 'Tap a layer to select it', 'Tela vuota: aggiungi una foto': 'Blank canvas: add a photo', 'Posiziona': 'Position', 'Fusione': 'Blend', 'Ritaglia': 'Crop', 'Tela': 'Canvas',
+        'Torna ai progetti': 'Back to projects', 'Ripeti': 'Redo', 'Livelli': 'Layers', 'Salva': 'Save', 'Immagine': 'Image', 'Aggiungi un\'immagine': 'Add an image', 'Aggiungi': 'Add', 'Opacità': 'Opacity',
+        'Tocca un livello per sceglierlo': 'Tap a layer to select it', 'Tela vuota: aggiungi un\'immagine': 'Blank canvas: add an image', 'Posiziona': 'Position', 'Fusione': 'Blend', 'Ritaglia': 'Crop', 'Tela': 'Canvas',
         'Specchia ↔': 'Flip ↔', 'Specchia ↕': 'Flip ↕', 'Ruota 90°': 'Rotate 90°', 'Adatta': 'Fit', 'Riempi': 'Fill', 'Centra': 'Centre', 'Rotazione': 'Rotation', 'Annulla le modifiche': 'Discard changes', 'Conferma': 'Confirm',
         'Libero': 'Free', 'Originale': 'Original', 'Cambia le misure': 'Change size', 'Misure della tela': 'Canvas size', 'Tutta l\'immagine': 'Whole image', 'Solo la tela': 'Canvas only', 'Applica': 'Apply',
         'Ingrandisce o riduce tutta l\'immagine, livelli compresi.': 'Scales the whole image, layers included.', 'Aggiunge o toglie spazio attorno, i livelli non cambiano grandezza.': 'Adds or removes space around, layers keep their size.',
@@ -39,7 +39,7 @@
         'Maschera': 'Mask', 'Tutto': 'Everything', '+ Nuova': '+ New', 'Soggetto': 'Subject', 'Oggetto': 'Object', 'Tocchi': 'Taps', 'Togli': 'Remove', 'Bordo morbido': 'Soft edge', 'Elimina la maschera': 'Delete mask', 'Ovunque': 'Anywhere', 'Come correggere': 'How to correct', 'Aggiungi o togli': 'Add or remove',
         'Scegli cosa selezionare': 'Choose what to select', 'Scegli che soggetto cercare': 'Choose which subject to look for', 'Scegli che soggetto cercare. La prima volta si scaricano fino a 60 MB, meglio con il Wi-Fi.': 'Choose which subject to look for. The first time up to 60 MB are downloaded, preferably over Wi-Fi.',
         'Tocca un oggetto, oppure passaci sopra il dito': 'Tap an object, or run your finger over it', 'Tocca un oggetto. La prima volta si scaricano circa 45 MB, meglio con il Wi-Fi.': 'Tap an object. The first time about 45 MB are downloaded, preferably over Wi-Fi.',
-        'Rifinisco i bordi…': 'Refining the edges…', 'Migliora selezione oggetto': 'Improve object selection', 'L\'oggetto occupa già quasi tutta la foto: da vicino non cambia': 'The object already fills most of the photo: a closer look changes nothing', 'Non sono riuscito a migliorarla: la selezione resta com\'era': 'I couldn\'t improve it: the selection stays as it was', 'Cerco l\'oggetto…': 'Finding the object…', 'Preparo la foto…': 'Preparing the photo…', 'Qui non ho trovato nessun oggetto': 'No object found here', 'Nei livelli di testo le maschere non ci sono': 'Masks are not available on text layers',
+        'Rifinisco i bordi…': 'Refining the edges…', 'Migliora selezione oggetto': 'Improve object selection', 'L\'oggetto occupa già quasi tutta l\'immagine: da vicino non cambia': 'The object already fills most of the image: a closer look changes nothing', 'Non sono riuscito a migliorarla: la selezione resta com\'era': 'I couldn\'t improve it: the selection stays as it was', 'Cerco l\'oggetto…': 'Finding the object…', 'Qui non ho trovato nessun oggetto': 'No object found here', 'Nei livelli di testo le maschere non ci sono': 'Masks are not available on text layers',
         /* fusioni */
         'Normale': 'Normal', 'Moltiplica': 'Multiply', 'Scolora': 'Screen', 'Sovrapponi': 'Overlay', 'Luce soffusa': 'Soft light', 'Luce intensa': 'Hard light', 'Scurisci': 'Darken', 'Schiarisci': 'Lighten',
         'Colore schiarito': 'Colour dodge', 'Colore bruciato': 'Colour burn', 'Differenza': 'Difference', 'Esclusione': 'Exclusion', 'Tonalità': 'Hue', 'Saturazione': 'Saturation', 'Colore': 'Colour', 'Luminanza': 'Luminosity',
@@ -52,14 +52,14 @@
         /* messaggi */
         'Prima scegli un livello': 'Select a layer first', 'Il livello è bloccato: sbloccalo dal pannello Livelli': 'The layer is locked: unlock it in the Layers panel', 'Per unirli, i due livelli devono essere visibili': 'Both layers must be visible to merge them',
         'Duplico il progetto…': 'Duplicating…', 'Il progetto non è stato duplicato.': 'The project was not duplicated.', 'Preparo il file…': 'Preparing the file…', 'Il file non è stato creato.': 'The file was not created.', 'Progetto salvato tra i file scaricati': 'Project saved to your downloads',
-        'Apro il progetto…': 'Opening project…', 'Il progetto non si apre.': 'The project won\'t open.', 'Apro la foto…': 'Opening photo…', 'Questa immagine non si apre. Prova con un JPG o un PNG.': 'This image won\'t open. Try a JPG or a PNG.', 'Alcune immagini non si aprono': 'Some images won\'t open',
+        'Apro il progetto…': 'Opening project…', 'Il progetto non si apre.': 'The project won\'t open.', 'Apro l\'immagine…': 'Opening image…', 'Questa immagine non si apre. Prova con un JPG o un PNG.': 'This image won\'t open. Try a JPG or a PNG.', 'Alcune immagini non si aprono': 'Some images won\'t open',
         'Importo il progetto…': 'Importing project…', 'Questo file non è un progetto di bald brush, oppure è rovinato.': 'This file is not a bald brush project, or it is damaged.', 'Progetto importato': 'Project imported', 'Aggiungo…': 'Adding…',
         'Unisco i livelli…': 'Merging layers…', 'I livelli non sono stati uniti.': 'The layers were not merged.', 'Preparo l\'immagine…': 'Preparing the image…', 'L\'immagine non è stata creata. Prova con misure più piccole.': 'The image was not created. Try a smaller size.',
         'Immagine salvata tra i file scaricati': 'Image saved to your downloads', 'Immagine pronta: tocca di nuovo Condividi': 'Image ready: tap Share again', 'Condivisione non riuscita': 'Sharing failed',
         'Memoria piena: libera spazio sul dispositivo o elimina qualche progetto.': 'Storage full: free up space on the device or delete some projects.', 'Il progetto non è stato salvato. Riprova tra poco.': 'The project was not saved. Try again shortly.',
         'La memoria del browser non è disponibile: i progetti non si possono salvare.': 'Browser storage is not available: projects can\'t be saved.',
         /* Setup */
-        'Lingua': 'Language', 'Memoria': 'Storage', 'Foto e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Photos and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
+        'Lingua': 'Language', 'Memoria': 'Storage', 'Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Images and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
         'Installa bald brush': 'Install bald brush', 'Installa': 'Install', 'Versione e crediti': 'Version and credits', 'Spennellato da': 'Brushed up by',
         /* js/base.js */
         'Vuoi chiudere bald brush?': 'Close bald brush?', 'Chiudi': 'Close', 'Premi ancora Indietro per uscire': 'Press Back again to exit', 'App bald brush già installata': 'bald brush is already installed', 'Impossibile installare bald brush': 'Can\'t install bald brush',
@@ -70,7 +70,7 @@
     var FORME = [
         [/^Ci sono già (\d+) maschere: eliminane una$/, 'There are already $1 masks: delete one'],
         [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Scarico, solo la prima volta… (\d+)%$/, 'Downloading, first time only… $1%'],
-        [/^Foto ridotta a (.+) \(era (.+)\)$/, 'Photo reduced to $1 (was $2)'], [/^Le misure vanno da 1 a (\d+) pixel$/, 'Sizes go from 1 to $1 pixels'],
+        [/^Immagine ridotta a (.+) \(era (.+)\)$/, 'Image reduced to $1 (was $2)'], [/^Le misure vanno da 1 a (\d+) pixel$/, 'Sizes go from 1 to $1 pixels'],
         [/^Progetti: (\d+) - spazio usato: (.+)$/, 'Projects: $1 - space used: $2'], [/^Progetti: (\d+)$/, 'Projects: $1']
     ];
     var L = 'it'; try { if (localStorage.getItem('baldbrush/lingua') === 'en') L = 'en'; } catch (e) {}

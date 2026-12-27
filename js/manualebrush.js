@@ -17,22 +17,22 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.016',
+    versione: '1.00.017',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
         testo: [
-            [`<b>bald brush</b> è un programma di fotoritocco mobile.<br>Apri una foto, la correggi, ci metti sopra altre foto, scritte, fumetti e disegni, poi salvi l'immagine finita.<br>Come 10'000 altre app, ma agggratis.`,
-             `<b>bald brush</b> is a mobile photo editor.<br>Open a photo, correct it, add other photos, text, speech bubbles and drawings on top, then save the finished image.<br>Like 10,000 other apps, but for freeee.`],
-            [`Le immagini originali non vengono mai modificate: <b>bald brush</b> lavora su una copia. Tutto il lavoro si svolge sul dispositivo, senza inviare le foto a nessun servizio esterno.`,
-             `The original images are never changed: <b>bald brush</b> works on a copy. All the work happens on the device, and your photos are never sent to any external service.`]
+            [`<b>bald brush</b> è un programma di fotoritocco mobile.<br>Apri un'immagine, la correggi, ci metti sopra altre immagini, scritte, fumetti e disegni, poi salvi l'immagine finita.<br>Come 10'000 altre app, ma agggratis.`,
+             `<b>bald brush</b> is a mobile photo editor.<br>Open an image, correct it, add other images, text, speech bubbles and drawings on top, then save the finished image.<br>Like 10,000 other apps, but for freeee.`],
+            [`Le immagini originali non vengono mai modificate: <b>bald brush</b> lavora su una copia. Tutto il lavoro si svolge sul dispositivo, senza inviare le immagini a nessun servizio esterno.`,
+             `The original images are never changed: <b>bald brush</b> works on a copy. All the work happens on the device, and your images are never sent to any external service.`]
         ],
         punti: [
-            [`<b>Livelli</b> Ogni foto, scritta o disegno resta separato: lo sposti, lo cambi o lo togli quando vuoi.`, `<b>Layers</b> Every photo, text or drawing stays separate: move it, change it or remove it whenever you like.`],
+            [`<b>Livelli</b> Ogni immagine, scritta o disegno resta separato: lo sposti, lo cambi o lo togli quando vuoi.`, `<b>Layers</b> Every image, text or drawing stays separate: move it, change it or remove it whenever you like.`],
             [`<b>Elimina sfondo</b> Trova il soggetto da solo e toglie quello che c'è dietro, oppure il contrario.`, `<b>Remove background</b> Finds the subject by itself and removes what is behind it, or the other way round.`],
             [`<b>Colori e filtri</b> Luce, colore, struttura, vignettatura e 15 filtri.`, `<b>Colours and filters</b> Light, colour, structure, vignette and 15 filters.`],
             [`<b>Testi e fumetti</b> 12 caratteri, contorno, ombra e nuvolette.`, `<b>Text and bubbles</b> 12 fonts, outline, shadow and speech bubbles.`],
-            [`<b>Gomma, pennello e maschere</b> Cancelli e ripristini parti di foto attraverso le maschere. Disegni a mano libera o con le forme.`, `<b>Eraser, brush and masks</b> Erase and restore parts of a photo using masks. Draw freehand or with shapes.`]
+            [`<b>Gomma, pennello e maschere</b> Cancelli e ripristini parti di immagine attraverso le maschere. Disegni a mano libera o con le forme.`, `<b>Eraser, brush and masks</b> Erase and restore parts of an image using masks. Draw freehand or with shapes.`]
         ]
     },
 
@@ -40,15 +40,15 @@ window.MANUALE = {
         {
             titolo: [`Per iniziare`, `Getting started`],
             righe: [
-                { passi: [`Correggere una foto`, `Correcting a photo`], lista: [
-                    [`Tocca <b>Apri una foto</b> e scegli l'immagine.`, `Tap <b>Open a photo</b> and choose the image.`],
+                { passi: [`Correggere un'immagine`, `Correcting an image`], lista: [
+                    [`Tocca <b>Apri un'immagine</b> e scegline una.`, `Tap <b>Open an image</b> and choose one.`],
                     [`Nella barra in basso tocca <b>Filtri</b> o <b>Modifica</b>, scegli cosa cambiare e muovi il cursore.`, `In the bar at the bottom tap <b>Filters</b> or <b>Adjust</b>, choose what to change and move the slider.`],
                     [`Conferma con il segno di spunta. La <b>X</b> annulla quello che hai fatto con lo strumento.`, `Confirm with the tick. The <b>X</b> discards what you did with the tool.`],
                     [`Tocca il pulsante con la freccia in giù, in alto, e salva l'immagine.`, `Tap the down arrow button at the top and save the image.`]
                 ] },
                 { nome: [`Tela vuota`, `Blank canvas`], testo: [`Parte da un foglio vuoto. Scegli una misura pronta o scrivila, fino a 4096 pixel per lato, e il colore di fondo.`, `Starts from an empty sheet. Choose a preset size or enter your own, up to 4096 pixels per side, and the background colour.`] },
                 { nome: [`I tuoi progetti`, `Your projects`], testo: [`Il lavoro si salva da solo: lo ritrovi qui, con tutti i livelli. I tre puntini aprono Rinomina, Duplica, Esporta in un file ed Elimina.`, `Your work saves itself: you find it here, with all its layers. The three dots open Rename, Duplicate, Export to a file and Delete.`] },
-                { nome: [`Foto molto grandi`, `Very large photos`], testo: [`Se un lato supera i 4096 pixel la foto viene ridotta, e un avviso dice di quanto.`, `If a side is over 4096 pixels the photo is reduced, and a message tells you by how much.`] },
+                { nome: [`Immagini molto grandi`, `Very large images`], testo: [`Se un lato supera i 4096 pixel l'immagine viene ridotta, e un avviso dice di quanto.`, `If a side is over 4096 pixels the image is reduced, and a message tells you by how much.`] },
                 { nome: [`Indietro`, `Back`], testo: [`Chiude lo strumento aperto, poi torna ai progetti. All'ultimo passo chiede conferma prima di chiudere.`, `Closes the open tool, then goes back to the projects. At the last step it asks before closing.`] },
                 { nome: [`Nascondere le opzioni`, `Hiding the options`], testo: [`Le opzioni di uno strumento restano aperte mentre le usi. Si abbassano toccando il nome dello strumento, in basso, oppure l'immagine. Per riaprirle tocca di nuovo il nome. I filtri restano sempre visibili.`, `A tool's options stay open while you use them. They lower when you tap the tool's name at the bottom, or the image. Tap the name again to reopen them. The filters always stay visible.`] }
             ]
@@ -59,7 +59,7 @@ window.MANUALE = {
                 { testo: [`Il selettore in alto decide su cosa agisci. È la cosa più importante da ricordare: gli stessi strumenti lavorano su tutta l'immagine o su un solo livello.`, `The switch at the top decides what you are working on. It is the most important thing to remember: the same tools work on the whole image or on a single layer.`] },
                 { nome: [`Globale`, `Global`], testo: [`Strumenti e dita agiscono su tutta l'immagine.`, `Tools and fingers act on the whole image.`] },
                 { nome: [`Livelli`, `Layers`], testo: [`Strumenti e dita agiscono sul livello scelto. Per sceglierlo toccalo sull'immagine. Sopra la barra compaiono <b>Duplica</b>, <b>Elimina</b> e <b>Opacità</b>.`, `Tools and fingers act on the selected layer. Tap a layer on the image to select it. <b>Duplicate</b>, <b>Delete</b> and <b>Opacity</b> appear above the bar.`] },
-                { nome: [`Aggiungi`, `Add`], testo: [`Mette una o più foto sopra l'immagine, ognuna sul suo livello.`, `Places one or more photos on top of the image, each on its own layer.`] },
+                { nome: [`Aggiungi`, `Add`], testo: [`Mette una o più immagini sopra quella aperta, ognuna sul suo livello.`, `Places one or more images on top of the open one, each on its own layer.`] },
                 { sotto: [`Gesti`, `Gestures`] },
                 { nome: [`Vedere da vicino`, `Zooming in`], testo: [`In Globale allarga due dita. Con un dito sposti la vista, con un doppio tocco torni a vedere tutto.`, `In Global spread two fingers. Move the view with one finger, double tap to see everything again.`] },
                 { nome: [`Muovere un livello`, `Moving a layer`], testo: [`In Livelli lo trascini con un dito. Con due dita lo ingrandisci, lo riduci e lo ruoti. Si aggancia da solo al centro e agli angoli dritti.`, `In Layers drag it with one finger. With two fingers you enlarge, shrink and rotate it. It snaps to the centre and to right angles.`] },
@@ -72,7 +72,7 @@ window.MANUALE = {
         {
             titolo: [`Colori`, `Colours`],
             righe: [
-                { testo: [`Le regolazioni non rovinano la foto: puoi riaprire lo strumento e cambiarle anche dopo giorni. Il pallino segna le voci già usate, <b>Azzera</b> in fondo alle icone le riporta tutte ai valori di partenza, comprese Struttura e Vignettatura.`, `Adjustments do not damage the photo: you can reopen the tool and change them even days later. The dot marks the ones already used, <b>Reset</b> at the end of the icons returns them all to their starting values, Structure and Vignette included.`] },
+                { testo: [`Le regolazioni non rovinano l'immagine: puoi riaprire lo strumento e cambiarle anche dopo giorni. Il pallino segna le voci già usate, <b>Azzera</b> in fondo alle icone le riporta tutte ai valori di partenza, comprese Struttura e Vignettatura.`, `Adjustments do not damage the image: you can reopen the tool and change them even days later. The dot marks the ones already used, <b>Reset</b> at the end of the icons returns them all to their starting values, Structure and Vignette included.`] },
                 { sotto: [`Modifica`, `Adjust`] },
                 { testo: [`Ogni regolazione ha la sua icona: scorri la fila, toccane una e muovi il cursore. <b>Struttura</b> e <b>Vignettatura</b> aprono sotto le icone le loro voci, con un <b>Azzera</b> che vale solo per quelle.`, `Each adjustment has its own icon: scroll the row, tap one and move the slider. <b>Structure</b> and <b>Vignette</b> open their own options below the icons, with a <b>Reset</b> that applies only to those.`] },
                 { nome: [`Luminosità, Contrasto, Esposizione`, `Brightness, Contrast, Exposure`], testo: [`Schiariscono o scuriscono tutto. Il contrasto allontana i chiari dagli scuri.`, `Lighten or darken everything. Contrast moves the lights and darks apart.`] },
@@ -84,7 +84,7 @@ window.MANUALE = {
                 { nome: [`Struttura`, `Structure`], testo: [`Fa risaltare la trama delle cose, come stoffa, legno e pietra. Sotto zero la ammorbidisce.`, `Brings out the texture of things, such as fabric, wood and stone. Below zero it softens it.`] },
                 { nome: [`Nitidezza`, `Sharpness`], testo: [`Rende più netti i bordi sottili. Se esageri si vede la grana.`, `Makes fine edges crisper. If you overdo it, grain shows up.`] },
                 { sotto: [`Filtri`, `Filters`] },
-                { testo: [`Scegline uno dalle anteprime, fatte con la tua foto, e regola l'<b>Intensità</b>: a 50 il filtro è normale, a 100 è molto più forte, a 0 non si vede. <b>Originale</b> lo toglie.`, `Choose one from the previews, made with your own photo, and set the <b>Strength</b>: at 50 the filter is normal, at 100 much stronger, at 0 it does not show. <b>Original</b> removes it.`] }
+                { testo: [`Scegline uno dalle anteprime, fatte con la tua immagine, e regola l'<b>Intensità</b>: a 50 il filtro è normale, a 100 è molto più forte, a 0 non si vede. <b>Originale</b> lo toglie.`, `Choose one from the previews, made with your own image, and set the <b>Strength</b>: at 50 the filter is normal, at 100 much stronger, at 0 it does not show. <b>Original</b> removes it.`] }
             ]
         },
         {
@@ -109,27 +109,27 @@ window.MANUALE = {
                 { sotto: [`Disegna`, `Draw`] },
                 { testo: [`Ogni volta che apri Disegna crei un livello nuovo, che poi puoi spostare e ingrandire. Non scrive sui livelli che ci sono già, nemmeno su quelli vuoti.`, `Each time you open Draw you create a new layer, which you can then move and enlarge. It does not draw on existing layers, not even empty ones.`] },
                 { nome: [`Le forme`, `The shapes`], testo: [`Pennello, linea, freccia, rettangolo e cerchio, vuoti o pieni. La morbidezza vale solo per il pennello.`, `Brush, line, arrow, rectangle and circle, empty or filled. Softness applies only to the brush.`] },
-                { nome: [`Colore e Opacità`, `Colour and Opacity`], testo: [`L'ultimo riquadro dei colori, quello sfumato, ne apre uno qualsiasi. Con l'opacità bassa si vede la foto sotto il tratto.`, `The last colour box, the rainbow one, lets you pick any colour. With low opacity the photo shows through the stroke.`] }
+                { nome: [`Colore e Opacità`, `Colour and Opacity`], testo: [`L'ultimo riquadro dei colori, quello sfumato, ne apre uno qualsiasi. Con l'opacità bassa si vede l'immagine sotto il tratto.`, `The last colour box, the rainbow one, lets you pick any colour. With low opacity the image shows through the stroke.`] }
             ]
         },
         {
             titolo: [`Elimina sfondo`, `Remove background`],
             righe: [
-                { testo: [`Si trova in <b>Livelli</b>. <b>Generico</b> tiene quello che risalta di più: un animale, un oggetto, anche una persona. <b>Persona</b> cerca solo figure umane ed è più preciso sui ritratti. Puoi provarli tutti e due prima di confermare, e tenendo il dito fermo sull'immagine rivedi la foto intera.`, `It is in <b>Layers</b>. <b>Generic</b> keeps what stands out most: an animal, an object, a person too. <b>Person</b> looks only for human figures and is more precise on portraits. You can try both before confirming, and keeping your finger still on the image shows the whole photo again.`] },
+                { testo: [`Si trova in <b>Livelli</b>. <b>Generico</b> tiene quello che risalta di più: un animale, un oggetto, anche una persona. <b>Persona</b> cerca solo figure umane ed è più preciso sui ritratti. Puoi provarli tutti e due prima di confermare, e tenendo il dito fermo sull'immagine la rivedi intera.`, `It is in <b>Layers</b>. <b>Generic</b> keeps what stands out most: an animal, an object, a person too. <b>Person</b> looks only for human figures and is more precise on portraits. You can try both before confirming, and keeping your finger still on the image shows it whole again.`] },
                 { nome: [`Inverti`, `Invert`], testo: [`Compare quando il soggetto è stato trovato: tiene lo sfondo e nasconde il soggetto. Toccalo di nuovo per tornare indietro.`, `Appears once the subject has been found: it keeps the background and hides the subject. Tap it again to go back.`] },
-                { nome: [`La prima volta`, `The first time`], testo: [`Scarica i file che gli servono, fino a 60 MB, meglio con il Wi-Fi. Poi restano sul dispositivo e funziona anche senza rete. La foto non viene inviata a nessuno.`, `It downloads the files it needs, up to 60 MB, preferably over Wi-Fi. They then stay on the device and it also works offline. The photo is never sent to anyone.`] },
-                { nome: [`Correggere il ritaglio`, `Fixing the cutout`], testo: [`Lo sfondo è solo nascosto: con la <b>Gomma</b> cancelli quello che è rimasto e con <b>Ripristina</b> fai tornare i pezzi mancanti. Le parti cancellate restano cancellate anche se ripeti Elimina sfondo: per ripartire dalla foto intera usa <b>Ripristina tutto</b>.`, `The background is only hidden: with the <b>Eraser</b> you erase what is left and with <b>Restore</b> you bring back missing parts. Erased parts stay erased even if you repeat Remove background: to start again from the whole photo use <b>Restore all</b>.`] },
+                { nome: [`La prima volta`, `The first time`], testo: [`Scarica i file che gli servono, fino a 60 MB, meglio con il Wi-Fi. Poi restano sul dispositivo e funziona anche senza rete. L'immagine non viene inviata a nessuno.`, `It downloads the files it needs, up to 60 MB, preferably over Wi-Fi. They then stay on the device and it also works offline. The image is never sent to anyone.`] },
+                { nome: [`Correggere il ritaglio`, `Fixing the cutout`], testo: [`Lo sfondo è solo nascosto: con la <b>Gomma</b> cancelli quello che è rimasto e con <b>Ripristina</b> fai tornare i pezzi mancanti. Le parti cancellate restano cancellate anche se ripeti Elimina sfondo: per ripartire dall'immagine intera usa <b>Ripristina tutto</b>.`, `The background is only hidden: with the <b>Eraser</b> you erase what is left and with <b>Restore</b> you bring back missing parts. Erased parts stay erased even if you repeat Remove background: to start again from the whole image use <b>Restore all</b>.`] },
                 { passi: [`Mettere un colore dietro a una persona`, `Putting a colour behind a person`], lista: [
-                    [`Togli lo sfondo alla foto e conferma.`, `Remove the background from the photo and confirm.`],
+                    [`Togli lo sfondo all'immagine e conferma.`, `Remove the background from the image and confirm.`],
                     [`Tocca <b>Ordina</b>, poi il <b>+</b>, e scegli <b>Livello colorato</b>. Scegli il colore e conferma.`, `Tap <b>Arrange</b>, then <b>+</b>, and choose <b>Colour layer</b>. Pick the colour and confirm.`],
-                    [`Tocca di nuovo <b>Ordina</b> e trascina il livello colorato sotto la foto, dalle tre righe.`, `Tap <b>Arrange</b> again and drag the colour layer below the photo, by its three lines.`]
+                    [`Tocca di nuovo <b>Ordina</b> e trascina il livello colorato sotto l'immagine, dalle tre righe.`, `Tap <b>Arrange</b> again and drag the colour layer below the image, by its three lines.`]
                 ] }
             ]
         },
         {
             titolo: [`Maschere`, `Masks`],
             righe: [
-                { testo: [`Una maschera è una zona della foto con le sue regolazioni: per esempio lo sfondo più scuro e il viso più chiaro. Il pulsante <b>Maschera</b> si trova in basso dentro <b>Modifica</b> e <b>Filtri</b>, sia in Globale sia in Livelli.`, `A mask is an area of the photo with its own adjustments: for example a darker background and a brighter face. The <b>Mask</b> button is at the bottom inside <b>Adjust</b> and <b>Filters</b>, both in Global and in Layers.`] },
+                { testo: [`Una maschera è una zona dell'immagine con le sue regolazioni: per esempio lo sfondo più scuro e il viso più chiaro. Il pulsante <b>Maschera</b> si trova in basso dentro <b>Modifica</b> e <b>Filtri</b>, sia in Globale sia in Livelli.`, `A mask is an area of the image with its own adjustments: for example a darker background and a brighter face. The <b>Mask</b> button is at the bottom inside <b>Adjust</b> and <b>Filters</b>, both in Global and in Layers.`] },
                 { passi: [`Regolare solo una zona`, `Adjusting only one area`], lista: [
                     [`Apri <b>Modifica</b> o <b>Filtri</b> e tocca <b>Maschera</b>.`, `Open <b>Adjust</b> or <b>Filters</b> and tap <b>Mask</b>.`],
                     [`Scegli <b>Soggetto</b>, <b>Sfondo</b> o <b>Oggetto</b>. La zona scelta si colora di rosa.`, `Choose <b>Subject</b>, <b>Background</b> or <b>Object</b>. The selected area turns pink.`],
@@ -139,7 +139,7 @@ window.MANUALE = {
                 { nome: [`Oggetto`, `Object`], testo: [`Tocca l'oggetto, o passaci sopra il dito. Se manca un pezzo toccalo, se ce n'è uno in più scegli <b>Togli</b> e toccalo. La prima volta scarica circa 45 MB.`, `Tap the object, or run your finger over it. If a piece is missing tap it, if there is one too many choose <b>Remove</b> and tap it. The first time it downloads about 45 MB.`] },
                 { nome: [`Migliora selezione oggetto`, `Improve object selection`], testo: [`Compare dopo aver toccato un oggetto: lo analizza di nuovo guardandolo da vicino. Serve soprattutto con gli oggetti piccoli e richiede un po' più di tempo. Se prima era meglio, tocca <b>Annulla</b> in alto.`, `Appears after you tap an object: it analyses it again from up close. It helps most with small objects and takes a little longer. If it was better before, tap <b>Undo</b> at the top.`] },
                 { nome: [`Correggere`, `Correcting`], testo: [`Con <b>Pennello</b> dipingi a mano, con <b>Tocchi</b> aggiungi o togli un oggetto intero. <b>Bordo morbido</b> sfuma il passaggio tra la zona e il resto. Per correggerla più avanti, scegli la maschera e tocca di nuovo <b>Maschera</b>: lì trovi anche <b>Elimina la maschera</b>.`, `With <b>Brush</b> you paint by hand, with <b>Taps</b> you add or remove a whole object. <b>Soft edge</b> blends the area into the rest. To correct it later, select the mask and tap <b>Mask</b> again: <b>Delete mask</b> is there too.`] },
-                { nome: [`Più maschere`, `Several masks`], testo: [`Con <b>+ Nuova</b> ne aggiungi altre, fino a 8 per ogni livello e in Globale. <b>Tutto</b> torna alle regolazioni di tutta la foto.`, `With <b>+ New</b> you add more, up to 8 for each layer and in Global. <b>Everything</b> goes back to the adjustments for the whole photo.`] },
+                { nome: [`Più maschere`, `Several masks`], testo: [`Con <b>+ Nuova</b> ne aggiungi altre, fino a 8 per ogni livello e in Globale. <b>Tutto</b> torna alle regolazioni di tutta l'immagine.`, `With <b>+ New</b> you add more, up to 8 for each layer and in Global. <b>Everything</b> goes back to the adjustments for the whole image.`] },
                 { nome: [`Disegnare dentro una maschera`, `Drawing inside a mask`], testo: [`Se nel progetto c'è almeno una maschera, in <b>Disegna</b> compare la scelta della zona: il disegno non esce da lì.`, `If the project has at least one mask, <b>Draw</b> lets you choose the area: the drawing stays inside it.`] }
             ]
         },
@@ -172,10 +172,10 @@ window.MANUALE = {
             titolo: [`Ordinare i livelli`, `Arranging layers`],
             righe: [
                 { testo: [`In Livelli tocca <b>Ordina</b>: il primo della lista è quello che sta davanti.`, `In Layers tap <b>Arrange</b>: the first in the list is the one in front.`] },
-                { icona: `<path d="M12 5 v14 M5 12 h14"/>`, nome: [`Aggiungere un livello`, `Adding a layer`], testo: [`Scegli tra <b>Foto</b>, <b>Livello vuoto</b> e <b>Livello colorato</b>. Vuoto e colorato sono grandi come tutta l'immagine e si mettono subito sopra il livello scelto. Quello vuoto non si vede: per sceglierlo usa la lista. Per cambiare il colore dopo, scegli il livello e tocca <b>Colore</b> nella barra.`, `Choose between <b>Photo</b>, <b>Empty layer</b> and <b>Colour layer</b>. Empty and colour layers are as big as the whole image and go just above the selected layer. The empty one cannot be seen: select it from the list. To change the colour later, select the layer and tap <b>Colour</b> in the bar.`] },
+                { icona: `<path d="M12 5 v14 M5 12 h14"/>`, nome: [`Aggiungere un livello`, `Adding a layer`], testo: [`Scegli tra <b>Immagine</b>, <b>Livello vuoto</b> e <b>Livello colorato</b>. Vuoto e colorato sono grandi come tutta l'immagine e si mettono subito sopra il livello scelto. Quello vuoto non si vede: per sceglierlo usa la lista. Per cambiare il colore dopo, scegli il livello e tocca <b>Colore</b> nella barra.`, `Choose between <b>Image</b>, <b>Empty layer</b> and <b>Colour layer</b>. Empty and colour layers are as big as the whole image and go just above the selected layer. The empty one cannot be seen: select it from the list. To change the colour later, select the layer and tap <b>Colour</b> in the bar.`] },
                 { icona: `<path d="M5 8 h14 M5 12 h14 M5 16 h14"/>`, nome: [`Cambiare ordine`, `Changing the order`], testo: [`Trascina un livello dalle tre righe.`, `Drag a layer by its three lines.`] },
                 { icona: `<path d="M2.5 12 C6 6 18 6 21.5 12 18 18 6 18 2.5 12 Z"/><circle cx="12" cy="12" r="2.8"/>`, nome: [`Nascondi`, `Hide`], testo: [`L'occhio nasconde o mostra il livello. Un livello nascosto non compare nell'immagine salvata.`, `The eye hides or shows the layer. A hidden layer does not appear in the saved image.`] },
-                { icona: `<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"/>`, nome: [`Blocca`, `Lock`], testo: [`Il livello non si sposta più per sbaglio. La foto di partenza è già bloccata: per muoverla sceglila dalla lista e tocca <b>Sblocca</b>.`, `The layer can no longer be moved by mistake. The starting photo is already locked: to move it select it in the list and tap <b>Unlock</b>.`] },
+                { icona: `<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"/>`, nome: [`Blocca`, `Lock`], testo: [`Il livello non si sposta più per sbaglio. L'immagine di partenza è già bloccata: per muoverla sceglila dalla lista e tocca <b>Sblocca</b>.`, `The layer can no longer be moved by mistake. The starting image is already locked: to move it select it in the list and tap <b>Unlock</b>.`] },
                 { nome: [`Unisci sotto`, `Merge down`], testo: [`Fa del livello scelto e di quello sotto un livello solo. Dopo non si possono più separare, se non con Annulla.`, `Turns the selected layer and the one below into a single layer. Afterwards they can only be separated with Undo.`] },
                 { nome: [`Fusione`, `Blend`], testo: [`Decide come il livello si mescola con quelli sotto. <b>Moltiplica</b> scurisce e fa sparire il bianco, <b>Scolora</b> schiarisce e fa sparire il nero, <b>Sovrapponi</b> aumenta il contrasto. Le altre si provano a occhio.`, `Decides how the layer mixes with those below. <b>Multiply</b> darkens and makes white disappear, <b>Screen</b> lightens and makes black disappear, <b>Overlay</b> adds contrast. Try the others by eye.`] }
             ]

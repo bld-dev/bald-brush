@@ -156,15 +156,15 @@
         var ok = await conAttesa('Apro il progetto…', async function () { try { await B.apri(id); } catch (e) { B.scorda(); throw e; } return true; }, 'Il progetto non si apre.');
         if (ok) entra();
     }
-    function senzaTipo(n) { return n.replace(/\.[^.]+$/, '').slice(0, 60) || t('Foto'); }
+    function senzaTipo(n) { return n.replace(/\.[^.]+$/, '').slice(0, 60) || t('Immagine'); }
     $('fFoto').addEventListener('change', async function () {
         var f = this.files[0]; this.value = ''; if (!f) return;
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});       /* chiede al browser di non cancellare i progetti per fare spazio */
-        var x = await conAttesa('Apro la foto…', function () { return B.apriFoto(f); }, 'Questa immagine non si apre. Prova con un JPG o un PNG.');
+        var x = await conAttesa('Apro l\'immagine…', function () { return B.apriFoto(f); }, 'Questa immagine non si apre. Prova con un JPG o un PNG.');
         if (!x) return;
         B.crea(senzaTipo(f.name), x.w, x.h, null);
         B.doc.livelli.push(B.nuovoLivello(t('Sfondo'), x, { blocc: true })); B.fatto(); entra();
-        if (x.ridotta) avviso('Foto ridotta a ' + x.w + ' × ' + x.h + ' (era ' + x.ridotta + ')', 4500);
+        if (x.ridotta) avviso('Immagine ridotta a ' + x.w + ' × ' + x.h + ' (era ' + x.ridotta + ')', 4500);
     });
     $('fProg').addEventListener('change', async function () {
         var f = this.files[0]; this.value = ''; if (!f) return;
@@ -215,7 +215,7 @@
         $('nome').firstElementChild.textContent = D.nome; $('nome').lastElementChild.textContent = D.w + ' × ' + D.h;
         var P = T.pennello && B[T.pennello]; $('annulla').disabled = P ? !P.puo(-1) : !!strumento || !B.puo(-1); $('ripeti').disabled = P ? !P.puo(1) : !!strumento || !B.puo(1); $('salva').disabled = !!strumento;
         $('nome').hidden = liv; $('azioni').hidden = !liv || !s; $('invito').hidden = !liv || !!s; $('stGlobale').hidden = liv; $('stLivelli').hidden = !liv;
-        $('invito').textContent = D.livelli.length ? 'Tocca un livello per sceglierlo' : 'Tela vuota: aggiungi una foto';
+        $('invito').textContent = D.livelli.length ? 'Tocca un livello per sceglierlo' : 'Tela vuota: aggiungi un\'immagine';
         $('sColore').hidden = !s || s.tipo !== 'colore';
         if (s) { $('opac').value = Math.round(s.op * 100); $('opacV').textContent = $('opac').value; $('giro').value = Math.round(s.rot * 180 / Math.PI); $('giroV').textContent = $('giro').value + '°'; }
         if (strumento) mostraZone();
@@ -256,7 +256,7 @@
     /* livello su cui lavora uno strumento: quello scelto, o l'unico che c'e' */
     function bersaglio(libero) {
         var D = B.doc, s = B.scelto(); if (!s && D.livelli.length === 1) { s = D.livelli[0]; B.sel = s.id; }
-        if (!s) { avviso(D.livelli.length ? 'Prima scegli un livello' : 'Tela vuota: aggiungi una foto'); return null; }
+        if (!s) { avviso(D.livelli.length ? 'Prima scegli un livello' : 'Tela vuota: aggiungi un\'immagine'); return null; }
         if (libero && s.blocc) { aggiorna(); avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return null; }
         return s;
     }
@@ -406,7 +406,7 @@
         $('t-maschera').querySelectorAll('.op button').forEach(function (b) { b.disabled = o; }); $('t-maschera').querySelector('[data-si]').disabled = o || vuota;
     }
     function erroreMaschera(e) {
-        if (!/^(niente|grande|peggio)$/.test(e.tipo)) console.error(e); statoMaschera(e.tipo === 'rete' ? 'Scaricamento non riuscito: controlla la connessione e riprova' : e.tipo === 'niente' ? 'Qui non ho trovato nessun oggetto' : e.tipo === 'grande' ? 'L\'oggetto occupa già quasi tutta la foto: da vicino non cambia' : e.tipo === 'peggio' ? 'Non sono riuscito a migliorarla: la selezione resta com\'era' : 'Su questo dispositivo non è riuscito: forse la memoria non basta', undefined, true);
+        if (!/^(niente|grande|peggio)$/.test(e.tipo)) console.error(e); statoMaschera(e.tipo === 'rete' ? 'Scaricamento non riuscito: controlla la connessione e riprova' : e.tipo === 'niente' ? 'Qui non ho trovato nessun oggetto' : e.tipo === 'grande' ? 'L\'oggetto occupa già quasi tutta l\'immagine: da vicino non cambia' : e.tipo === 'peggio' ? 'Non sono riuscito a migliorarla: la selezione resta com\'era' : 'Su questo dispositivo non è riuscito: forse la memoria non basta', undefined, true);
     }
     /* i file ci sono gia': si prepara prima del primo tocco, senza farlo vedere. Un errore qui si ripresenta, e si mostra, col tocco */
     function scalda(q) { if (ma === q) MK.prepara(function () {}).catch(function () {}); }
@@ -439,7 +439,7 @@
     /* tocco su un oggetto: messaggi mentre si calcola. Intanto si puo' ingrandire e scorrere, non toccare altro */
     MK.suTocco = async function (fai) {
         var q = ma; q.occupata = true; statoMaschera('Cerco l\'oggetto…', null); pannelloMaschera(); aggiorna();
-        try { await fai(function (p) { if (ma === q) { if (p === null) statoMaschera('Preparo la foto…', null); else statoMaschera('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } }); if (ma === q) statoMaschera(''); }
+        try { await fai(function (p) { if (ma === q) { if (p === null) statoMaschera('Preparo l\'immagine…', null); else statoMaschera('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } }); if (ma === q) statoMaschera(''); }
         catch (e) { if (ma === q && e.tipo !== 'fermato') erroreMaschera(e); }
         if (ma === q) q.occupata = false;
     };
@@ -679,7 +679,7 @@
     $('lAggiungi').addEventListener('click', function () {
         finestra('Aggiungi un livello', function (c, chiudi) {
             function voce(s, fai) { c.appendChild(bottone(s, function () { chiudi(); fai(); }, 'largo')); }
-            voce('Foto', function () { $('fLivello').click(); });
+            voce('Immagine', function () { $('fLivello').click(); });
             voce('Livello vuoto', function () { metti(B.livelloColore(t('Livello vuoto'), null)); fatto(); });
             voce('Livello colorato', function () { apriColore(B.livelloColore(t('Livello colorato'), '#ffffff'), true); });
         });
