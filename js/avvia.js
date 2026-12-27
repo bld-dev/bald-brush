@@ -52,16 +52,16 @@
         if (!avviso) {
             var en = d.documentElement.lang === 'en', st = d.createElement('style');
             /* stesso aspetto dell'avviso "Vuoi chiudere ...?" dell'app */
-            st.textContent = '.avvia-app{box-sizing:border-box;width:min(86vw,340px);padding:22px 20px 18px;border-radius:18px;border:1px solid var(--g-accent);background:var(--g-box-bg,var(--panel));color:var(--g-text);' +
+            st.textContent = '.avvia-app{box-sizing:border-box;width:min(86vw,340px);padding:22px 20px 18px;border-radius:18px;border:1px solid #87cefa;background:#1c262f;color:#f2f5f7;' +
                 'box-shadow:0 12px 40px rgba(0,0,0,.5);transition:opacity .2s}@starting-style{.avvia-app[open]{opacity:0}}' +
-                '.avvia-app::backdrop{background:rgba(0,0,0,.6)}.avvia-app p{margin:0 0 18px;font-size:1.15rem;font-weight:600;line-height:1.35;text-align:center}' +
+                '.avvia-app::backdrop{background:rgba(0,0,0,.6)}.avvia-app p{margin:0 0 18px;font-size:1.15rem;font-weight:400;line-height:1.35;text-align:center}.avvia-app p b{font-weight:700;white-space:nowrap}' +
                 '.avvia-app div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.avvia-app button{font-family:inherit;font-size:1rem;font-weight:600;min-height:48px;border-radius:12px;cursor:pointer;' +
-                'background:var(--g-elev-bg);color:var(--g-text);border:1px solid var(--g-border-neutral,var(--line));outline:none}' +
-                '.avvia-app button[value=si]{border-color:var(--g-accent);background:color-mix(in srgb,var(--g-accent) 22%,var(--g-elev-bg))}.avvia-app button:focus-visible{border-color:var(--g-text)}';
+                'background:#22303a;color:#f2f5f7;border:1px solid #f2f5f7;outline:none}' +
+                '.avvia-app button[value=si]{border-color:#87cefa;background:#385364}.avvia-app button[value]:focus-visible{border-color:#f2f5f7;box-shadow:none;outline:none}';
             d.head.appendChild(st);
             avviso = d.createElement('dialog'); avviso.className = 'avvia-app';
             avviso.innerHTML = '<p></p><div><button type="button" value="no">No</button><button type="button" value="si">' + (en ? 'Yes' : 'Sì') + '</button></div>';
-            avviso.querySelector('p').textContent = (en ? 'Start ' : 'Avviare ') + NOME + '?';
+            avviso.querySelector('p').innerHTML = (en ? 'Start ' : 'Avviare ') + '<b>' + NOME + '</b>?';
             d.body.appendChild(avviso);
             avviso.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) avviso.close(b.value); });
             avviso.addEventListener('close', function () { esci(avviso.returnValue === 'si'); });

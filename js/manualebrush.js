@@ -17,22 +17,22 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.015',
+    versione: '1.00.016',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
         testo: [
-            [`bald brush è un programma di fotoritocco mobile.<br>Apri una foto, la correggi, ci metti sopra altre foto, scritte, fumetti e disegni, poi salvi l'immagine finita.<br>Come 10'000 altre app, ma agggratis.`,
-             `bald brush is a mobile photo editor.<br>Open a photo, correct it, add other photos, text, speech bubbles and drawings on top, then save the finished image.<br>Like 10,000 other apps, but for freeee.`],
-            [`Le immagini originali non vengono mai modificate: bald brush lavora su una copia. Tutto il lavoro si svolge sul dispositivo, senza inviare le foto a nessun servizio esterno.`,
-             `The original images are never changed: bald brush works on a copy. All the work happens on the device, and your photos are never sent to any external service.`]
+            [`<b>bald brush</b> è un programma di fotoritocco mobile.<br>Apri una foto, la correggi, ci metti sopra altre foto, scritte, fumetti e disegni, poi salvi l'immagine finita.<br>Come 10'000 altre app, ma agggratis.`,
+             `<b>bald brush</b> is a mobile photo editor.<br>Open a photo, correct it, add other photos, text, speech bubbles and drawings on top, then save the finished image.<br>Like 10,000 other apps, but for freeee.`],
+            [`Le immagini originali non vengono mai modificate: <b>bald brush</b> lavora su una copia. Tutto il lavoro si svolge sul dispositivo, senza inviare le foto a nessun servizio esterno.`,
+             `The original images are never changed: <b>bald brush</b> works on a copy. All the work happens on the device, and your photos are never sent to any external service.`]
         ],
         punti: [
             [`<b>Livelli</b> Ogni foto, scritta o disegno resta separato: lo sposti, lo cambi o lo togli quando vuoi.`, `<b>Layers</b> Every photo, text or drawing stays separate: move it, change it or remove it whenever you like.`],
             [`<b>Elimina sfondo</b> Trova il soggetto da solo e toglie quello che c'è dietro, oppure il contrario.`, `<b>Remove background</b> Finds the subject by itself and removes what is behind it, or the other way round.`],
             [`<b>Colori e filtri</b> Luce, colore, struttura, vignettatura e 15 filtri.`, `<b>Colours and filters</b> Light, colour, structure, vignette and 15 filters.`],
             [`<b>Testi e fumetti</b> 12 caratteri, contorno, ombra e nuvolette.`, `<b>Text and bubbles</b> 12 fonts, outline, shadow and speech bubbles.`],
-            [`<b>Gomma e pennello</b> Cancelli e ripristini parti di foto, disegni a mano libera o con le forme.`, `<b>Eraser and brush</b> Erase and restore parts of a photo, draw freehand or with shapes.`]
+            [`<b>Gomma, pennello e maschere</b> Cancelli e ripristini parti di foto attraverso le maschere. Disegni a mano libera o con le forme.`, `<b>Eraser, brush and masks</b> Erase and restore parts of a photo using masks. Draw freehand or with shapes.`]
         ]
     },
 
@@ -117,7 +117,7 @@ window.MANUALE = {
             righe: [
                 { testo: [`Si trova in <b>Livelli</b>. <b>Generico</b> tiene quello che risalta di più: un animale, un oggetto, anche una persona. <b>Persona</b> cerca solo figure umane ed è più preciso sui ritratti. Puoi provarli tutti e due prima di confermare, e tenendo il dito fermo sull'immagine rivedi la foto intera.`, `It is in <b>Layers</b>. <b>Generic</b> keeps what stands out most: an animal, an object, a person too. <b>Person</b> looks only for human figures and is more precise on portraits. You can try both before confirming, and keeping your finger still on the image shows the whole photo again.`] },
                 { nome: [`Inverti`, `Invert`], testo: [`Compare quando il soggetto è stato trovato: tiene lo sfondo e nasconde il soggetto. Toccalo di nuovo per tornare indietro.`, `Appears once the subject has been found: it keeps the background and hides the subject. Tap it again to go back.`] },
-                { nome: [`La prima volta`, `The first time`], testo: [`Scarica i file che gli servono, fino a 60 MB, meglio con il Wi-Fi. Poi restano sul telefono e funziona anche senza rete. La foto non viene inviata a nessuno.`, `It downloads the files it needs, up to 60 MB, preferably over Wi-Fi. They then stay on the phone and it also works offline. The photo is never sent to anyone.`] },
+                { nome: [`La prima volta`, `The first time`], testo: [`Scarica i file che gli servono, fino a 60 MB, meglio con il Wi-Fi. Poi restano sul dispositivo e funziona anche senza rete. La foto non viene inviata a nessuno.`, `It downloads the files it needs, up to 60 MB, preferably over Wi-Fi. They then stay on the device and it also works offline. The photo is never sent to anyone.`] },
                 { nome: [`Correggere il ritaglio`, `Fixing the cutout`], testo: [`Lo sfondo è solo nascosto: con la <b>Gomma</b> cancelli quello che è rimasto e con <b>Ripristina</b> fai tornare i pezzi mancanti. Le parti cancellate restano cancellate anche se ripeti Elimina sfondo: per ripartire dalla foto intera usa <b>Ripristina tutto</b>.`, `The background is only hidden: with the <b>Eraser</b> you erase what is left and with <b>Restore</b> you bring back missing parts. Erased parts stay erased even if you repeat Remove background: to start again from the whole photo use <b>Restore all</b>.`] },
                 { passi: [`Mettere un colore dietro a una persona`, `Putting a colour behind a person`], lista: [
                     [`Togli lo sfondo alla foto e conferma.`, `Remove the background from the photo and confirm.`],
@@ -183,7 +183,7 @@ window.MANUALE = {
         {
             titolo: [`Salvare`, `Saving`],
             righe: [
-                { testo: [`Tocca il pulsante con la freccia in giù. <b>Salva</b> mette l'immagine tra i file scaricati, <b>Condividi</b> la manda a un'altra app, se il telefono lo permette.`, `Tap the down arrow button. <b>Save</b> puts the image in your downloads, <b>Share</b> sends it to another app, if the phone allows it.`] },
+                { testo: [`Tocca il pulsante con la freccia in giù. <b>Salva</b> mette l'immagine tra i file scaricati, <b>Condividi</b> la manda a un'altra app, se il dispositivo lo permette.`, `Tap the down arrow button. <b>Save</b> puts the image in your downloads, <b>Share</b> sends it to another app, if the device allows it.`] },
                 { nome: [`PNG`, `PNG`], testo: [`Tiene tutta la qualità e le parti trasparenti.`, `Keeps full quality and the transparent parts.`] },
                 { nome: [`JPG`, `JPG`], testo: [`Pesa meno, con la qualità che scegli: sotto il cursore leggi la dimensione del file. Le parti trasparenti diventano bianche.`, `Smaller, with the quality you choose: the file size is shown below the slider. Transparent parts turn white.`] },
                 { nome: [`Misure`, `Size`], testo: [`Intera, metà o un quarto per lato.`, `Full, half or a quarter per side.`] },
@@ -196,7 +196,7 @@ window.MANUALE = {
                 { nome: [`Lingua`, `Language`], testo: [`Italiano o inglese.`, `Italian or English.`] },
                 { nome: [`Tutorial`, `Tutorial`], testo: [`Apre queste pagine.`, `Opens these pages.`] },
                 { nome: [`Memoria`, `Storage`], testo: [`Dice quanti progetti hai e quanto spazio occupano. Se cancelli i dati del browser i progetti si perdono: esporta in un file quelli importanti.`, `Shows how many projects you have and how much space they take. If you clear the browser's data the projects are lost: export the important ones to a file.`] },
-                { nome: [`Installa`, `Install`], testo: [`Mette bald brush tra le app del telefono. Non compare se l'hai già aperto come app. Su iPhone usa Condividi, poi Aggiungi alla schermata Home.`, `Adds bald brush to the phone's apps. It does not appear if you already opened it as an app. On iPhone use Share, then Add to Home Screen.`] }
+                { nome: [`Installa`, `Install`], testo: [`Mette <b>bald brush</b> tra le app del dispositivo. Non compare se l'hai già aperto come app. Su iPhone usa Condividi, poi Aggiungi alla schermata Home.`, `Adds <b>bald brush</b> to the device's apps. It does not appear if you already opened it as an app. On iPhone use Share, then Add to Home Screen.`] }
             ]
         }
     ]

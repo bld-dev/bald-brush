@@ -91,7 +91,7 @@
         if (!avviso) {
             avviso = d.createElement('dialog'); avviso.className = 'chiudi-app';
             avviso.innerHTML = '<p></p><div><button type="button" value="no"></button><button type="button" value="si"></button></div>';
-            avviso.querySelector('p').textContent = A.t('Vuoi chiudere ' + CONFIG.nome + '?');
+            avviso.querySelector('p').innerHTML = A.t('Vuoi chiudere ' + CONFIG.nome + '?').replace(CONFIG.nome, '<b>' + CONFIG.nome + '</b>');
             avviso.querySelector('[value=no]').textContent = A.t('Annulla');
             avviso.querySelector('[value=si]').textContent = A.t('Chiudi');
             d.body.appendChild(avviso);

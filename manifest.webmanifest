@@ -1,6 +1,6 @@
 {
-    "name": "Bald Brush",
-    "short_name": "Bald Brush",
+    "name": "bald brush",
+    "short_name": "bald brush",
     "description": "Fotoritocco a livelli",
     "id": "./index.html",
     "start_url": "./index.html",

@@ -78,21 +78,23 @@ body.fade-out { animation: fade-out var(--fade-out) ease both; }
 .status { min-height: 1.2em; font-size: .9rem; color: var(--g-text-muted); }
 .status:empty { display: none; }
 
-/* ---------------- avviso "Vuoi chiudere ...?" (js/base.js) ---------------- */
+/* ---------------- avviso "Vuoi chiudere ...?" (js/base.js) ----------------
+   Uguale in tutte le baldo apps e in tutte le pagine: i colori sono scritti qui e non cambiano col tema */
 .chiudi-app {
-    width: min(86vw, 340px); padding: 22px 20px 18px; font-family: var(--g-body-font); color: var(--g-text);
-    background: var(--g-box-bg); border: 1px solid var(--g-accent); border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); transition: opacity .2s;
+    width: min(86vw, 340px); padding: 22px 20px 18px; font-family: var(--g-body-font); color: #f2f5f7;
+    background: #1c262f; border: 1px solid #87cefa; border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); transition: opacity .2s;
 }
 @starting-style { .chiudi-app[open] { opacity: 0; } }
 .chiudi-app::backdrop { background: rgba(0, 0, 0, .6); }
-.chiudi-app p { margin: 0 0 18px; font-size: 1.15rem; font-weight: 600; line-height: 1.35; text-align: center; }
+.chiudi-app p { margin: 0 0 18px; font-size: 1.15rem; font-weight: 400; line-height: 1.35; text-align: center; }
+.chiudi-app p b { font-weight: 700; white-space: nowrap; }
 .chiudi-app div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .chiudi-app button {
-    min-height: 48px; font: 600 1rem var(--g-body-font); color: var(--g-text); cursor: pointer; outline: none;
-    background: var(--g-elev-bg); border: 1px solid var(--g-border-neutral); border-radius: 12px;
+    min-height: 48px; font: 600 1rem var(--g-body-font); color: #f2f5f7; cursor: pointer; outline: none;
+    background: #22303a; border: 1px solid #f2f5f7; border-radius: 12px;
 }
-.chiudi-app button[value=si] { border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 22%, var(--g-elev-bg)); }
-.chiudi-app button:focus-visible { border-color: var(--g-text); }
+.chiudi-app button[value=si] { border-color: #87cefa; background: #385364; }
+.chiudi-app button[value]:focus-visible { border-color: #f2f5f7; box-shadow: none; outline: none; }
 /* messaggio "Premi ancora Indietro per uscire" */
 .chiudi-ancora {
     position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300;

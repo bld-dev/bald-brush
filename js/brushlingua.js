@@ -62,8 +62,8 @@
         'Lingua': 'Language', 'Memoria': 'Storage', 'Foto e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Photos and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
         'Installa bald brush': 'Install bald brush', 'Installa': 'Install', 'Versione e crediti': 'Version and credits', 'Spennellato da': 'Brushed up by',
         /* js/base.js */
-        'Vuoi chiudere Bald Brush?': 'Close Bald Brush?', 'Chiudi': 'Close', 'Premi ancora Indietro per uscire': 'Press Back again to exit', 'App Bald Brush già installata': 'Bald Brush is already installed', 'Impossibile installare Bald Brush': 'Can\'t install Bald Brush',
-        'Installazione di Bald Brush avviata': 'Installing Bald Brush', 'Installazione annullata': 'Installation cancelled', 'la pagina non è aperta in HTTPS': 'the page is not open over HTTPS', 'il browser non supporta le app web': 'the browser doesn\'t support web apps',
+        'Vuoi chiudere bald brush?': 'Close bald brush?', 'Chiudi': 'Close', 'Premi ancora Indietro per uscire': 'Press Back again to exit', 'App bald brush già installata': 'bald brush is already installed', 'Impossibile installare bald brush': 'Can\'t install bald brush',
+        'Installazione di bald brush avviata': 'Installing bald brush', 'Installazione annullata': 'Installation cancelled', 'la pagina non è aperta in HTTPS': 'the page is not open over HTTPS', 'il browser non supporta le app web': 'the browser doesn\'t support web apps',
         'service worker non registrato': 'service worker not registered', 'su iPhone usa Condividi → Aggiungi alla schermata Home': 'on iPhone use Share → Add to Home Screen',
         'il browser non ha proposto l\'installazione (app forse già installata, oppure browser non compatibile)': 'the browser did not offer installation (the app may already be installed, or the browser is not supported)'
     };
