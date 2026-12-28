@@ -113,7 +113,7 @@
     /* ---------------- schermate ---------------- */
     var pagina = 'progetti';
     function mostra(k) {
-        pagina = k; d.body.dataset.pagina = k;
+        pagina = k; d.body.dataset.pagina = k; d.querySelector('meta[name="theme-color"]').content = k === 'lavoro' ? '#000000' : '#0b2a4a';       /* barra del telefono: nera con l'immagine aperta */
         ['progetti', 'lavoro', 'setup'].forEach(function (n) { $('p-' + n).hidden = n !== k; });
         if (!w.matchMedia('(prefers-reduced-motion: reduce)').matches) $('p-' + k).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
         w.scrollTo(0, 0);
@@ -340,7 +340,7 @@
     $('pProp').addEventListener('click', function () { var s = B.scelto(); if (!s || s.blocc) return; var k = Math.sqrt(Math.abs(s.sx * s.sy)); s.sx = k * Math.sign(s.sx); s.sy = k * Math.sign(s.sy); aggiorna(); });
 
     /* Modifica: in Globale agisce su tutta l'immagine, in Livelli sul livello scelto. Ogni regolazione ha la sua icona;
-       quelle in GRUPPI ne raccolgono piu' d'una, mostrate sotto le icone. voce = icona scelta, k = regolazione scelta nel gruppo */
+       quelle in GRUPPI ne raccolgono piu' d'una, mostrate sopra le icone. voce = icona scelta, k = regolazione scelta nel gruppo */
     var COL = B.Colore, GRUPPI = { dettagli: { nome: 'Struttura', voci: COL.DETTAGLI, k: 'str' }, vignetta: { nome: 'Vignettatura', voci: COL.VIGNETTA, k: 'vq' }, curve: { nome: 'Curve', voci: [['cv', '', 0, 0, null]], k: 'cv' }, colori: { nome: 'Colori', voci: COL.BANDE, k: 'h0' } }, voce = 'lum';
     function intero() { return B.modo === 'globale' ? B.doc : B.scelto(); }
     var zona = null;                     /* id della maschera su cui si agisce, null = tutto */
@@ -370,17 +370,17 @@
     var banda = 0;
     $('mBande').querySelectorAll('input').forEach(function (i) { i.addEventListener('input', function () { var s = soggetto(); if (!s) return; s.reg = COL.metti(s.reg, i.dataset.b + banda, +i.value); mostraReg(); T.ridisegna(); }); });
     /* Curve: canale = 'm', 'r', 'g' o 'b'; punto = quello preso dal dito. Il riquadro va da (0,0), in basso a sinistra, a (255,255) */
-    var canale = 'm', punto = -1, CC = $('cCurva'), TINTE_CURVA = { m: '#e3f4ff', r: '#ff6b62', g: '#4fd67f', b: '#5aa9ff' }, M0 = 12;
+    var canale = 'm', punto = -1, CC = $('cCurva'), TINTE_CURVA = { m: '#ffffff', r: '#ff6b62', g: '#4fd67f', b: '#5aa9ff' }, M0 = 12;
     function punti() { var s = soggetto(), v = s && s.reg && s.reg.cv; return (v && v[canale] || [[0, 0], [255, 255]]).map(function (p) { return p.slice(); }); }
     function mettiPunti(l) { var s = soggetto(); if (!s) return; var v = Object.assign({}, s.reg && s.reg.cv); v[canale] = l; s.reg = COL.metti(s.reg, 'cv', v); mostraReg(); T.ridisegna(); }
     function mostraCurva() {
         var r = CC.getBoundingClientRect(), k = Math.min(3, w.devicePixelRatio || 1), W = r.width, H = r.height, x = CC.getContext('2d'), s = soggetto(), v = s && s.reg && s.reg.cv || {}, i; if (!W) return; CC.width = W * k; CC.height = H * k; x.scale(k, k);
         function X(n) { return M0 + n / 255 * (W - 2 * M0); } function Y(n) { return H - M0 - n / 255 * (H - 2 * M0); }
-        x.strokeStyle = 'rgba(213,232,246,.18)'; x.lineWidth = 1; x.beginPath(); for (i = 0; i < 5; i++) { x.moveTo(X(i * 63.75), Y(0)); x.lineTo(X(i * 63.75), Y(255)); x.moveTo(X(0), Y(i * 63.75)); x.lineTo(X(255), Y(i * 63.75)); } x.stroke();
+        x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 1; x.beginPath(); for (i = 0; i < 5; i++) { x.moveTo(X(i * 63.75), Y(0)); x.lineTo(X(i * 63.75), Y(255)); x.moveTo(X(0), Y(i * 63.75)); x.lineTo(X(255), Y(i * 63.75)); } x.stroke();
         COL.CURVE.map(function (c) { return c[0]; }).filter(function (c) { return c !== canale && v[c]; }).concat(canale).forEach(function (c) {
             var o = COL.linea(v[c] || [[0, 0], [255, 255]]); x.beginPath(); for (i = 0; i < 256; i++) x[i ? 'lineTo' : 'moveTo'](X(i), Y(o[i])); x.globalAlpha = c === canale ? 1 : .35; x.strokeStyle = TINTE_CURVA[c]; x.lineWidth = c === canale ? 2.5 : 1.5; x.stroke(); x.globalAlpha = 1;
         });
-        punti().forEach(function (p, n) { x.beginPath(); x.arc(X(p[0]), Y(p[1]), n === punto ? 8 : 6, 0, 7); x.fillStyle = '#0c2238'; x.fill(); x.strokeStyle = TINTE_CURVA[canale]; x.lineWidth = 2.5; x.stroke(); });
+        punti().forEach(function (p, n) { x.beginPath(); x.arc(X(p[0]), Y(p[1]), n === punto ? 8 : 6, 0, 7); x.fillStyle = '#0b0d10'; x.fill(); x.strokeStyle = TINTE_CURVA[canale]; x.lineWidth = 2.5; x.stroke(); });
     }
     (function () {
         var preso = null;
@@ -551,7 +551,7 @@
 
     /* Gomma */
     scelte($('gModo'), [['no', 'Cancella'], ['si', 'Ripristina']], 'no', function (v) { B.Gomma.recupera = v === 'si'; });
-    /* cursori della punta: mentre si regolano, l'anteprima al centro mostra grandezza e durezza vere */
+    /* cursori della punta: mentre si regolano, l'anteprima al centro mostra dimensione e durezza vere */
     var tProva = 0;
     function punta(chi, l) {
         l.forEach(function (x) {
@@ -724,7 +724,7 @@
         });
     });
     function mostraCorreggi() {
-        var t = CO.modo === 'timbro', a = CO.attiva, o = CO.occupata(); $('oFonte').hidden = !t || !a || !a.fonte; $('oBordo').hidden = !t; $('oPillola').hidden = !o; $('t-correggi').querySelector('[data-si]').disabled = o;
+        var t = CO.modo === 'timbro', a = CO.attiva, o = CO.occupata(); $('oFonte').hidden = !t || !a || !a.fonte; $('oPillola').hidden = !o; $('t-correggi').querySelector('[data-si]').disabled = o;
         $('oStato').textContent = o ? 'Correggo…' : !t ? 'Passa il dito sulla macchia o sull\'oggetto da togliere' : a && a.fonte ? 'Ora passa il dito dove vuoi copiarla' : 'Tocca la zona da copiare';
     }
     CO.suCambio = function (e) { if (e) { console.error(e); avviso('La correzione non è riuscita: prova con una zona più piccola', 4500); } aggiorna(); };
@@ -912,7 +912,7 @@
             var D = B.doc, modo = 'tutto', q = nodo('div', 'chips'), nota = nodo('p', 'testo'), r = nodo('div', 'due');
             c.appendChild(q);
             var m = caselle(c, D.w, D.h, function (k, i) { if (modo === 'tutto' && +i[k].value > 0) i[1 - k].value = Math.max(1, Math.round(k ? i[1].value * D.w / D.h : i[0].value * D.h / D.w)); });
-            function spiega() { nota.textContent = modo === 'tutto' ? 'Ingrandisce o riduce tutta l\'immagine, livelli compresi.' : 'Aggiunge o toglie spazio attorno, i livelli non cambiano grandezza.'; }
+            function spiega() { nota.textContent = modo === 'tutto' ? 'Ingrandisce o riduce tutta l\'immagine, livelli compresi.' : 'Aggiunge o toglie spazio attorno, i livelli non cambiano dimensione.'; }
             scelte(q, [['tutto', 'Tutta l\'immagine'], ['tela', 'Solo la tela']], 'tutto', function (v) { modo = v; if (v === 'tutto') { m.i[0].value = D.w; m.i[1].value = D.h; } spiega(); }); spiega();
             r.append(bottone('Annulla', chiudi), bottone('Applica', function () {
                 var x = m.leggi(); if (!x) return; chiudi();

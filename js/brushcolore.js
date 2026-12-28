@@ -16,7 +16,7 @@
     C.DETTAGLI = [['str', 'Struttura', -100, 100, 0], ['nit', 'Nitidezza', 0, 100, 0]];
     /* vignettatura. vq negativo = bordi scuri, positivo = bordi chiari; la zona centrale che non cambia ha mezza larghezza va, mezza altezza vb
        e centro vx vy, in millesimi dell'immagine; vt = da ellisse (0) a rettangolo (100); vr = rotazione in gradi */
-    C.VIGNETTA = [['vq', 'Bordi', -100, 100, 0], ['vs', 'Sfumatura', 0, 100, 60], ['vt', 'Forma', 0, 100, 0], ['va', 'Larghezza', 40, 1000, 370], ['vb', 'Altezza', 40, 1000, 370], ['vr', 'Rotazione', -90, 90, 0], ['vx', '', 0, 1000, 500], ['vy', '', 0, 1000, 500]];
+    C.VIGNETTA = [['vq', 'Intensità', -100, 100, 0], ['vs', 'Sfumatura', 0, 100, 60], ['vt', 'Forma', 0, 100, 0], ['va', 'Larghezza', 40, 1000, 370], ['vb', 'Altezza', 40, 1000, 370], ['vr', 'Rotazione', -90, 90, 0], ['vx', '', 0, 1000, 500], ['vy', '', 0, 1000, 500]];
     var INTENSITA = ['fi', 'Intensità', 0, 100, 50], TUTTE, SEMPLICI = ['lum', 'con', 'sat', 'viv', 'esp', 'luc', 'omb', 'bia', 'ner', 'tem', 'tin', 'ton'];
 
     /* un colore alla volta: h = tonalita', s = saturazione, l = luminosita', seguite dal numero del colore. GRADI = dove sta ciascuno nel giro dei colori */

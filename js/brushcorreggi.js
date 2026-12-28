@@ -4,7 +4,7 @@
    si modifica sul posto (e' l'unica eccezione alla regola di js/brushdoc.js) e ogni passata si puo' annullare. */
 (function (w) {
     'use strict';
-    var B = w.Brush, G = B.Correzione = { modo: 'auto', grande: 34, morbida: 40, attiva: null, suCambio: function () {} }, LATO = 2048, VICINO = 1400;
+    var B = w.Brush, G = B.Correzione = { modo: 'auto', grande: 34, morbida: 25, attiva: null, suCambio: function () {} }, LATO = 2048, VICINO = 1400;
 
     function copia(s) { var c = B.canvas(s.width, s.height); c.getContext('2d').drawImage(s, 0, 0); return c; }
     /* attiva = { id, c, prima, i, k, passate, tolte, ora, fonte, scarto, conto }     c = immagine in lavoro, prima = com'era all'inizio della passata;
@@ -36,7 +36,7 @@
     }
     G.giu = function (q, rx, ry) {
         var a = G.attiva; if (a.conto) return; if (G.modo === 'timbro' && !a.fonte) { a.scelta = true; a.fonte = q; a.scarto = null; return; }
-        var k = a.k, p = a.ora = { punti: [q], r: [rx, ry], t: new B.Tratto(a.c.width * k, a.c.height * k, rx * k, ry * k, G.modo === 'timbro' ? G.morbida : 25, '#ffffff'), timbro: G.modo === 'timbro' };
+        var k = a.k, p = a.ora = { punti: [q], r: [rx, ry], t: new B.Tratto(a.c.width * k, a.c.height * k, rx * k, ry * k, G.morbida, '#ffffff'), timbro: G.modo === 'timbro' };
         if (p.timbro && !a.scarto) a.scarto = { x: Math.round(q.x - a.fonte.x), y: Math.round(q.y - a.fonte.y) };
         segna(p, 0); if (p.timbro) { var r = limiti([q], p.r); if (r) timbra(r); }
     };

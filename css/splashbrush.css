@@ -1,20 +1,20 @@
 /* splashbrush.css - schermata iniziale di bald brush (splashbrush.html). */
-html { background: #15466c; }
+html { background: #0b2a4a; }
 body { position: fixed; inset: 0; margin: 0; padding: 0; overflow: hidden; background: none; animation: none; }
-.sp { position: absolute; inset: 0; overflow: hidden; opacity: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #15466c, #3a7aa3 62%, #1b4c6e); container-type: size; }
+.sp { position: absolute; inset: 0; overflow: hidden; opacity: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #0b2a4a, #06121f 62%, #000); container-type: size; }
 /* .scena = parte centrale, in proporzione 756 x 1344: larga quanto lo schermo, oppure alta quanto lo schermo se questo e' largo.
    --u = un centesimo della sua larghezza */
 .scena { --u: min(1cqw, .5625cqh); position: relative; flex: none; width: calc(var(--u) * 100); height: calc(var(--u) * 177.778); pointer-events: none; }
-.disegno { position: absolute; left: 21%; top: calc(var(--u) * 62); width: 58%; height: auto; overflow: visible; filter: drop-shadow(0 0 calc(var(--u) * 3.4) rgba(135, 206, 250, .5)); }
+.disegno { position: absolute; left: 21%; top: calc(var(--u) * 62); width: 58%; height: auto; overflow: visible; filter: drop-shadow(0 0 calc(var(--u) * 3.4) rgba(77, 178, 255, .5)); }
 
 /* titolo come nelle altre pagine: "bald" bianco, "brush" azzurro; le lettere poggiano sulla stessa linea */
 .titolo { position: absolute; left: 0; right: 0; top: calc(var(--u) * 28); display: flex; justify-content: center; align-items: flex-end; gap: .24em; font-size: calc(var(--u) * 12.6); line-height: 1; }
 .titolo svg { display: block; height: auto; fill: currentColor; }
 .titolo .logo-1 { position: relative; z-index: 1; color: #fff; }
-.titolo .logo-2 { padding: 0; color: #8fd0ff; background: none; border: 0; box-shadow: none; }
+.titolo .logo-2 { padding: 0; color: #4db2ff; background: none; border: 0; box-shadow: none; }
 
-.carica { position: absolute; left: 18%; width: 64%; top: calc(var(--u) * 160); height: calc(var(--u) * 3.3); box-sizing: border-box; padding: calc(var(--u) * .55); border: calc(var(--u) * .3) solid rgba(255, 255, 255, .35); border-radius: 99px; background: rgba(5, 20, 34, .3); }
-.carica i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #8fd0ff, #ffffff); }
+.carica { position: absolute; left: 18%; width: 64%; top: calc(var(--u) * 160); height: calc(var(--u) * 3.3); box-sizing: border-box; padding: calc(var(--u) * .55); border: calc(var(--u) * .3) solid rgba(77, 178, 255, .45); border-radius: 99px; background: rgba(5, 20, 34, .3); }
+.carica i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #1f7fd0, #4db2ff); }
 
 .firma { position: absolute; left: 0; right: 0; top: min(calc(var(--u) * 168.8), calc(50cqh + var(--u) * 76.4)); text-align: center; color: #fff; font: 500 calc(var(--u) * 2.9)/1.2 var(--g-body-font); }
 .firma div + div { margin-top: calc(var(--u) * 3.9); }

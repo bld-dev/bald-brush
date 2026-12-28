@@ -14,7 +14,7 @@
     'use strict';
     var B = w.Brush, T = B.Tela = {}, box, tela, sopra, dpr = 1, LW = 0, LH = 0;
     var v = { z: 1, x: 0, y: 0 };        /* inquadratura: punto dello schermo = punto della tela * z + (x, y) */
-    var BORDO = 14, MANI = 24, SOGLIA = 7, AZZURRO = '#8fd0ff', TAU = Math.PI * 2;
+    var BORDO = 14, MANI = 24, SOGLIA = 7, AZZURRO = '#4db2ff', TAU = Math.PI * 2;
     var guide = { x: false, y: false };
     T.griglie = { fitta: true, terzi: true };       /* scelte in Setup: griglia fitta mentre si ruota, regola dei terzi in Ritaglia */
     T.ruotando = false;                  /* true mentre qualcosa sta ruotando */
@@ -114,7 +114,7 @@
     }
     /* cerchio sopra il dito con quello che c'e' sotto, ingrandito; col = colore dell'anello */
     function lente(s, p, col) {
-        var R = 46, y = p.y - 92 < R + 6 ? p.y + 92 : p.y - 92, x = Math.min(LW - R - 6, Math.max(R + 6, p.x)), q = 9; s.save(); s.beginPath(); s.arc(x, y, R, 0, TAU); s.fillStyle = '#0c2238'; s.fill(); s.save(); s.clip(); s.imageSmoothingEnabled = false;
+        var R = 46, y = p.y - 92 < R + 6 ? p.y + 92 : p.y - 92, x = Math.min(LW - R - 6, Math.max(R + 6, p.x)), q = 9; s.save(); s.beginPath(); s.arc(x, y, R, 0, TAU); s.fillStyle = '#0b0d10'; s.fill(); s.save(); s.clip(); s.imageSmoothingEnabled = false;
         s.drawImage(tela, (p.x - q) * dpr, (p.y - q) * dpr, 2 * q * dpr, 2 * q * dpr, x - R, y - R, 2 * R, 2 * R); s.restore();
         s.beginPath(); s.arc(x, y, R, 0, TAU); s.lineWidth = 11; s.strokeStyle = 'rgba(11,16,22,.8)'; s.stroke(); s.lineWidth = 8; s.strokeStyle = col || AZZURRO; s.stroke();
         s.beginPath(); s.moveTo(x - 8, y); s.lineTo(x + 8, y); s.moveTo(x, y - 8); s.lineTo(x, y + 8); s.lineWidth = 3; s.strokeStyle = 'rgba(11,16,22,.7)'; s.stroke(); s.lineWidth = 1.2; s.strokeStyle = '#fff'; s.stroke(); s.restore();
@@ -126,17 +126,17 @@
     function nelLivello(l, p) { var x = (p.x - v.x) / v.z - l.x, y = (p.y - v.y) / v.z - l.y, co = Math.cos(l.rot), se = Math.sin(l.rot); return { x: (x * co + y * se) / l.sx + l.w / 2 + (l.px || 0), y: (y * co - x * se) / l.sy + l.h / 2 + (l.py || 0) }; }
     function disegnaQuadro(s) {
         var Q = T.quadro, l = Q.q.map(function (p) { return sulLivello(Q.l, p.x, p.y); }), ok = B.Prospettiva.valido(Q.q); s.beginPath(); l.forEach(function (p, i) { if (i) s.lineTo(p.x, p.y); else s.moveTo(p.x, p.y); }); s.closePath();
-        s.fillStyle = ok ? 'rgba(135,206,250,.14)' : 'rgba(255,81,71,.25)'; s.fill(); s.strokeStyle = 'rgba(11,16,22,.6)'; s.lineWidth = 4; s.stroke(); s.strokeStyle = ok ? AZZURRO : '#ff5147'; s.lineWidth = 2; s.stroke();
+        s.fillStyle = ok ? 'rgba(77,178,255,.14)' : 'rgba(255,81,71,.25)'; s.fill(); s.strokeStyle = 'rgba(11,16,22,.6)'; s.lineWidth = 4; s.stroke(); s.strokeStyle = ok ? AZZURRO : '#ff5147'; s.lineWidth = 2; s.stroke();
         l.forEach(function (p) { tondo(s, p, 11); s.beginPath(); s.arc(p.x, p.y, 2.5, 0, TAU); s.fillStyle = s.strokeStyle; s.fill(); }); if (g && g.tipo === 'quadro') lente(s, l[g.n]);
     }
     T.pennello = null;                   /* 'Gomma', 'Disegno', 'Correzione' o 'Maschera' mentre quello strumento e' aperto */
-    T.punta = null;                      /* cerchio che mostra la grandezza della punta: { x, y } sullo schermo, null = nascosto */
-    T.prova = false;                     /* true mentre si regola la punta: la si mostra al centro, a grandezza e durezza vere */
+    T.punta = null;                      /* cerchio che mostra la dimensione della punta: { x, y } sullo schermo, null = nascosto */
+    T.prova = false;                     /* true mentre si regola la punta: la si mostra al centro, a dimensione e durezza vere */
     function disegnaPunta(s) {
         var P = B[T.pennello], p = T.punta, r = P.grande / 2;
         if (T.prova) {
             p = { x: LW / 2, y: Math.max(116, LH * .33) }; var mor = P.forma && P.forma !== 'pennello' ? 0 : P.morbida, m = Math.max(r + 16, 46);
-            s.fillStyle = 'rgba(12,34,56,.85)'; s.beginPath(); if (s.roundRect) s.roundRect(p.x - m, p.y - m, 2 * m, 2 * m, 18); else s.rect(p.x - m, p.y - m, 2 * m, 2 * m); s.fill(); s.lineWidth = 1; s.strokeStyle = 'rgba(135,206,250,.5)'; s.stroke();
+            s.fillStyle = 'rgba(11,13,16,.88)'; s.beginPath(); if (s.roundRect) s.roundRect(p.x - m, p.y - m, 2 * m, 2 * m, 18); else s.rect(p.x - m, p.y - m, 2 * m, 2 * m); s.fill(); s.lineWidth = 1; s.strokeStyle = 'rgba(77,178,255,.5)'; s.stroke();
             s.globalAlpha = (P.forza || 100) / 100; s.drawImage(B.Disegno.timbro(mor, P.colore || '#ffffff'), p.x - r, p.y - r, 2 * r, 2 * r); s.globalAlpha = 1;
         }
         if (P.segno && P.segno()) { var q = P.segno(), l = P.dove(), o = sulLivello(l, q.x, q.y); s.beginPath(); s.moveTo(o.x - 11, o.y); s.lineTo(o.x + 11, o.y); s.moveTo(o.x, o.y - 11); s.lineTo(o.x, o.y + 11); s.lineWidth = 4; s.strokeStyle = 'rgba(11,16,22,.7)'; s.stroke(); s.lineWidth = 2; s.strokeStyle = '#ffd60a'; s.stroke(); }
@@ -173,13 +173,13 @@
     }
     T.centro = function () { return { x: LW / 2, y: LH / 2 }; };
     function lati(A) { return [[0, 1, 'a'], [1, 2, 'd'], [2, 3, 'b'], [3, 0, 's']].map(function (q) { return { k: q[2], x: (A.v[q[0]].x + A.v[q[1]].x) / 2, y: (A.v[q[0]].y + A.v[q[1]].y) / 2 }; }); }
-    function tondo(s, p, r) { s.beginPath(); s.arc(p.x, p.y, r, 0, TAU); s.fillStyle = '#0c2238'; s.fill(); s.lineWidth = 2.5; s.stroke(); }
+    function tondo(s, p, r) { s.beginPath(); s.arc(p.x, p.y, r, 0, TAU); s.fillStyle = '#0b0d10'; s.fill(); s.lineWidth = 2.5; s.stroke(); }
     function disegnaScelta(s) {
         s.lineWidth = 1.5; s.strokeStyle = '#ffd60a';
         if (guide.x) { s.beginPath(); s.moveTo(B.doc.w / 2 * v.z + v.x, 0); s.lineTo(B.doc.w / 2 * v.z + v.x, LH); s.stroke(); }
         if (guide.y) { s.beginPath(); s.moveTo(0, B.doc.h / 2 * v.z + v.y); s.lineTo(LW, B.doc.h / 2 * v.z + v.y); s.stroke(); }
         var l = virt() || B.scelto(); if (!l || !l.vis) return;
-        if (l.gruppo) membri().forEach(function (m) { var a = angoli(m); s.beginPath(); a.v.forEach(function (p, i) { if (i) s.lineTo(p.x, p.y); else s.moveTo(p.x, p.y); }); s.closePath(); s.strokeStyle = 'rgba(11,16,22,.5)'; s.lineWidth = 3; s.stroke(); s.strokeStyle = 'rgba(143,208,255,.8)'; s.lineWidth = 1; s.stroke(); });
+        if (l.gruppo) membri().forEach(function (m) { var a = angoli(m); s.beginPath(); a.v.forEach(function (p, i) { if (i) s.lineTo(p.x, p.y); else s.moveTo(p.x, p.y); }); s.closePath(); s.strokeStyle = 'rgba(11,16,22,.5)'; s.lineWidth = 3; s.stroke(); s.strokeStyle = 'rgba(77,178,255,.8)'; s.lineWidth = 1; s.stroke(); });
         var A = angoli(l);
         s.beginPath(); A.v.forEach(function (p, i) { if (i) s.lineTo(p.x, p.y); else s.moveTo(p.x, p.y); }); s.closePath();
         s.strokeStyle = 'rgba(11,16,22,.55)'; s.lineWidth = 4; s.stroke();
@@ -188,7 +188,7 @@
         s.beginPath(); s.moveTo(A.base.x, A.base.y); s.lineTo(A.g.x, A.g.y); s.stroke();
         if (!l.gruppo) lati(A).forEach(function (p) {   /* barrette sui lati */
             if ((/[ab]/.test(p.k) ? A.a : A.b) < MANI) return; s.save(); s.translate(p.x, p.y); s.rotate(l.rot + (/[sd]/.test(p.k) ? TAU / 4 : 0));
-            s.beginPath(); if (s.roundRect) s.roundRect(-11, -5, 22, 10, 5); else s.rect(-11, -5, 22, 10); s.fillStyle = '#0c2238'; s.fill(); s.lineWidth = 2.5; s.stroke(); s.restore();
+            s.beginPath(); if (s.roundRect) s.roundRect(-11, -5, 22, 10, 5); else s.rect(-11, -5, 22, 10); s.fillStyle = '#0b0d10'; s.fill(); s.lineWidth = 2.5; s.stroke(); s.restore();
         });
         A.v.forEach(function (p) { tondo(s, p, 7); }); tondo(s, A.g, 8);
     }
@@ -336,11 +336,11 @@
             if (B.gruppo && !T.pennello && !T.fermo) { T.suGruppo(sotto(f.da)); return; }
             if (B.modo === 'livelli' && !T.cornice && !T.quadro && !T.fermo && !/^(ruota|scala|lato)$/.test(f.tipo)) { var q = sotto(f.da); if (!T.pennello || q && q.dis && !q.blocc) scegli(q); }
         }
-        if (f.tipo === 'vista2' && T.pennello === 'Disegno') T.suScelta();       /* la grandezza della punta dipende da quanto si e' ingrandito */
+        if (f.tipo === 'vista2' && T.pennello === 'Disegno') T.suScelta();       /* la dimensione della punta dipende da quanto si e' ingrandito */
         T.ridisegna();
     }
     function scegli(l) { var id = l ? l.id : null; if (id === B.sel) return; B.sel = id; T.suScelta(); }
-    /* punto dello schermo -> pixel dell'immagine del livello su cui si lavora, con la grandezza della punta */
+    /* punto dello schermo -> pixel dell'immagine del livello su cui si lavora, con la dimensione della punta */
     function suFoto(p) {
         var P = B[T.pennello], l = P.dove ? P.dove() : B.scelto(), x = (p.x - v.x) / v.z - l.x, y = (p.y - v.y) / v.z - l.y, co = Math.cos(l.rot), se = Math.sin(l.rot), R = P.grande / 2 / v.z;
         return { x: (x * co + y * se) / l.sx + l.w / 2 + (l.px || 0), y: (y * co - x * se) / l.sy + l.h / 2 + (l.py || 0), rx: R / Math.abs(l.sx), ry: R / Math.abs(l.sy) };
@@ -422,7 +422,7 @@
         var c = T.ritaglio, x = c.x, y = c.y, W = c.w, H = c.h, i, gr = grana(), L = Math.min(22 / gr.x, W / 3), N = Math.min(22 / gr.y, H / 3);
         function vai(a, b) { var p = suSchermo(a, b); s.moveTo(p.x, p.y); } function linea(a, b) { var p = suSchermo(a, b); s.lineTo(p.x, p.y); }
         function bordo() { vai(x, y); linea(x + W, y); linea(x + W, y + H); linea(x, y + H); s.closePath(); }
-        s.fillStyle = 'rgba(5,20,34,.68)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
+        s.fillStyle = 'rgba(0,0,0,.66)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
         s.strokeStyle = 'rgba(255,255,255,.4)'; s.lineWidth = 1; s.beginPath();
         if (T.griglie.terzi && !(T.ruotando && T.griglie.fitta)) for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
         s.stroke(); s.strokeStyle = AZZURRO; s.lineWidth = 2; s.beginPath(); bordo(); s.stroke();

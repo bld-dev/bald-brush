@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.024',
+    versione: '1.00.025',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -51,7 +51,7 @@ window.MANUALE = {
                 { nome: [`I tuoi progetti`, `Your projects`], testo: [`Il lavoro si salva da solo: lo ritrovi qui, con tutti i livelli. I tre puntini aprono Rinomina, Duplica, Esporta in un file ed Elimina.`, `Your work saves itself: you find it here, with all its layers. The three dots open Rename, Duplicate, Export to a file and Delete.`] },
                 { nome: [`Immagini molto grandi`, `Very large images`], testo: [`Se un lato supera i 4096 pixel l'immagine viene ridotta, e un avviso dice di quanto.`, `If a side is over 4096 pixels the image is reduced, and a message tells you by how much.`] },
                 { nome: [`Indietro`, `Back`], testo: [`Chiude lo strumento aperto, poi torna ai progetti. All'ultimo passo chiede conferma prima di chiudere.`, `Closes the open tool, then goes back to the projects. At the last step it asks before closing.`] },
-                { nome: [`Nascondere le opzioni`, `Hiding the options`], testo: [`Le opzioni di uno strumento restano aperte mentre le usi. Si abbassano solo toccando il nome dello strumento, in basso. Per riaprirle toccalo di nuovo. I filtri restano sempre visibili.`, `A tool's options stay open while you use them. They lower only when you tap the tool's name at the bottom. Tap it again to reopen them. The filters always stay visible.`] }
+                { nome: [`Nascondere le opzioni`, `Hiding the options`], testo: [`I pulsanti dello strumento restano fermi in basso e le sue opzioni si aprono sopra. Restano aperte mentre le usi. Si abbassano solo toccando il nome dello strumento, in basso. Per riaprirle toccalo di nuovo. I filtri restano sempre visibili.`, `The tool's buttons stay still at the bottom and its options open above them. They stay open while you use them. They lower only when you tap the tool's name at the bottom. Tap it again to reopen them. The filters always stay visible.`] }
             ]
         },
         {
@@ -64,7 +64,7 @@ window.MANUALE = {
                 { sotto: [`Gesti`, `Gestures`] },
                 { nome: [`Vedere da vicino`, `Zooming in`], testo: [`In Globale allarga due dita. Con un dito sposti la vista, con un doppio tocco torni a vedere tutto.`, `In Global spread two fingers. Move the view with one finger, double tap to see everything again.`] },
                 { nome: [`Muovere un livello`, `Moving a layer`], testo: [`In Livelli lo trascini con un dito. Con due dita lo ingrandisci, lo riduci e lo ruoti. Si aggancia da solo al centro e agli angoli dritti.`, `In Layers drag it with one finger. With two fingers you enlarge, shrink and rotate it. It snaps to the centre and to right angles.`] },
-                { nome: [`Le maniglie`, `The handles`], testo: [`Gli angoli cambiano la grandezza, i lati allungano o schiacciano il livello, la maniglia staccata dal riquadro lo ruota.`, `The corners change the size, the sides stretch or squash the layer, the handle away from the frame rotates it.`] },
+                { nome: [`Le maniglie`, `The handles`], testo: [`Gli angoli cambiano la dimensione, i lati allungano o schiacciano il livello, la maniglia staccata dal riquadro lo ruota.`, `The corners change the size, the sides stretch or squash the layer, the handle away from the frame rotates it.`] },
                 { nome: [`Vedere com'era prima`, `Seeing it before`], testo: [`Con uno strumento di colore, i filtri, la fusione o Elimina sfondo aperti, tieni il dito fermo sull'immagine. Quando lo alzi torna la modifica.`, `With a colour tool, the filters, blend or Remove background open, keep your finger still on the image. When you lift it the change comes back.`] },
                 { sotto: [`Correggere un errore`, `Fixing a mistake`] },
                 { icona: `<path d="M8 5 L4 9 l4 4 M4 9 h10 a5.500 5.500 0 0 1 0 11 h-4"/>`, nome: [`Annulla e Ripeti`, `Undo and Redo`], testo: [`Le due frecce in alto tornano indietro e avanti tra le modifiche, finché il progetto è aperto. In Gomma valgono per ogni passata del dito, in Disegna per ogni segno e ogni modifica.`, `The two arrows at the top go back and forth through your changes, while the project is open. In Eraser they work on each stroke, in Draw on each mark and each change.`] }
@@ -75,7 +75,7 @@ window.MANUALE = {
             righe: [
                 { testo: [`Le regolazioni non rovinano l'immagine: puoi riaprire lo strumento e cambiarle anche dopo giorni. Il pallino segna le voci già usate, <b>Azzera</b> in fondo alle icone le riporta tutte ai valori di partenza, comprese Struttura e Vignettatura.`, `Adjustments do not damage the image: you can reopen the tool and change them even days later. The dot marks the ones already used, <b>Reset</b> at the end of the icons returns them all to their starting values, Structure and Vignette included.`] },
                 { sotto: [`Modifica`, `Adjust`] },
-                { testo: [`Ogni regolazione ha la sua icona: scorri la fila, toccane una e muovi il cursore. <b>Struttura</b> e <b>Vignettatura</b> aprono sotto le icone le loro voci, con un <b>Azzera</b> che vale solo per quelle.`, `Each adjustment has its own icon: scroll the row, tap one and move the slider. <b>Structure</b> and <b>Vignette</b> open their own options below the icons, with a <b>Reset</b> that applies only to those.`] },
+                { testo: [`Ogni regolazione ha la sua icona: scorri la fila, toccane una e muovi il cursore. <b>Struttura</b> e <b>Vignettatura</b> aprono sopra le icone le loro voci, con un <b>Azzera</b> che vale solo per quelle.`, `Each adjustment has its own icon: scroll the row, tap one and move the slider. <b>Structure</b> and <b>Vignette</b> open their own options above the icons, with a <b>Reset</b> that applies only to those.`] },
                 { nome: [`Luminosità, Contrasto, Esposizione`, `Brightness, Contrast, Exposure`], testo: [`Schiariscono o scuriscono tutto. Il contrasto allontana i chiari dagli scuri.`, `Lighten or darken everything. Contrast moves the lights and darks apart.`] },
                 { nome: [`Atmosfera`, `Ambience`], testo: [`Riequilibra la luce zona per zona: apre le parti scure e ravviva la scena.`, `Rebalances the light area by area: opens up the dark parts and livens up the scene.`] },
                 { nome: [`Saturazione e Vividezza`, `Saturation and Vibrance`], testo: [`Rendono i colori più o meno intensi. La vividezza agisce di più su quelli spenti, quindi è più naturale.`, `Make colours more or less intense. Vibrance acts more on dull ones, so it looks more natural.`] },
@@ -98,7 +98,7 @@ window.MANUALE = {
                 { testo: [`Si trova in <b>Modifica</b>. Scurisce o schiarisce i bordi per portare lo sguardo dove vuoi tu. Il contorno tratteggiato racchiude la zona che non cambia.`, `It is in <b>Adjust</b>. Darkens or lightens the edges to draw the eye where you want. The dashed outline encloses the area that does not change.`] },
                 { nome: [`Il punto al centro`, `The centre point`], testo: [`Trascinalo per spostare la vignettatura, per esempio su un viso.`, `Drag it to move the vignette, for example onto a face.`] },
                 { nome: [`I punti sui lati`, `The side points`], testo: [`Trascinali per allargarla o stringerla. È come cambiare <b>Larghezza</b> e <b>Altezza</b> con il cursore.`, `Drag them to widen or narrow it. It is the same as changing <b>Width</b> and <b>Height</b> with the slider.`] },
-                { nome: [`Bordi`, `Edges`], testo: [`Sotto zero i bordi diventano scuri, sopra zero chiari. A zero la vignettatura non c'è.`, `Below zero the edges get dark, above zero light. At zero there is no vignette.`] },
+                { nome: [`Intensità`, `Strength`], testo: [`Sotto zero i bordi diventano scuri, sopra zero chiari. A zero la vignettatura non c'è.`, `Below zero the edges get dark, above zero light. At zero there is no vignette.`] },
                 { nome: [`Sfumatura`, `Feather`], testo: [`Quanto è graduale il passaggio.`, `How gradual the transition is.`] },
                 { nome: [`Forma e Rotazione`, `Shape and Rotation`], testo: [`<b>Forma</b> va dall'ellisse, a 0, al rettangolo, a 100. <b>Rotazione</b> la inclina.`, `<b>Shape</b> goes from an ellipse, at 0, to a rectangle, at 100. <b>Rotation</b> tilts it.`] }
             ]
@@ -107,15 +107,15 @@ window.MANUALE = {
             titolo: [`Correzione`, `Healing`],
             righe: [
                 { testo: [`Toglie macchie, fili e piccoli oggetti. In Globale funziona se c'è una sola immagine; se i livelli sono di più, passa a <b>Livelli</b> e scegli quello da correggere.`, `Removes spots, wires and small objects. In Global it works when there is a single image; with more layers, switch to <b>Layers</b> and select the one to fix.`] },
-                { nome: [`Correzione`, `Healing`], testo: [`Passa il dito su quello che vuoi togliere: diventa rosa, poi si riempie con pezzi presi attorno. Tieni la punta poco più grande della macchia. Se non ti convince, annulla e riprova con una passata più piccola.`, `Swipe over what you want to remove: it turns pink, then it is filled with pieces taken from around it. Keep the tip just a little larger than the spot. If you are not happy, undo and try again with a smaller stroke.`] },
+                { nome: [`Correzione`, `Healing`], testo: [`Passa il dito su quello che vuoi togliere: diventa rosa, poi si riempie con pezzi presi attorno. Tieni la <b>Dimensione</b> poco più grande della macchia; la <b>Morbidezza</b> sfuma il bordo della correzione. Se non ti convince, annulla e riprova con una passata più piccola.`, `Swipe over what you want to remove: it turns pink, then it is filled with pieces taken from around it. Keep the <b>Size</b> just a little larger than the spot; <b>Softness</b> blends the edge of the fix. If you are not happy, undo and try again with a smaller stroke.`] },
                 { nome: [`Timbro`, `Clone`], testo: [`Copia una zona in un'altra. Tocca prima la zona da copiare, poi passa il dito dove la vuoi: la croce gialla mostra da dove sta copiando. Per cambiare zona tocca <b>Scegli un'altra zona da copiare</b>.`, `Copies one area onto another. First tap the area to copy, then swipe where you want it: the yellow cross shows where it is copying from. To change area tap <b>Choose another area to copy</b>.`] }
             ]
         },
         {
             titolo: [`Gomma e Disegna`, `Eraser and Draw`],
             righe: [
-                { nome: [`Grandezza e Morbidezza`, `Size and Softness`], testo: [`Mentre muovi i cursori vedi la punta com'è davvero. A morbidezza 0 il bordo è netto, a 50 sfuma dalla metà, a 100 sfuma già dal centro.`, `While you move the sliders you see the real tip. At softness 0 the edge is sharp, at 50 it fades from halfway, at 100 it fades from the centre.`] },
-                { nome: [`Lavorare da vicino`, `Working up close`], testo: [`Con due dita ingrandisci e sposti la vista, con uno usi la punta. La grandezza della punta sullo schermo non cambia, quindi da vicino sei più preciso.`, `Zoom and move the view with two fingers, use the tip with one. The tip stays the same size on screen, so up close you are more precise.`] },
+                { nome: [`Dimensione e Morbidezza`, `Size and Softness`], testo: [`Mentre muovi i cursori vedi la punta com'è davvero. A morbidezza 0 il bordo è netto, a 50 sfuma dalla metà, a 100 sfuma già dal centro.`, `While you move the sliders you see the real tip. At softness 0 the edge is sharp, at 50 it fades from halfway, at 100 it fades from the centre.`] },
+                { nome: [`Lavorare da vicino`, `Working up close`], testo: [`Con due dita ingrandisci e sposti la vista, con uno usi la punta. La dimensione della punta sullo schermo non cambia, quindi da vicino sei più preciso.`, `Zoom and move the view with two fingers, use the tip with one. The tip stays the same size on screen, so up close you are more precise.`] },
                 { sotto: [`Gomma`, `Eraser`] },
                 { testo: [`Si trova in <b>Livelli</b> e lavora sul livello scelto: dove cancelli si vede quello che c'è sotto.`, `It is in <b>Layers</b> and works on the selected layer: where you erase, you see what is underneath.`] },
                 { nome: [`Cancella e Ripristina`, `Erase and Restore`], testo: [`<b>Ripristina</b> fa tornare le parti cancellate, anche riaprendo il progetto un altro giorno. <b>Ripristina tutto</b> le fa tornare tutte insieme.`, `<b>Restore</b> brings back the erased parts, even if you reopen the project another day. <b>Restore all</b> brings them all back at once.`] },
@@ -191,7 +191,7 @@ window.MANUALE = {
             ]
         },
         {
-            titolo: [`Effetti`, `Effects`],
+            titolo: [`Bordi`, `Borders`],
             righe: [
                 { testo: [`In <b>Livelli</b> valgono per il livello scelto, in <b>Globale</b> per tutta l'immagine, dove ci sono solo Cornice e Angoli. Si possono cambiare o togliere in ogni momento.`, `In <b>Layers</b> they apply to the selected layer, in <b>Global</b> to the whole image, where only Frame and Corners are available. You can change or remove them at any time.`] },
                 { nome: [`Contorno`, `Outline`], testo: [`Una linea attorno al soggetto, come un adesivo. Funziona sulle immagini senza sfondo: prima usa <b>Elimina sfondo</b> o copia una selezione.`, `A line around the subject, like a sticker. It works on images without a background: first use <b>Remove background</b> or copy a selection.`] },

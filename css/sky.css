@@ -1,28 +1,30 @@
-/* sky.css - tema Sky di bald brush: colori del cielo, titolo a due colori, riquadri di vetro. Sempre scuro.
+/* sky.css - tema di bald brush: nero e blu, titolo a due colori. Sempre scuro.
+   Con l'immagine aperta lo sfondo e' tutto nero, cosi' non ne altera i colori; nelle altre pagine il blu sfuma nel nero.
    Si carica per ultimo e cambia solo l'aspetto; disposizione e misure restano negli altri fogli di stile. */
 
 /* ---------------- IMPOSTAZIONI ---------------- */
 :root {
-    --sky-alto: #15466c;                /* cielo in alto: uguale a theme-color delle pagine (barra del telefono) */
-    --sky-basso: #1b4c6e;               /* cielo a due terzi */
-    --sky-fondo: #123a57;               /* cielo in fondo */
-    --sky-nome: #8fd0ff;                /* seconda parte del titolo */
-    --sky-pieno: #c9e9ff;               /* pulsanti scelti o principali */
-    --sky-su: #0c2238;                  /* scritte sui pulsanti pieni */
-    --sky-barra: #1d5074;               /* barra delle schede e pannelli */
-    --sky-finestra: #1f5478;            /* finestre, menu e fumetti */
-    --sky-scuro: rgba(5, 20, 34, .4);   /* fondo di onde, livelli e campi */
+    --sky-alto: #0b2a4a;                /* sfondo in alto: uguale a theme-color delle pagine (barra del telefono) */
+    --sky-basso: #06121f;               /* sfondo a due terzi */
+    --sky-fondo: #000000;               /* sfondo in fondo, e tutto quello con l'immagine aperta */
+    --sky-nome: #4db2ff;                /* seconda parte del titolo */
+    --sky-pieno: #4db2ff;               /* pulsanti scelti o principali */
+    --sky-su: #00101f;                  /* scritte sui pulsanti pieni */
+    --sky-barra: #0b0d10;               /* barra delle schede e pannelli */
+    --sky-finestra: #10151b;            /* finestre, menu e fumetti */
+    --sky-scuro: rgba(0, 0, 0, .55);   /* fondo di onde, livelli e campi */
     /* colori comuni di css/base.css */
     --g-accent: var(--sky-pieno); --g-page-bg: var(--sky-alto);
-    --g-box-bg: rgba(255, 255, 255, .09); --g-elev-bg: rgba(255, 255, 255, .13); --g-inactive-bg: rgba(5, 20, 34, .3);
-    --g-border-subtle: rgba(255, 255, 255, .17); --g-border-neutral: rgba(255, 255, 255, 0);
-    --g-text: #ffffff; --g-text-muted: #d5e8f6; --g-text-dim: rgba(255, 255, 255, .42); --g-shadow: none;
+    --g-box-bg: rgba(77, 178, 255, .09); --g-elev-bg: #1a2028; --g-inactive-bg: #0c1015;
+    --g-border-subtle: rgba(77, 178, 255, .2); --g-border-neutral: rgba(255, 255, 255, 0);
+    --g-text: #ffffff; --g-text-muted: #a9b8c6; --g-text-dim: rgba(255, 255, 255, .42); --g-shadow: none;
 }
 
 /* ================ PARTE TECNICA ================ */
 html { background: linear-gradient(180deg, var(--sky-alto) 64px, var(--sky-basso) 65%, var(--sky-fondo)) fixed; }
 html::before { background: linear-gradient(180deg, var(--sky-alto) 64px, var(--sky-basso) 65%, var(--sky-fondo)); }
 body { background: none; }
+html:has(body[data-pagina="lavoro"]), html:has(body[data-pagina="lavoro"])::before { background: var(--sky-fondo); }
 
 /* titolo: "bald" bianco, il resto azzurro, senza riquadro ne' bagliore */
 .head.box { background: none; box-shadow: none; padding-left: 2px; padding-right: 2px; }
@@ -47,36 +49,38 @@ body { background: none; }
 .passi i { color: var(--sky-su); }
 
 /* finestre e messaggi */
-.scelta { background: var(--sky-finestra) !important; border: 1px solid var(--g-border-subtle) !important; border-radius: 26px !important; box-shadow: 0 18px 50px rgba(5, 20, 34, .5) !important; }
-.scelta::backdrop { background: rgba(5, 20, 34, .6) !important; }
+.scelta { background: var(--sky-finestra) !important; border: 1px solid var(--g-border-subtle) !important; border-radius: 26px !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .8) !important; }
+.scelta::backdrop { background: rgba(0, 0, 0, .65) !important; }
 .scelta .section-title { border-color: var(--g-border-subtle); }
 .chiudi-ancora { background: var(--sky-pieno); color: var(--sky-su); border: 0; }
 
 /* barra delle schede */
-.barra { background: var(--sky-barra); } .barra a, .barra button { color: #a9c6da; }
+.barra { background: var(--sky-barra); } .barra a, .barra button { color: #8d9cab; }
 .barra a[aria-current], .barra button[aria-current] { color: var(--sky-pieno); font-weight: 600; }
 
 /* ---------------- bald brush ---------------- */
-.testata { background: var(--sky-alto); }
+.testata { background: linear-gradient(180deg, var(--sky-alto) 70%, transparent); }
 .testata .tondino { border-radius: 50%; }
 .pj { border: 1px solid var(--g-border-subtle); border-radius: 22px; } .pj-mini { background: var(--sky-scuro); border-radius: 15px; }
 .q { border-color: transparent; border-radius: 16px; background: var(--g-elev-bg); }
 .q.pr { background: var(--sky-pieno); color: var(--sky-su); } .q[aria-expanded="true"] { background: var(--sky-pieno); color: var(--sky-su); }
 .modo { border-color: transparent; border-radius: 16px; background: var(--g-elev-bg); } .modo button { border-radius: 13px; color: var(--g-text); } .modo [aria-pressed="true"] { background: var(--sky-pieno); color: var(--sky-su); }
 .ic:not(.btn), .lv-i { color: var(--g-text); } .st .ic svg { color: var(--sky-pieno); } .ic:disabled { color: var(--g-text-dim); }
-.st, .pn { background: var(--sky-barra); }
-.pn { box-shadow: 0 -10px 26px rgba(5, 20, 34, .35); }
-.pn .ic { border-color: transparent; border-radius: 16px; background: var(--g-elev-bg); }
+.st, .pn { background: var(--sky-barra); border-top-color: #1d242c; }
+.pn { box-shadow: 0 -8px 24px rgba(0, 0, 0, .7); }
+.pn .ic { border-color: transparent; border-radius: 16px; background: var(--g-elev-bg); } .pn .voci .ic { background: none; }
 .pn .ic[aria-pressed="true"], .pn .voci [aria-pressed="true"] { background: var(--sky-pieno); color: var(--sky-su); border-color: transparent; } .voci [aria-pressed="true"].usato::after { background: currentColor; }
 .chips button { border-color: transparent; } .chips [aria-pressed="true"] { background: var(--sky-pieno); color: var(--sky-su); }
 .filtri canvas { background: var(--sky-scuro); }
 .campioni > * { border-color: var(--g-border-subtle); border-radius: 15px; }
 .cf-m { border-color: transparent; }
-.prima { background: rgba(12, 34, 56, .85); border-color: var(--g-border-subtle); }
+.prima { background: rgba(11, 13, 16, .88); border-color: var(--g-border-subtle); }
 .campo input, .campo textarea { border-radius: 16px; }
-.livelli { background: var(--sky-finestra); border-color: var(--g-border-subtle); box-shadow: 0 12px 40px rgba(5, 20, 34, .5); }
-.lv.on { border-color: transparent; background: rgba(201, 233, 255, .2); } .lv.preso { background: #2f6a92; }
-.attesa { background: rgba(5, 20, 34, .6); } .attesa i { border-color: rgba(201, 233, 255, .25); border-top-color: var(--sky-pieno); }
-input[type="range"]::-webkit-slider-runnable-track { background: rgba(255, 255, 255, .28); } input[type="range"]::-moz-range-track { background: rgba(255, 255, 255, .28); }
+.livelli { background: var(--sky-finestra); border-color: var(--g-border-subtle); box-shadow: 0 12px 40px #000; }
+.lv.on { border-color: transparent; background: rgba(77, 178, 255, .2); } .lv.preso { background: #17324a; }
+.attesa { background: rgba(0, 0, 0, .65); } .attesa i { border-color: rgba(77, 178, 255, .25); border-top-color: var(--sky-pieno); }
+input[type="range"]::-webkit-slider-runnable-track { background: #2a333d; } input[type="range"]::-moz-range-track { background: #2a333d; }
+input[type="range"]::-webkit-slider-thumb { border-color: var(--sky-pieno); } input[type="range"]::-moz-range-thumb { border-color: var(--sky-pieno); }
+.curva canvas { background: #050709; }
 .btn.rosso { color: #ffc4c0; border-color: #ff9d96; }
-@media (orientation: landscape) { .testata { background: var(--sky-barra); } .st { background: none; } .pn { background: #1a4b6d; } .livelli { border-right-color: var(--g-border-subtle); } }
+@media (orientation: landscape) { .testata { background: var(--sky-barra); } .st { background: none; } .pn { background: var(--sky-barra); } .livelli { border-right-color: var(--g-border-subtle); } }
