@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.021',
+    versione: '1.00.022',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -182,6 +182,7 @@ window.MANUALE = {
                 { icona: `<path d="M5 8 h14 M5 12 h14 M5 16 h14"/>`, nome: [`Cambiare ordine`, `Changing the order`], testo: [`Trascina un livello dalle tre righe.`, `Drag a layer by its three lines.`] },
                 { icona: `<path d="M2.5 12 C6 6 18 6 21.5 12 18 18 6 18 2.5 12 Z"/><circle cx="12" cy="12" r="2.8"/>`, nome: [`Nascondi`, `Hide`], testo: [`L'occhio nasconde o mostra il livello. Un livello nascosto non compare nell'immagine salvata.`, `The eye hides or shows the layer. A hidden layer does not appear in the saved image.`] },
                 { icona: `<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"/>`, nome: [`Blocca`, `Lock`], testo: [`Il livello non si sposta più per sbaglio. L'immagine di partenza è già bloccata: per muoverla sceglila dalla lista e tocca <b>Sblocca</b>.`, `The layer can no longer be moved by mistake. The starting image is already locked: to move it select it in the list and tap <b>Unlock</b>.`] },
+                { icona: `<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 5 H6.500 A2 2 0 0 0 4.500 7 v9"/>`, nome: [`Duplica`, `Duplicate`], testo: [`Mette una copia del livello scelto subito sopra, un po' spostata. La copia è sbloccata, anche se il livello di partenza è bloccato.`, `Places a copy of the selected layer just above it, slightly shifted. The copy is unlocked, even if the original layer is locked.`] },
                 { nome: [`Unisci sotto`, `Merge down`], testo: [`Fa del livello scelto e di quello sotto un livello solo. Dopo non si possono più separare, se non con Annulla.`, `Turns the selected layer and the one below into a single layer. Afterwards they can only be separated with Undo.`] },
                 { nome: [`Fusione`, `Blend`], testo: [`Decide come il livello si mescola con quelli sotto. <b>Moltiplica</b> scurisce e fa sparire il bianco, <b>Scolora</b> schiarisce e fa sparire il nero, <b>Sovrapponi</b> aumenta il contrasto. Le altre si provano a occhio.`, `Decides how the layer mixes with those below. <b>Multiply</b> darkens and makes white disappear, <b>Screen</b> lightens and makes black disappear, <b>Overlay</b> adds contrast. Try the others by eye.`] }
             ]

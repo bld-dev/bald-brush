@@ -262,10 +262,11 @@
         if (libero && s.blocc) { aggiorna(); avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return null; }
         return s;
     }
-    $('duplica').addEventListener('click', function () {
+    function duplica() {
         var s = B.scelto(); if (!s) return; var D = B.doc, k = Math.min(D.w, D.h) * .04, n = Object.assign({}, s, { id: B.nuovoId(), nome: s.nome.slice(0, 50) + ' ' + t('copia'), x: s.x + k, y: s.y + k, blocc: false, reg: s.reg && Object.assign({}, s.reg), zone: B.copiaZone(s.zone) });
         D.livelli.splice(D.livelli.indexOf(s) + 1, 0, n); B.sel = n.id; fatto();
-    });
+    }
+    $('duplica').addEventListener('click', duplica); $('lDuplica').addEventListener('click', duplica);       /* sopra la barra e nel pannello Ordina */
     function elimina() { var s = B.scelto(); if (!s || strumento) return; B.doc.livelli.splice(B.doc.livelli.indexOf(s), 1); B.sel = null; fatto(); }
     $('elimina').addEventListener('click', elimina);
     $('opac').addEventListener('input', function () { var s = B.scelto(); if (!s) return; s.op = this.value / 100; $('opacV').textContent = this.value; T.ridisegna(); });
@@ -747,7 +748,7 @@
             r.append(n, o, p); return r;
         }));
         L.scrollTop = su;
-        $('lRinomina').disabled = $('lBlocca').disabled = !s; $('lUnisci').disabled = !s || B.doc.livelli.indexOf(s) < 1; $('lBlocca').lastElementChild.textContent = s && s.blocc ? 'Sblocca' : 'Blocca';
+        $('lRinomina').disabled = $('lDuplica').disabled = $('lBlocca').disabled = !s; $('lUnisci').disabled = !s || B.doc.livelli.indexOf(s) < 1; $('lBlocca').lastElementChild.textContent = s && s.blocc ? 'Sblocca' : 'Blocca';
     }
     var mini = new WeakMap();            /* miniature gia' fatte, per immagine e parte visibile */
     function miniatura(l) {
