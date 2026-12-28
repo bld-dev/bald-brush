@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="css/base.css?v=1.00.019">
-<link rel="stylesheet" href="css/caratteri.css?v=1.00.019">
-<link rel="stylesheet" href="css/baldbrush.css?v=1.00.019">
-<link rel="stylesheet" href="css/sky.css?v=1.00.019">
-<script src="js/config.js?v=1.00.019"></script>
-<script src="js/base.js?v=1.00.019"></script>
+<link rel="stylesheet" href="css/base.css?v=1.00.021">
+<link rel="stylesheet" href="css/caratteri.css?v=1.00.021">
+<link rel="stylesheet" href="css/baldbrush.css?v=1.00.021">
+<link rel="stylesheet" href="css/sky.css?v=1.00.021">
+<script src="js/config.js?v=1.00.021"></script>
+<script src="js/base.js?v=1.00.021"></script>
 </head>
 <body data-pagina="progetti">
 
@@ -83,7 +83,7 @@
             <button type="button" class="ic" data-disegna><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4 L10.5 12.5 M8.5 13 a3.2 3.2 0 0 1 3 3.5 c0 2.5-3 3.5-7.5 3 1.5-1 1.2-2 1.4-3.5 A3.2 3.2 0 0 1 8.5 13 Z"/></svg><span>Disegna</span></button>
             <button type="button" class="ic" data-testo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5 V5 h14 v2.5 M12 5 v14 M9 19 h6"/></svg><span>Testo</span></button>
         </nav>
-        <!-- opzioni dello strumento aperto: si abbassano toccando il nome in basso o l'immagine, toccando il nome si riaprono -->
+        <!-- opzioni dello strumento aperto: si abbassano e si riaprono toccando il nome in basso -->
         <section class="pn" id="t-posiziona" hidden>
             <div class="op"><div class="op-in">
             <div class="quattro"><button type="button" class="ic " id="pAdatta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span>Adatta</span></button><button type="button" class="ic " id="pRiempi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 H4 v5 M15 4 h5 v5 M9 20 H4 v-5 M15 20 h5 v-5 M4 4 l5.500 5.500 M20 4 l-5.500 5.500 M4 20 l5.500-5.500 M20 20 l-5.500-5.500"/></svg><span>Riempi</span></button><button type="button" class="ic " id="pCentra"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3 v5 M12 16 v5 M3 12 h5 M16 12 h5"/></svg><span>Centra</span></button><button type="button" class="ic " id="pProp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="1.500"/><path d="M8 12 h8 M10 10 L8 12 l2 2 M14 10 l2 2-2 2"/></svg><span>Proporzioni originali</span></button></div>
@@ -100,6 +100,7 @@
         <section class="pn" id="t-ritaglia" hidden>
             <div class="op"><div class="op-in">
             <div class="tre"><button type="button" class="ic " id="r90"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12 a7 7 0 1 1 -2.200-5.100 M17.500 3 v4.200 h-4.200"/></svg><span>Ruota 90°</span></button><button type="button" class="ic " id="rSpO"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 v18" stroke-dasharray="2.500 2.500"/><path d="M9 7 L3.500 17 H9 Z M15 7 l5.500 10 H15 Z"/></svg><span>Specchia ↔</span></button><button type="button" class="ic " id="rSpV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 h18" stroke-dasharray="2.500 2.500"/><path d="M7 9 L17 3.500 V9 Z M7 15 l10 5.500 V15 Z"/></svg><span>Specchia ↕</span></button></div>
+            <label class="cu"><span>Rotazione</span><input type="range" id="rGiro" min="-45" max="45" step="0.1" value="0"><b id="rGiroV">0°</b></label>
             <div class="chips" id="prop"></div>
             </div></div>
             <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Ritaglia</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
@@ -131,6 +132,7 @@
             <label class="cu"><span>Grandezza</span><input type="range" id="dGrande" min="2" max="160" step="1"><b id="dGrandeV"></b></label>
             <label class="cu"><span>Morbidezza</span><input type="range" id="dMorbida" min="0" max="100" step="5"><b id="dMorbidaV"></b></label>
             <label class="cu"><span>Opacità</span><input type="range" id="dForza" min="5" max="100" step="5"><b id="dForzaV"></b></label>
+            <label class="cu" id="dRuota" hidden><span>Rotazione</span><input type="range" id="dGiro" min="-180" max="180" value="0"><b id="dGiroV">0°</b></label>
             </div></div>
             <div class="cf"><button type="button" class="q" data-no aria-label="Annulla le modifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 l12 12 M18 6 L6 18"/></svg></button><button type="button" class="cf-n" data-apri aria-expanded="true"><b>Disegna</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 l6 6 6-6"/></svg></button><button type="button" class="q pr" data-si aria-label="Conferma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 l4.500 4.500 L19 7.500"/></svg></button></div>
         </section>
@@ -196,6 +198,7 @@
     <header class="testata"><div class="box head"><span class="logo"><span class="logo-1">bald</span><span class="logo-2">brush</span></span><button type="button" class="tondino" data-setup aria-label="Setup" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.38 4.98 L10.50 2.52 L13.50 2.52 L13.62 4.98 L15.82 5.89 L17.64 4.23 L19.77 6.36 L18.11 8.18 L19.02 10.38 L21.48 10.50 L21.48 13.50 L19.02 13.62 L18.11 15.82 L19.77 17.64 L17.64 19.77 L15.82 18.11 L13.62 19.02 L13.50 21.48 L10.50 21.48 L10.38 19.02 L8.18 18.11 L6.36 19.77 L4.23 17.64 L5.89 15.82 L4.98 13.62 L2.52 13.50 L2.52 10.50 L4.98 10.38 L5.89 8.18 L4.23 6.36 L6.36 4.23 L8.18 5.89 Z"/></svg></button></div></header>
     <main>
         <div class="box"><div class="section-title">Lingua</div><div class="due" id="lingua"><button type="button" class="btn" data-l="en" lang="en">English</button><button type="button" class="btn" data-l="it" lang="it">Italiano</button></div></div>
+        <div class="box"><div class="section-title">Griglie</div><label class="interr"><span>Griglia fitta mentre ruoti</span><input type="checkbox" id="gFitta" checked></label><label class="interr"><span>Regola dei terzi in Ritaglia</span><input type="checkbox" id="gTerzi" checked></label></div>
         <div class="box"><button type="button" class="btn largo" id="tutorial">Tutorial</button></div>
         <div class="box"><div class="section-title">Memoria</div><p class="testo" id="memo"></p><p class="testo">Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.</p></div>
         <div class="box" id="installa" hidden><div class="section-title">Installa bald brush</div><button type="button" class="btn largo" id="bInstalla">Installa</button><div class="status" id="stInstalla" role="status"></div></div>
@@ -206,17 +209,17 @@
 <div class="avviso" id="avviso" role="status" hidden></div>
 <div class="attesa" id="attesa" role="status" hidden><i></i><span></span></div>
 
-<script src="js/brushdb.js?v=1.00.019"></script>
-<script src="js/brushdoc.js?v=1.00.019"></script>
-<script src="js/brushcolore.js?v=1.00.019"></script>
-<script src="js/brushtratto.js?v=1.00.019"></script>
-<script src="js/brushgomma.js?v=1.00.019"></script>
-<script src="js/brushsfondo.js?v=1.00.019"></script>
-<script src="js/brushmaschera.js?v=1.00.019"></script>
-<script src="js/brushdisegna.js?v=1.00.019"></script>
-<script src="js/brushtesto.js?v=1.00.019"></script>
-<script src="js/brushtela.js?v=1.00.019"></script>
-<script src="js/brushlingua.js?v=1.00.019"></script>
-<script src="js/baldbrush.js?v=1.00.019"></script>
+<script src="js/brushdb.js?v=1.00.021"></script>
+<script src="js/brushdoc.js?v=1.00.021"></script>
+<script src="js/brushcolore.js?v=1.00.021"></script>
+<script src="js/brushtratto.js?v=1.00.021"></script>
+<script src="js/brushgomma.js?v=1.00.021"></script>
+<script src="js/brushsfondo.js?v=1.00.021"></script>
+<script src="js/brushmaschera.js?v=1.00.021"></script>
+<script src="js/brushdisegna.js?v=1.00.021"></script>
+<script src="js/brushtesto.js?v=1.00.021"></script>
+<script src="js/brushtela.js?v=1.00.021"></script>
+<script src="js/brushlingua.js?v=1.00.021"></script>
+<script src="js/baldbrush.js?v=1.00.021"></script>
 </body>
 </html>

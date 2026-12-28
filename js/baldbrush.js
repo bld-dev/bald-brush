@@ -220,6 +220,7 @@
         if (s) { $('opac').value = Math.round(s.op * 100); $('opacV').textContent = $('opac').value; $('giro').value = Math.round(s.rot * 180 / Math.PI); $('giroV').textContent = $('giro').value + '°'; }
         if (strumento) mostraZone();
         if (strumento && strumento.nome === 'modifica') mostraReg();
+        if (strumento && strumento.nome === 'disegna') mostraDisegno();
         if (strumento && strumento.nome === 'filtri') mostraFiltri();
         if (strumento && strumento.nome === 'fusione') premi($('fusioni'), s ? s.fus : '');
         if (!$('livelli').hidden) elencaLivelli();
@@ -227,9 +228,10 @@
     }
     function fatto() {
         var s = B.scelto(); if (s && s.txt) { if (B.Testo.pronto(s.txt)) B.Testo.definisci(s); else B.Testo.carica(s.txt); }
+        if (B.Disegno.attiva) B.Disegno.mosso(); else if (s && s.dis) B.Disegno.definisci(s);
         if (!strumento) B.fatto(); aggiorna();
     }         /* con uno strumento aperto si salva solo alla conferma */
-    T.suScelta = aggiorna; T.suModifica = fatto; T.suTocco = function () { chiudiLivelli(); abbassa(true); T.prova = false; };       /* toccando l'immagine si scopre */
+    T.suScelta = aggiorna; T.suModifica = fatto; T.suTocco = function () { chiudiLivelli(); T.prova = false; };
 
     $('esci').addEventListener('click', function () { chiudiPasso(passoLavoro); });
     function passo(n) { if (T.pennello) { B[T.pennello].passo(n); aggiorna(); } else if (!strumento && B.passo(n)) aggiorna(); }
@@ -275,7 +277,7 @@
         zona = null; strumento = { nome: nome, prima: B.stato(), sel: B.sel, modo: B.modo }; strumento.passo = apriPasso(function () { chiudiStrumento(false); });
         $('t-' + nome).hidden = false; abbassa(false); aggiorna();
     }
-    /* opzioni dello strumento: giu = true lascia solo la riga con X, nome e conferma. Si abbassano toccando il nome o l'immagine, non scegliendo un'opzione */
+    /* opzioni dello strumento: giu = true lascia solo la riga con X, nome e conferma. Si abbassano solo toccando il nome */
     function abbassa(giu) {
         if (!strumento) return; var p = $('t-' + (ma ? 'maschera' : strumento.nome));
         if (p.classList.contains('fisso')) return; p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu); pillola();
@@ -285,7 +287,7 @@
         var s = strumento; if (!s) return; strumento = null; $('t-' + s.nome).hidden = true; T.lascia();
         var ok = tieni; T.pennello = null; zona = null;
         if (s.nome === 'gomma') B.Gomma.fine(ok ? B.scelto() : null);
-        if (s.nome === 'disegna') ok = B.Disegno.fine(ok ? B.scelto() : null);
+        if (s.nome === 'disegna') ok = B.Disegno.fine(ok);
         if (s.nome === 'sfondo') { sfondo = null; B.Sfondo.ferma(); }
         if (s.nome === 'testo') B.Testo.fine();
         if (s.nome === 'ritaglia') { if (tieni) ritaglia(); T.ritaglio = null; B.intero = null; }
@@ -312,6 +314,11 @@
     }
     sulLivello('pAdatta', function (s, D) { riempi(s, D, false); }); sulLivello('pRiempi', function (s, D) { riempi(s, D, true); });
     $('giro').addEventListener('input', function () { var s = B.scelto(); if (!s || s.blocc) return; s.rot = this.value * Math.PI / 180; $('giroV').textContent = this.value + '°'; T.ridisegna(); });
+    /* mentre si muove un cursore di rotazione si vede la griglia fitta */
+    var tGriglia = 0; ['giro', 'dGiro', 'rGiro'].forEach(function (i) {
+        $(i).addEventListener('input', function () { clearTimeout(tGriglia); T.ruotando = true; T.ridisegna(); });
+        $(i).addEventListener('change', function () { clearTimeout(tGriglia); tGriglia = setTimeout(function () { T.ruotando = false; T.ridisegna(); }, 500); });
+    });
 
     $('pProp').addEventListener('click', function () { var s = B.scelto(); if (!s || s.blocc) return; var k = Math.sqrt(Math.abs(s.sx * s.sy)); s.sx = k * Math.sign(s.sx); s.sy = k * Math.sign(s.sy); aggiorna(); });
 
@@ -532,21 +539,44 @@
 
     /* Disegna */
     var FORME = [['pennello', 'Pennello'], ['linea', 'Linea'], ['freccia', 'Freccia'], ['rettangolo', 'Rettangolo'], ['cerchio', 'Cerchio'], ['triangolo', 'Triangolo'], ['stella', 'Stella'], ['cuore', 'Cuore']];
-    scelte($('dForma'), FORME, 'pennello', function (v) { B.Disegno.forma = v; $('dMorbida').disabled = v !== 'pennello'; $('dPieno').hidden = B.Disegno.CHIUSE.indexOf(v) < 0; });
-    scelte($('dPieno'), [['no', 'Contorno'], ['si', 'Pieno']], 'no', function (v) { B.Disegno.pieno = v === 'si'; });
-    punta('Disegno', [['dGrande', 'grande'], ['dMorbida', 'morbida'], ['dForza', 'forza']]);
+    /* i valori sono del segno scelto e di quelli che si faranno dopo; quando se ne sceglie uno il pannello prende i suoi */
+    var DIS = B.Disegno; DIS.nome = function (f) { return f === 'pennello' ? t('Disegno') : t(FORME.find(function (x) { return x[0] === f; })[1]); };
+    function valore(k, v, dato, finito) { DIS[k] = v; if (DIS.mio()) { DIS.cambia(dato, finito); if (finito) aggiorna(); } }
+    scelte($('dForma'), FORME, 'pennello', function (v) {
+        var l = DIS.mio(); if (l && (v === 'pennello') !== (l.dis.f === 'pennello')) DIS.lasciaScelta();       /* un tratto a mano libera non diventa una stella, e viceversa: se ne comincia uno nuovo */
+        valore('forma', v, { f: v }, true); aggiorna();
+    });
+    scelte($('dPieno'), [['no', 'Contorno'], ['si', 'Pieno']], 'no', function (v) { valore('pieno', v === 'si', { pi: v === 'si' }, true); });
+    var dNuovo = nodo('button', '', '+ Nuovo'); dNuovo.addEventListener('click', function () { DIS.lasciaScelta(); aggiorna(); }); $('dPieno').prepend(dNuovo);
+    campioni($('dColore'), DIS.colore, function (c, finito) { valore('colore', c, { col: c }, finito); }, true);
+    [['dGrande', 'grande', function (v) { return { r: v / 2 / T.vista.z }; }], ['dMorbida', 'morbida', function (v) { return { mor: v }; }], ['dForza', 'forza', function (v) { return { op: v / 100 }; }]].forEach(function (x) {
+        var i = $(x[0]); function scrivi() { $(x[0] + 'V').textContent = i.value; }
+        i.addEventListener('input', function () { scrivi(); clearTimeout(tProva); T.prova = !DIS.mio(); valore(x[1], +i.value, x[2](+i.value), false); T.ridisegna(); });
+        i.addEventListener('change', function () { if (DIS.mio()) { valore(x[1], +i.value, x[2](+i.value), true); return; } clearTimeout(tProva); tProva = setTimeout(function () { T.prova = false; T.ridisegna(); }, 900); });
+    });
+    $('dGiro').addEventListener('input', function () { $('dGiroV').textContent = this.value + '°'; DIS.cambia({ rot: this.value * Math.PI / 180 }, false); });
+    $('dGiro').addEventListener('change', function () { DIS.cambia({ rot: this.value * Math.PI / 180 }, true); aggiorna(); });
+    function mostraDisegno() {
+        var l = DIS.mio(), o = l && l.dis, chiusa;
+        if (l) { DIS.forma = o.f; DIS.pieno = o.pi; DIS.colore = o.col; if (o.f === 'pennello') DIS.morbida = o.mor; DIS.grande = Math.min(160, Math.max(2, Math.round(o.r * 2 * T.vista.z))); DIS.forza = Math.max(5, Math.round(l.op * 100)); $('dGiro').value = Math.round(l.rot * 180 / Math.PI); $('dGiroV').textContent = $('dGiro').value + '°'; }
+        chiusa = DIS.CHIUSE.indexOf(DIS.forma) >= 0; premi($('dForma'), DIS.forma); premi($('dPieno'), DIS.pieno ? 'si' : 'no');
+        dNuovo.hidden = !l; $('dPieno').hidden = !l && !chiusa; $('dPieno').querySelectorAll('[data-v]').forEach(function (b) { b.hidden = !chiusa; });
+        premi($('dColore'), COLORI.some(function (x) { return x[0] === DIS.colore; }) ? DIS.colore : 'altro'); $('dColore').querySelector('input').value = DIS.colore;
+        [['dGrande', 'grande'], ['dMorbida', 'morbida'], ['dForza', 'forza']].forEach(function (x) { $(x[0]).value = DIS[x[1]]; $(x[0] + 'V').textContent = DIS[x[1]]; });
+        $('dMorbida').disabled = DIS.forma !== 'pennello'; $('dRuota').hidden = !l;
+    }
     d.querySelectorAll('[data-disegna]').forEach(function (b) {
-        b.addEventListener('click', function () {
-            apriStrumento('disegna'); campioni($('dColore'), B.Disegno.colore, function (c) { B.Disegno.colore = c; }, true);
-            var l = B.Disegno.inizia(t('Disegno')); B.modo = 'livelli'; B.doc.livelli.push(l); B.sel = l.id; T.pennello = 'Disegno'; zoneDisegno(l); aggiorna();
+        b.addEventListener('click', function () {        /* se e' scelto un disegno si riapre quello, se no se ne comincia uno nuovo */
+            apriStrumento('disegna'); B.modo = 'livelli'; DIS.inizia(); T.pennello = 'Disegno'; zoneDisegno(); aggiorna();
+            var on = $('dForma').querySelector('[aria-pressed="true"]'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
         });
     });
 
     /* Disegna solo dentro una maschera: tutte quelle del progetto, in Globale e nei livelli */
-    function zoneDisegno(nuovo) {
-        var c = $('dZona'), D = B.doc, l = (D.zone || []).map(function (z) { return { z: z, l: null, nome: z.nome }; }); D.livelli.forEach(function (q) { if (q !== nuovo && q.vis) (q.zone || []).forEach(function (z) { l.push({ z: z, l: q, nome: z.nome + ' · ' + q.nome }); }); });
+    function zoneDisegno() {
+        var c = $('dZona'), D = B.doc, l = (D.zone || []).map(function (z) { return { z: z, l: null, nome: z.nome }; }); D.livelli.forEach(function (q) { if (q.vis) (q.zone || []).forEach(function (z) { l.push({ z: z, l: q, nome: z.nome + ' · ' + q.nome }); }); });
         c.hidden = !l.length; c.replaceChildren(); scelte(c, [['', 'Ovunque']].concat(l.map(function (x, i) { return [i, x.nome]; })), '', function (v) {
-            var x = l[v], f = null; if (x) { f = B.Disegno.foglio(); B.mettiZona(f.getContext('2d'), x.z, x.l, f.width / D.w, 0, 0); } B.Disegno.dentro(f); T.ridisegna();
+            var x = l[v], f = null; if (x) { f = B.Disegno.foglio(); B.mettiZona(f.getContext('2d'), x.z, x.l, f.width / D.w, 0, 0); } B.Disegno.dentro(f); aggiorna();
         });
         c.querySelectorAll('button').forEach(function (b, i) { if (i) b.classList.add('mio'); });
     }
@@ -626,7 +656,7 @@
     d.querySelectorAll('[data-ritaglia]').forEach(function (b) {
         b.addEventListener('click', function () {
             var l = null; if (B.modo === 'livelli') { l = bersaglio(); if (!l) return; if (!l.vis) { avviso('Il livello è nascosto'); return; } }
-            apriStrumento('ritaglia'); premi($('prop'), '0'); $('prop').scrollLeft = 0; T.iniziaRitaglio(l);
+            apriStrumento('ritaglia'); premi($('prop'), '0'); $('prop').scrollLeft = 0; T.iniziaRitaglio(l); iniziaGiro();
         });
     });
     function conZone(D) { return D.livelli.concat(D.zone || []); }       /* tutto cio' che ha un posto sulla tela: livelli e maschere di Globale */
@@ -636,12 +666,30 @@
         if (l) { var m = T.inTela(x + W / 2, y + H / 2); l.x = m.x; l.y = m.y; l.px = x; l.py = y; l.w = W; l.h = H; return; }       /* la parte che resta non si sposta */
         conZone(D).forEach(function (q) { q.x -= x; q.y -= y; }); D.w = W; D.h = H;
     }
+    /* Rotazione, dentro Ritaglia: gradi in piu' oltre ai quarti di giro. In Globale girano attorno al centro tutti i livelli e le maschere, partendo
+       sempre da com'erano (giro.basi), in Livelli solo il livello che si ritaglia (giro.quarto = quarti di giro che ha gia') */
+    var giro = null;
+    function scriviGiro() { var i = $('rGiro'); i.value = giro.v; $('rGiroV').textContent = String(+i.value).replace('.', B.sep).replace('-', '−') + '°'; }
+    function iniziaGiro() {
+        var c = T.ritaglio, l = c.l; giro = { v: 0 }; $('rGiro').disabled = !!(l && l.blocc);
+        if (l) { giro.quarto = Math.round(l.rot / (Math.PI / 2)) * Math.PI / 2; giro.v = Math.round((l.rot - giro.quarto) * 1800 / Math.PI) / 10; } else ricorda();
+        scriviGiro();
+    }
+    function ricorda() { giro.basi = conZone(B.doc).map(function (o) { return { o: o, x: o.x, y: o.y, rot: o.rot }; }); }
+    function storci(v) {
+        var c = T.ritaglio, D = B.doc, a = v * Math.PI / 180, co = Math.cos(a), se = Math.sin(a); giro.v = v; if (c.l) { c.l.rot = giraDi(giro.quarto + a); return; }
+        giro.basi.forEach(function (b) { var x = b.x - D.w / 2, y = b.y - D.h / 2; b.o.x = v ? D.w / 2 + x * co - y * se : b.x; b.o.y = v ? D.h / 2 + x * se + y * co : b.y; b.o.rot = v ? giraDi(b.rot + a) : b.rot; });
+    }
+    $('rGiro').addEventListener('input', function () { var c = T.ritaglio; if (!c || !giro) return; storci(+this.value); scriviGiro(); if (!c.l) T.storta(giro.v * Math.PI / 180); T.ridisegna(); });
+
     /* ruota e specchia, dentro Ritaglia: tutta l'immagine, o il livello che si ritaglia. Il riquadro segue l'immagine */
     function gira(id, mossa, tutta, uno) {
         $(id).addEventListener('click', function () {
             var c = T.ritaglio, D = B.doc; if (!c) return;
             if (c.l && c.l.blocc) { avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return; }
-            if (c.l) uno(c.l); else { conZone(D).forEach(function (l) { tutta(l, D); }); if (mossa === 'gira') { var a = D.w; D.w = D.h; D.h = a; } T.giraRitaglio(mossa); }
+            var v = giro.v; if (!c.l) storci(0);            /* si gira l'immagine diritta, poi la si inclina di nuovo */
+            if (c.l) uno(c.l); else { conZone(D).forEach(function (l) { tutta(l, D); }); if (mossa === 'gira') { var a = D.w; D.w = D.h; D.h = a; } T.giraRitaglio(mossa); ricorda(); storci(mossa === 'gira' ? v : -v); }
+            if (c.l) iniziaGiro(); else scriviGiro();
             if (mossa === 'gira') {      /* 4:5 diventa 5:4 */
                 var on = $('prop').querySelector('[aria-pressed="true"]'), v = on ? +on.dataset.v : 0, p = v && PROP.find(function (x) { return Math.abs(x[0] - 1 / v) < .001; });
                 if (p) { premi($('prop'), p[0]); $('prop').querySelector('[aria-pressed="true"]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -779,6 +827,11 @@
         try { var s = await navigator.storage.estimate(), mb = s.usage / 1048576; peso = (mb < 10 ? mb.toFixed(1) : String(Math.round(mb))).replace('.', B.sep) + ' MB'; } catch (e) {}
         $('memo').textContent = 'Progetti: ' + n + (peso ? ' - spazio usato: ' + peso : '');
     }
+    /* griglie: accese se non sono state spente qui */
+    [['gFitta', 'fitta'], ['gTerzi', 'terzi']].forEach(function (x) {
+        var i = $(x[0]), k = 'baldbrush/griglia-' + x[1]; try { T.griglie[x[1]] = localStorage.getItem(k) !== '0'; } catch (e) {} i.checked = T.griglie[x[1]];
+        i.addEventListener('change', function () { T.griglie[x[1]] = i.checked; try { localStorage.setItem(k, i.checked ? '1' : '0'); } catch (e) {} });
+    });
     d.querySelectorAll('#lingua button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === B.lingua); b.addEventListener('click', function () { B.cambiaLingua(b.dataset.l); }); });
     /* presentazione e manuale: al ritorno si riapre il Setup, come dopo il cambio di lingua. Se la pagina viene ripresa com'era, il segno non serve */
     $('tutorial').addEventListener('click', function () { try { sessionStorage.setItem('baldbrush/setup', '1'); } catch (e) {} App.vai('manualebrush.html'); });

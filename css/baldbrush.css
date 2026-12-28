@@ -77,6 +77,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .basso #mSotto { margin-top: 5px; }
 .chips .usato::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: currentColor; vertical-align: 1px; } .chips .usato[aria-pressed="false"]::after { background: var(--g-accent); }
 .cf { display: flex; align-items: center; justify-content: space-between; }
+.interr { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; } .interr input { flex: none; width: 26px; height: 26px; margin: 0 2px; accent-color: var(--g-accent); }
 .cu { display: flex; align-items: center; gap: 14px; font-size: .92rem; cursor: default; } .cu input { flex: 1; } .cu b { min-width: 2.9em; text-align: right; font-variant-numeric: tabular-nums; } .az .cu b { min-width: 1.9em; }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 0 14px 2px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; min-height: 44px; padding: 0 15px; border-radius: 22px; border: 1px solid var(--g-border-neutral); background: var(--g-elev-bg); font-size: .9rem; font-weight: 600; white-space: nowrap; cursor: pointer; }

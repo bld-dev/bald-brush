@@ -118,7 +118,7 @@
         function nuova(m) { return cambio[m] || null; }
         var livelli = j.livelli.map(function (l) {
             if (!cambio[l.img]) throw new Error('immagini');
-            return { id: B.nuovoId(), nome: String(l.nome || '').slice(0, 60), tipo: l.tipo === 'testo' && B.Testo.pulisci(l.txt) ? 'testo' : l.tipo === 'disegno' || l.tipo === 'colore' ? l.tipo : 'foto', col: l.tipo === 'colore' && /^#[0-9a-f]{6}$/i.test(l.col) ? l.col : null, txt: l.tipo === 'testo' ? B.Testo.pulisci(l.txt) : null, img: cambio[l.img], px: num(l.px, 0, 8192, 0), py: num(l.py, 0, 8192, 0), w: num(l.w, 1, 8192, 1), h: num(l.h, 1, 8192, 1),
+            return { id: B.nuovoId(), nome: String(l.nome || '').slice(0, 60), tipo: l.tipo === 'testo' && B.Testo.pulisci(l.txt) ? 'testo' : l.tipo === 'disegno' || l.tipo === 'colore' ? l.tipo : 'foto', col: l.tipo === 'colore' && /^#[0-9a-f]{6}$/i.test(l.col) ? l.col : null, txt: l.tipo === 'testo' ? B.Testo.pulisci(l.txt) : null, dis: l.tipo === 'disegno' ? B.Disegno.pulisci(l.dis) : null, img: cambio[l.img], px: num(l.px, 0, 8192, 0), py: num(l.py, 0, 8192, 0), w: num(l.w, 1, 8192, 1), h: num(l.h, 1, 8192, 1),
                 x: num(l.x, -1e5, 1e5, 0), y: num(l.y, -1e5, 1e5, 0), sx: num(l.sx, -1e3, 1e3, 1) || 1, sy: num(l.sy, -1e3, 1e3, 1) || 1, rot: num(l.rot, -1e3, 1e3, 0),
                 op: num(l.op, 0, 1, 1), fus: B.FUSIONI.some(function (f) { return f[0] === l.fus; }) ? l.fus : 'source-over', vis: l.vis !== false, blocc: !!l.blocc, reg: regola(l.reg), masc: cambio[l.masc] || null, zone: B.pulisciZone(l.zone, nuova) };
         });

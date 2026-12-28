@@ -5,7 +5,7 @@
    Gesti in Livelli:  un tocco sceglie il livello sotto il dito, un dito lo sposta, due dita lo ingrandiscono e lo ruotano;
                       le maniglie agli angoli lo ingrandiscono, quelle sui lati lo allungano cambiando le proporzioni;
                       fuori dal livello scelto le dita agiscono come in Globale
-   Con gomma e disegno: un dito lavora, due dita ingrandiscono l'immagine
+   Con gomma e disegno: un dito lavora, due dita ingrandiscono l'immagine; il segno scelto in Disegna si muove come un livello
    Con le maschere:   un dito tocca l'oggetto o dipinge la zona, due dita ingrandiscono
    Con filtri e colori: tenendo premuto si vede la foto senza la modifica in corso
    Due tocchi rapidi tolgono l'ingrandimento.
@@ -16,6 +16,8 @@
     var v = { z: 1, x: 0, y: 0 };        /* inquadratura: punto dello schermo = punto della tela * z + (x, y) */
     var BORDO = 14, MANI = 24, SOGLIA = 7, AZZURRO = '#8fd0ff', TAU = Math.PI * 2;
     var guide = { x: false, y: false };
+    T.griglie = { fitta: true, terzi: true };       /* scelte in Setup: griglia fitta mentre si ruota, regola dei terzi in Ritaglia */
+    T.ruotando = false;                  /* true mentre qualcosa sta ruotando */
     /* mentre si ritaglia: { x, y, w, h, r, W, H, l }   r = proporzione fissa oppure 0; W H = misure intere; l = livello, null = tutta l'immagine */
     T.ritaglio = null;
     T.suScelta = T.suModifica = T.suTocco = function () {};       /* li imposta js/baldbrush.js */
@@ -67,7 +69,14 @@
         quadretti(x);
         var s = sopra.getContext('2d'); s.setTransform(dpr, 0, 0, dpr, 0, 0); s.clearRect(0, 0, LW, LH);
         if (T.velo) disegnaVelo(s);
-        if (T.ritaglio) disegnaRitaglio(s); else if (T.pennello) disegnaPunta(s); else if (T.cornice) disegnaCornice(s); else if (!T.fermo) disegnaScelta(s);
+        if (T.ritaglio) disegnaRitaglio(s); else if (T.pennello) { if (mio()) disegnaScelta(s); else disegnaPunta(s); } else if (T.cornice) disegnaCornice(s); else if (!T.fermo) disegnaScelta(s);
+        if (T.ruotando && T.griglie.fitta) disegnaFitta(s);
+    }
+    /* 10 linee orizzontali e 10 verticali, sempre dritte: sul riquadro se si ruota tutta l'immagine, se no sulla tela */
+    function disegnaFitta(s) {
+        var D = B.doc, c = T.ritaglio && !T.ritaglio.l ? T.ritaglio : { x: 0, y: 0, w: D.w, h: D.h }, x = c.x * v.z + v.x, y = c.y * v.z + v.y, W = c.w * v.z, H = c.h * v.z;
+        s.beginPath(); for (var i = 1; i <= 10; i++) { var a = Math.round(x + W * i / 11) + .5, b = Math.round(y + H * i / 11) + .5; s.moveTo(a, y); s.lineTo(a, y + H); s.moveTo(x, b); s.lineTo(x + W, b); }
+        s.lineCap = 'butt'; s.strokeStyle = 'rgba(11,16,22,.35)'; s.lineWidth = 3; s.stroke(); s.strokeStyle = 'rgba(255,255,255,.8)'; s.lineWidth = 1; s.stroke();
     }
     /* quadretti sotto le parti trasparenti; un pixel piu' stretti della tela, se no ai bordi si vedrebbe una linea */
     var motivo = null, lato = 0;
@@ -170,6 +179,9 @@
         for (var i = D.livelli.length - 1; i >= 0; i--) { var l = D.livelli[i], q = l.vis && l.op && dentro(l, p); if (q && (l.txt || B.pieno(l, q.x + (l.px || 0), q.y + (l.py || 0)))) return l; }
         return null;
     }
+    T.sotto = sotto;
+    /* segno scelto in Disegna: le dita lo muovono come un livello, fuori da li' ne disegnano un altro */
+    function mio() { return T.pennello === 'Disegno' && B.Disegno.mio(); }
     function lontani(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
     function copia(l) { return { x: l.x, y: l.y, sx: l.sx, sy: l.sy, rot: l.rot }; }
 
@@ -181,30 +193,32 @@
         if (g) return;                   /* e' rimasto un dito di un gesto a due: si aspetta che si alzi */
         g = { tipo: '', da: p, mosso: false, v0: { x: v.x, y: v.y } };
         if (T.ritaglio) { g.tipo = 'ritaglia'; g.presa = presaRitaglio(p); g.r0 = Object.assign({}, T.ritaglio); return; }
+        var s = B.scelto(), l = null; if (mio() && (l = presa(s, p))) { g.l = l; g.l0 = copia(l); return; }
         if (T.pennello) { g.tipo = 'gomma'; T.punta = p; var q0 = suFoto(p); B[T.pennello].giu(q0, q0.rx, q0.ry); T.ridisegna(); return; }
         if (T.fermo) { g.tipo = 'vista'; return; }
         if (T.cornice) { g.presa = presaCornice(p); g.tipo = g.presa ? 'cornice' : 'vista'; if (!g.presa) lungo(true); return; }
         lungo(true);
         if (B.modo !== 'livelli') { g.tipo = 'vista'; return; }
-        var s = B.scelto(), l = null;
-        if (s && s.vis && !s.blocc) {
-            var A = angoli(s);
-            if (lontani(p, A.g) < MANI) { g.tipo = 'ruota'; l = s; }
-            else if (A.v.some(function (q) { return lontani(p, q) < MANI; }) && !(dentro(s, p) && Math.min(A.a, A.b) < MANI)) { g.tipo = 'scala'; l = s; }
-            else if ((g.lato = lati(A).find(function (q) { return lontani(p, q) < MANI && (/[ab]/.test(q.k) ? A.a : A.b) >= MANI && !(dentro(s, p) && (/[ab]/.test(q.k) ? A.b : A.a) < MANI); }))) { g.tipo = 'lato'; l = s; }
-            else if (dentro(s, p, 12)) { g.tipo = 'sposta'; l = s; }
-            g.c = A.c;
-        }
+        if (s && s.vis && !s.blocc) l = presa(s, p);
         if (!l) { l = sotto(p); if (l && !l.blocc) g.tipo = 'sposta'; else { g.tipo = 'vista'; l = null; } }
         g.l = l; if (l) g.l0 = copia(l);
+    }
+    /* cosa prende il dito sul livello scelto: una maniglia o il livello stesso. Scrive g.tipo; null = niente */
+    function presa(s, p) {
+        var A = angoli(s); g.c = A.c;
+        if (lontani(p, A.g) < MANI) g.tipo = 'ruota';
+        else if (A.v.some(function (q) { return lontani(p, q) < MANI; }) && !(dentro(s, p) && Math.min(A.a, A.b) < MANI)) g.tipo = 'scala';
+        else if ((g.lato = lati(A).find(function (q) { return lontani(p, q) < MANI && (/[ab]/.test(q.k) ? A.a : A.b) >= MANI && !(dentro(s, p) && (/[ab]/.test(q.k) ? A.b : A.a) < MANI); }))) g.tipo = 'lato';
+        else if (dentro(s, p, 12)) g.tipo = 'sposta';
+        else return null;
+        return s;
     }
     /* dito fermo sull'immagine: dopo un attimo si mostra com'era prima della modifica in corso */
     var tLungo = 0; T.suLungo = function () { return false; };
     function lungo(parti) { clearTimeout(tLungo); if (parti) tLungo = setTimeout(function () { if (g && !g.mosso && dita.size === 1 && T.suLungo(true)) g = { tipo: 'confronto' }; }, 380); }
     function dueDita() {
-        var q = Array.from(dita.values()), m = { x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2 }, s = B.scelto(), prima = g;
-        if (T.pennello) { B[T.pennello].lascia(); T.punta = null; }
-        if (T.ritaglio || T.pennello || T.cornice || T.fermo || B.modo !== 'livelli') { if (prima && prima.r0) Object.assign(T.ritaglio, prima.r0); g = { tipo: 'vista2', mosso: true }; }
+        var q = Array.from(dita.values()), m = { x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2 }, prima = g; if (T.pennello) { B[T.pennello].lascia(); T.punta = null; } var s = B.scelto();
+        if (T.ritaglio || T.pennello && !mio() || T.cornice || T.fermo || B.modo !== 'livelli') { if (prima && prima.r0) Object.assign(T.ritaglio, prima.r0); g = { tipo: 'vista2', mosso: true }; }
         else {
             var l = prima && prima.l || (s && s.vis && !s.blocc && (dentro(s, m, 30) || dentro(s, q[0], 12)) ? s : null);
             g = l ? { tipo: 'livello2', l: l, l0: copia(l), mosso: true } : { tipo: 'vista2', mosso: true };
@@ -222,12 +236,13 @@
         if (!dita.has(e.pointerId) || !g) return;
         var p = punto(e); dita.set(e.pointerId, p);
         if (g.tipo === 'confronto') return;
+        T.ruotando = false;
         if (dita.size === 2 && /2$/.test(g.tipo)) {
             var q = Array.from(dita.values()), m = { x: (q[0].x + q[1].x) / 2, y: (q[0].y + q[1].y) / 2 }, dist = Math.max(10, lontani(q[0], q[1])), an = Math.atan2(q[1].y - q[0].y, q[1].x - q[0].x);
             if (g.tipo === 'vista2') { v.x += m.x - g.m.x; v.y += m.y - g.m.y; ingrandisci(dist / g.dist, m.x, m.y); g.m = m; g.dist = dist; }
             else {
                 var da = an - g.angU; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; g.giro += da; g.angU = an;
-                var l = g.l, k = limite({ w: l.w, h: l.h, sx: g.l0.sx, sy: g.l0.sy }, dist / g.dist), rot = scatto(g.l0.rot + g.giro), r = rot - g.l0.rot, co = Math.cos(r), se = Math.sin(r);
+                var l = g.l, k = limite({ w: l.w, h: l.h, sx: g.l0.sx, sy: g.l0.sy }, dist / g.dist), rot = scatto(g.l0.rot + g.giro), r = rot - g.l0.rot, co = Math.cos(r), se = Math.sin(r); T.ruotando = Math.abs(r) > .02;
                 /* il punto del livello che stava tra le dita resta tra le dita */
                 var cx = g.l0.x - (g.m.x - v.x) / v.z, cy = g.l0.y - (g.m.y - v.y) / v.z;
                 l.sx = g.l0.sx * k; l.sy = g.l0.sy * k; l.rot = rot; l.x = (m.x - v.x) / v.z + (cx * co - cy * se) * k; l.y = (m.y - v.y) / v.z + (cx * se + cy * co) * k;
@@ -245,7 +260,7 @@
             var D = B.doc, X = g.l0.x + dx / v.z, Y = g.l0.y + dy / v.z;
             guide.x = Math.abs(X - D.w / 2) * v.z < 6; guide.y = Math.abs(Y - D.h / 2) * v.z < 6;       /* si ferma al centro della tela */
             g.l.x = guide.x ? D.w / 2 : X; g.l.y = guide.y ? D.h / 2 : Y;
-        } else if (g.tipo === 'ruota') {
+        } else if (g.tipo === 'ruota') { T.ruotando = true;
             g.l.rot = scatto(g.l0.rot + Math.atan2(p.y - g.c.y, p.x - g.c.x) - Math.atan2(g.da.y - g.c.y, g.da.x - g.c.x));
         } else if (g.tipo === 'lato') {      /* il lato opposto resta fermo */
             var k0 = g.lato.k, or = /[sd]/.test(k0), verso = /[db]/.test(k0) ? 1 : -1, cs = Math.cos(g.l0.rot), sn = Math.sin(g.l0.rot), asse = or ? { x: cs, y: sn } : { x: -sn, y: cs };
@@ -257,11 +272,12 @@
         T.ridisegna();
     }
     function su(e) {
-        if (!dita.delete(e.pointerId) || !g) return;
+        if (!dita.delete(e.pointerId) || !g) return; T.ruotando = false;
         lungo(false); if (dita.size) return;
         var f = g; g = null; guide.x = guide.y = false;
         if (f.tipo === 'confronto') { T.suLungo(false); return; }
-        if (f.tipo === 'gomma') { B[T.pennello].su(); T.punta = null; T.suModifica(); return; }
+        if (f.tipo === 'ritaglia' && f.mosso) base();
+        if (f.tipo === 'gomma') { B[T.pennello].su(f.da); T.punta = null; T.suModifica(); return; }
         if (f.l && f.mosso) {
             if (e.type === 'pointercancel' && !/2$/.test(f.tipo)) Object.assign(f.l, f.l0);
             f.l.rot = Math.atan2(Math.sin(f.l.rot), Math.cos(f.l.rot)); if (Math.abs(f.l.rot) < 1e-9) f.l.rot = 0;
@@ -270,8 +286,9 @@
             var ora = Date.now();
             if (ora - ultimo.t < 320 && lontani(f.da, ultimo) < 30) { ultimo.t = 0; T.adatta(); return; }
             ultimo = { t: ora, x: f.da.x, y: f.da.y };
-            if (B.modo === 'livelli' && !T.cornice && !T.fermo && !/^(ruota|scala|lato)$/.test(f.tipo)) scegli(sotto(f.da));
+            if (B.modo === 'livelli' && !T.cornice && !T.fermo && !/^(ruota|scala|lato)$/.test(f.tipo)) { var q = sotto(f.da); if (!T.pennello || q && q.dis && !q.blocc) scegli(q); }
         }
+        if (f.tipo === 'vista2' && T.pennello === 'Disegno') T.suScelta();       /* la grandezza della punta dipende da quanto si e' ingrandito */
         T.ridisegna();
     }
     function scegli(l) { var id = l ? l.id : null; if (id === B.sel) return; B.sel = id; T.suScelta(); }
@@ -280,7 +297,7 @@
         var P = B[T.pennello], l = P.dove ? P.dove() : B.scelto(), x = (p.x - v.x) / v.z - l.x, y = (p.y - v.y) / v.z - l.y, co = Math.cos(l.rot), se = Math.sin(l.rot), R = P.grande / 2 / v.z;
         return { x: (x * co + y * se) / l.sx + l.w / 2 + (l.px || 0), y: (y * co - x * se) / l.sy + l.h / 2 + (l.py || 0), rx: R / Math.abs(l.sx), ry: R / Math.abs(l.sy) };
     }
-    T.lascia = function () { lungo(false); if (g && g.tipo === 'confronto') T.suLungo(false); T.punta = null; T.prova = false; T.velo = null; T.fermo = false; T.cornice = null; T.nascondi = false; dita.clear(); g = null; guide.x = guide.y = false; };
+    T.lascia = function () { lungo(false); T.ruotando = false; if (g && g.tipo === 'confronto') T.suLungo(false); T.punta = null; T.prova = false; T.velo = null; T.fermo = false; T.cornice = null; T.nascondi = false; dita.clear(); g = null; guide.x = guide.y = false; };
 
     /* ---------------- ritaglio ---------------- */
     /* Il riquadro e' in pixel della tela, oppure dell'immagine del livello: in quel caso segue la sua rotazione.
@@ -299,21 +316,35 @@
     T.iniziaRitaglio = function (l) {
         var D = B.doc, i = l && B.immagine(l.img);
         T.ritaglio = l ? { x: l.px || 0, y: l.py || 0, w: l.w, h: l.h, r: 0, W: i.w, H: i.h, l: l } : { x: 0, y: 0, w: D.w, h: D.h, r: 0, W: D.w, H: D.h, l: null };
-        B.intero = l ? l.id : null; T.adatta();
+        B.intero = l ? l.id : null; T.ritaglio.t = 0; base(); T.adatta();
     };
     T.finisciRitaglio = function () { T.ritaglio = null; B.intero = null; T.adatta(); };
     T.proporzione = function (r) {       /* il riquadro piu' grande possibile con quella proporzione, al centro; 'o' = quella intera */
         var c = T.ritaglio;
         if (r === 'o') r = c.W / c.H;
         else if (r && c.l) { if (Math.abs(Math.sin(c.l.rot)) > .7072) r = 1 / r; r *= Math.abs(c.l.sy / c.l.sx); }      /* la proporzione vale per come il livello si vede: coricato o allungato */
-        c.r = r; if (r) { c.w = Math.min(c.W, c.H * r); c.h = c.w / r; c.x = (c.W - c.w) / 2; c.y = (c.H - c.h) / 2; }
+        c.r = r; if (r) { c.w = Math.min(c.W, c.H * r); c.h = c.w / r; c.x = (c.W - c.w) / 2; c.y = (c.H - c.h) / 2; base(true); T.storta(c.t); }
         T.ridisegna();
+    };
+    /* ---- tutta l'immagine inclinata ----
+       c.t = inclinazione in radianti, attorno al centro della tela; c.b = riquadro voluto: distanza del centro (sull'immagine diritta) e misure.
+       Il riquadro si stringe quanto basta per non prendere gli angoli vuoti, e torna largo raddrizzando */
+    function base(centrato) {
+        var c = T.ritaglio; if (!c || c.l) return; var x = c.x + c.w / 2 - c.W / 2, y = c.y + c.h / 2 - c.H / 2, co = Math.cos(c.t), se = Math.sin(c.t);
+        c.b = centrato ? { x: 0, y: 0, w: c.w, h: c.h } : { x: x * co + y * se, y: y * co - x * se, w: c.w, h: c.h };
+    }
+    T.storta = function (t) {
+        var c = T.ritaglio, b = c.b; if (c.l) return; c.t = t; var co = Math.cos(t), se = Math.sin(t), A = Math.abs(co), E = Math.abs(se), p = b.w / 2, q = b.h / 2, ox = b.x * co - b.y * se, oy = b.x * se + b.y * co, X = c.W / 2, Y = c.H / 2;
+        function quanto(n) { return Math.min(1, (X - Math.abs(ox) * n) / p, (Y - Math.abs(oy) * n) / q, (X - Math.abs(b.x) * n) / (p * A + q * E), (Y - Math.abs(b.y) * n) / (p * E + q * A)); }
+        var n = 1, k = quanto(1), min = Math.min(.6, quanto(0) * .95); while (k < min && n > 0) { n = Math.max(0, n - .01); k = quanto(n); }       /* vicino ai bordi si avvicina al centro, se no diventerebbe minuscolo */
+        c.w = b.w * k; c.h = b.h * k; c.x = X + ox * n - c.w / 2; c.y = Y + oy * n - c.h / 2; T.ridisegna();
     };
     /* tutta l'immagine e' stata girata di 90 gradi ('gira') o specchiata ('orizzontale', 'verticale'): il riquadro la segue */
     T.giraRitaglio = function (mossa) {
         var c = T.ritaglio, x = c.x, w0 = c.w, W = c.W;
         if (mossa === 'orizzontale') c.x = c.W - c.x - c.w; else if (mossa === 'verticale') c.y = c.H - c.y - c.h;
         else { c.x = c.H - c.y - c.h; c.y = x; c.w = c.h; c.h = w0; c.W = c.H; c.H = W; if (c.r) c.r = 1 / c.r; }
+        if (mossa !== 'gira') c.t = -c.t; base();
     };
     function presaRitaglio(q) {          /* lati presi dal dito: s = sinistra, d = destra, a = alto, b = basso; vuoto = tutto il riquadro */
         var c = T.ritaglio, p = daSchermo(q), x0 = c.x, y0 = c.y, x1 = x0 + c.w, y1 = y0 + c.h, gr = grana(), m = 26 / gr.x, n = 26 / gr.y, k = '';
@@ -345,13 +376,13 @@
         function bordo() { vai(x, y); linea(x + W, y); linea(x + W, y + H); linea(x, y + H); s.closePath(); }
         s.fillStyle = 'rgba(5,20,34,.68)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
         s.strokeStyle = 'rgba(255,255,255,.4)'; s.lineWidth = 1; s.beginPath();
-        for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
+        if (T.griglie.terzi && !(T.ruotando && T.griglie.fitta)) for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
         s.stroke(); s.strokeStyle = AZZURRO; s.lineWidth = 2; s.beginPath(); bordo(); s.stroke();
         s.lineWidth = 5; s.lineCap = 'round'; s.beginPath();
         [[x, y, 1, 1], [x + W, y, -1, 1], [x + W, y + H, -1, -1], [x, y + H, 1, -1]].forEach(function (q) { vai(q[0] + L * q[2], q[1]); linea(q[0], q[1]); linea(q[0], q[1] + N * q[3]); });
         vai(x + W / 2 - L / 2, y); linea(x + W / 2 + L / 2, y); vai(x + W / 2 - L / 2, y + H); linea(x + W / 2 + L / 2, y + H);
         vai(x, y + H / 2 - N / 2); linea(x, y + H / 2 + N / 2); vai(x + W, y + H / 2 - N / 2); linea(x + W, y + H / 2 + N / 2); s.stroke();
-        var t = Math.round(c.w) + ' × ' + Math.round(c.h); s.font = '600 13px system-ui, sans-serif'; var lt = s.measureText(t).width + 18, m = suSchermo(x + W / 2, y + H / 2);
+        if (T.ruotando) return; var t = Math.round(c.w) + ' × ' + Math.round(c.h); s.font = '600 13px system-ui, sans-serif'; var lt = s.measureText(t).width + 18, m = suSchermo(x + W / 2, y + H / 2);
         s.fillStyle = 'rgba(11,16,22,.75)'; s.beginPath(); if (s.roundRect) s.roundRect(m.x - lt / 2, m.y - 13, lt, 26, 8); else s.rect(m.x - lt / 2, m.y - 13, lt, 26); s.fill();
         s.fillStyle = '#fff'; s.textAlign = 'center'; s.textBaseline = 'middle'; s.fillText(t, m.x, m.y + 1);
     }

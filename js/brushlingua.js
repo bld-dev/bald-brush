@@ -24,7 +24,7 @@
         'Modifica': 'Adjust', 'Luminosità': 'Brightness', 'Contrasto': 'Contrast', 'Vividezza': 'Vibrance', 'Esposizione': 'Exposure', 'Luci': 'Highlights', 'Ombre': 'Shadows', 'Bianchi': 'Whites', 'Neri': 'Blacks',
         'Temperatura': 'Temperature', 'Tinta': 'Tint', 'Struttura': 'Structure', 'Nitidezza': 'Sharpness', 'Atmosfera': 'Ambience', 'Bordi': 'Edges', 'Forma': 'Shape', 'Sfumatura': 'Feather', 'Prima della modifica': 'Before the edit',
         'Filtri': 'Filters', 'Intensità': 'Strength', 'Bianco e nero': 'Black & white', 'Nero intenso': 'Deep black', 'Seppia': 'Sepia', 'Freddo': 'Cool', 'Caldo': 'Warm', 'Pellicola': 'Film', 'Sbiadito': 'Faded', 'Drammatico': 'Dramatic', 'Notte': 'Night', 'Rosa': 'Pink', 'Negativo': 'Negative', 'Sfocatura': 'Blur', 'Grana': 'Grain', 'Vignettatura': 'Vignette',
-        'Disegna': 'Draw', 'Disegno': 'Drawing', 'Pennello': 'Brush', 'Linea': 'Line', 'Freccia': 'Arrow', 'Rettangolo': 'Rectangle', 'Cerchio': 'Circle', 'Triangolo': 'Triangle', 'Stella': 'Star', 'Cuore': 'Heart', 'Pieno': 'Filled',
+        'Disegna': 'Draw', 'Disegno': 'Drawing', 'Pennello': 'Brush', 'Linea': 'Line', 'Freccia': 'Arrow', 'Rettangolo': 'Rectangle', 'Cerchio': 'Circle', 'Triangolo': 'Triangle', 'Stella': 'Star', 'Cuore': 'Heart', 'Pieno': 'Filled', '+ Nuovo': '+ New',
         'Testo': 'Text', 'Fumetto': 'Speech bubble', 'Scrivi il testo': 'Type your text', 'Cambia il testo': 'Edit text', 'Carattere': 'Font', 'Contorno': 'Outline', 'Ombra': 'Shadow', 'Spessore': 'Thickness', 'A sinistra': 'Left', 'Al centro': 'Centre', 'A destra': 'Right',
         'Nessuna': 'None', 'Riquadro': 'Box', 'Pensiero': 'Thought', 'Urlo': 'Shout', 'Direzione': 'Direction', 'Punta': 'Tail', 'Licenze': 'Licences',
         'Caratteri: Montserrat, Oswald, Anton, Bebas Neue, Playfair Display, Lobster, Pacifico, Caveat, Permanent Marker, Bangers, Righteous, Special Elite.': 'Fonts: Montserrat, Oswald, Anton, Bebas Neue, Playfair Display, Lobster, Pacifico, Caveat, Permanent Marker, Bangers, Righteous, Special Elite.',
@@ -59,6 +59,7 @@
         'Memoria piena: libera spazio sul dispositivo o elimina qualche progetto.': 'Storage full: free up space on the device or delete some projects.', 'Il progetto non è stato salvato. Riprova tra poco.': 'The project was not saved. Try again shortly.',
         'La memoria del browser non è disponibile: i progetti non si possono salvare.': 'Browser storage is not available: projects can\'t be saved.',
         /* Setup */
+        'Griglie': 'Grids', 'Griglia fitta mentre ruoti': 'Fine grid while rotating', 'Regola dei terzi in Ritaglia': 'Rule of thirds in Crop',
         'Lingua': 'Language', 'Memoria': 'Storage', 'Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Images and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
         'Installa bald brush': 'Install bald brush', 'Installa': 'Install', 'Versione e crediti': 'Version and credits', 'Spennellato da': 'Brushed up by',
         /* js/base.js */

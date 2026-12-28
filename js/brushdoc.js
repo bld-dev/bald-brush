@@ -6,7 +6,7 @@
                rot = rotazione in radianti; op = opacita' da 0 a 1; fus = fusione; vis = visibile; blocc = bloccato;
                reg = regolazioni di colore (js/brushcolore.js); masc = immagine con le parti cancellate (js/brushgomma.js);
                zone = maschere con regolazioni proprie, null = nessuna (js/brushmaschera.js);
-               tipo = 'foto', 'testo' (con i dati in txt, js/brushtesto.js), 'disegno' (js/brushdisegna.js) o 'colore' (tinta unita: col = '#rrggbb', null = vuoto)
+               tipo = 'foto', 'testo' (con i dati in txt, js/brushtesto.js), 'disegno' (con i dati in dis, js/brushdisegna.js) o 'colore' (tinta unita: col = '#rrggbb', null = vuoto)
    I livelli vanno dal piu' basso al piu' alto. Le immagini non si modificano mai: chi le cambia ne crea una nuova. Cosi'
    annulla e ripeti tengono solo i dati dei livelli, che pesano pochissimo. */
 (function (w, d) {
