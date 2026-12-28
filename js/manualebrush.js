@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.018',
+    versione: '1.00.019',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -108,7 +108,7 @@ window.MANUALE = {
                 { nome: [`Cancella e Ripristina`, `Erase and Restore`], testo: [`<b>Ripristina</b> fa tornare le parti cancellate, anche riaprendo il progetto un altro giorno. <b>Ripristina tutto</b> le fa tornare tutte insieme.`, `<b>Restore</b> brings back the erased parts, even if you reopen the project another day. <b>Restore all</b> brings them all back at once.`] },
                 { sotto: [`Disegna`, `Draw`] },
                 { testo: [`Ogni volta che apri Disegna crei un livello nuovo, che poi puoi spostare e ingrandire. Non scrive sui livelli che ci sono già, nemmeno su quelli vuoti.`, `Each time you open Draw you create a new layer, which you can then move and enlarge. It does not draw on existing layers, not even empty ones.`] },
-                { nome: [`Le forme`, `The shapes`], testo: [`Pennello, linea, freccia, rettangolo e cerchio, vuoti o pieni. La morbidezza vale solo per il pennello.`, `Brush, line, arrow, rectangle and circle, empty or filled. Softness applies only to the brush.`] },
+                { nome: [`Le forme`, `The shapes`], testo: [`Pennello, linea, freccia, rettangolo, cerchio, triangolo, stella e cuore. Per le ultime cinque scegli anche <b>Contorno</b> o <b>Pieno</b>. La morbidezza vale solo per il pennello.`, `Brush, line, arrow, rectangle, circle, triangle, star and heart. For the last five you also choose <b>Outline</b> or <b>Filled</b>. Softness applies only to the brush.`] },
                 { nome: [`Colore e Opacità`, `Colour and Opacity`], testo: [`L'ultimo riquadro dei colori, quello sfumato, ne apre uno qualsiasi. Con l'opacità bassa si vede l'immagine sotto il tratto.`, `The last colour box, the rainbow one, lets you pick any colour. With low opacity the image shows through the stroke.`] }
             ]
         },

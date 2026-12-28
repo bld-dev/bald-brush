@@ -1,9 +1,9 @@
-/* brushdisegna.js - disegno col dito: pennello, linea, freccia, rettangolo, cerchio.
+/* brushdisegna.js - disegno col dito: pennello, linea, freccia, rettangolo, cerchio, triangolo, stella, cuore.
    Ogni volta che si apre lo strumento si disegna su un livello nuovo, trasparente. Con la conferma il livello si riduce alla parte
    disegnata, cosi' si sposta comodamente. Finche' lo strumento e' aperto si puo' annullare un tratto alla volta. */
 (function (w) {
     'use strict';
-    var B = w.Brush, G = B.Disegno = { forma: 'pennello', colore: '#ff5147', grande: 14, morbida: 0, forza: 100, attiva: null }, LATO = 2560;
+    var B = w.Brush, G = B.Disegno = { forma: 'pennello', pieno: false, colore: '#ff5147', grande: 14, morbida: 0, forza: 100, attiva: null }, LATO = 2560;
 
     /* crea il livello su cui disegnare e lo restituisce; chi chiama lo mette nel progetto */
     G.inizia = function (nome) {
@@ -28,6 +28,18 @@
         var X = p.punti.map(function (q) { return q.x; }), Y = p.punti.map(function (q) { return q.y; }), m = p.r * (p.forma === 'freccia' ? 6 : 1.5) + 3;
         return [Math.min.apply(0, X) - m, Math.min.apply(0, Y) - m, Math.max.apply(0, X) + m, Math.max.apply(0, Y) + m];
     }
+    G.CHIUSE = ['rettangolo', 'cerchio', 'triangolo', 'stella', 'cuore'];      /* le forme che possono essere solo contorno o piene */
+    /* le forme riempiono il riquadro tra il primo punto e il dito, sempre dritte: x y w h = riquadro */
+    function sagoma(c, forma, x, y, w, h) {
+        function X(v) { return x + v * w; } function Y(v) { return y + v * h; }
+        function curva(a, b, e, f, g, i) { c.bezierCurveTo(X(a), Y(b), X(e), Y(f), X(g), Y(i)); }
+        if (forma === 'rettangolo') c.rect(x, y, w, h);
+        else if (forma === 'cerchio') c.ellipse(X(.5), Y(.5), w / 2, h / 2, 0, 0, 7);
+        else if (forma === 'triangolo') { c.moveTo(X(.5), y); c.lineTo(X(1), Y(1)); c.lineTo(x, Y(1)); c.closePath(); }
+        else if (forma === 'stella') {   /* 5 punte: larga 2 sen 72, alta 1 + cos 36 rispetto al raggio */
+            for (var i = 0; i < 10; i++) { var g = i * Math.PI / 5, q = i % 2 ? .381966 : 1; c.lineTo(X(.5 + q * Math.sin(g) / 1.902113), Y((1 - q * Math.cos(g)) / 1.809017)); } c.closePath();
+        } else { c.moveTo(X(.5), Y(.24)); curva(.46, .1, .37, 0, .26, 0); curva(.11, 0, 0, .13, 0, .31); curva(0, .58, .28, .78, .5, 1); curva(.72, .78, 1, .58, 1, .31); curva(1, .13, .89, 0, .74, 0); curva(.63, 0, .54, .1, .5, .24); c.closePath(); }
+    }
     var tinte = {};
     function timbro(mor, col) {          /* disegno della punta per l'anteprima, colorato */
         var k = mor + col; if (tinte[k]) return tinte[k]; var c = B.canvas(256, 256), x = c.getContext('2d'); x.drawImage(B.Gomma.timbro(mor), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, 256, 256);
@@ -43,8 +55,7 @@
             return;
         }
         x.beginPath();
-        if (p.forma === 'rettangolo') { x.rect(a.x, a.y, b.x - a.x, b.y - a.y); if (p.pieno) x.fill(); x.stroke(); }
-        else if (p.forma === 'cerchio') { x.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, Math.abs(b.x - a.x) / 2, Math.abs(b.y - a.y) / 2, 0, 0, 7); if (p.pieno) x.fill(); x.stroke(); }
+        if (G.CHIUSE.indexOf(p.forma) >= 0) { sagoma(x, p.forma, Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); if (p.pieno) x.fill(); x.stroke(); }
         else {
             var d = Math.hypot(b.x - a.x, b.y - a.y), an = Math.atan2(b.y - a.y, b.x - a.x), t = p.forma === 'freccia' ? Math.min(d, r * 6) : 0;
             x.moveTo(a.x, a.y); x.lineTo(b.x - Math.cos(an) * t * .6, b.y - Math.sin(an) * t * .6); x.stroke();
@@ -62,7 +73,7 @@
     function fissa(p) { var a = G.attiva, x = a.tratto.getContext('2d'); pulisci(a.tratto); traccia(x, p, 0); unisci(p); }
     function unisci(p) { var a = G.attiva, x = a.base.getContext('2d'); x.globalAlpha = p.forza; if (p.t) { p.t.metti(x); p.t = null; } else x.drawImage(a.tratto, 0, 0); x.globalAlpha = 1; pulisci(a.tratto); }
     G.giu = function (p, r) {
-        var a = G.attiva; a.ora = { forma: G.forma.replace('+', ''), pieno: /\+$/.test(G.forma), col: G.colore, mor: G.forma === 'pennello' ? G.morbida : 0, forza: G.forza / 100, r: r, punti: [p] };
+        var a = G.attiva; a.ora = { forma: G.forma, pieno: G.pieno, col: G.colore, mor: G.forma === 'pennello' ? G.morbida : 0, forza: G.forza / 100, r: r, punti: [p] };
         if (a.ora.mor) a.ora.t = new B.Tratto(a.base.width, a.base.height, r, r, a.ora.mor, a.ora.col);
         if (G.forma === 'pennello') { traccia(a.tratto.getContext('2d'), a.ora, 0); aggiorna(limiti(a.ora)); }
     };

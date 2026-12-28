@@ -531,8 +531,9 @@
     });
 
     /* Disegna */
-    var FORME = [['pennello', 'Pennello'], ['linea', 'Linea'], ['freccia', 'Freccia'], ['rettangolo', 'Rettangolo'], ['rettangolo+', 'Rettangolo pieno'], ['cerchio', 'Cerchio'], ['cerchio+', 'Cerchio pieno']];
-    scelte($('dForma'), FORME, 'pennello', function (v) { B.Disegno.forma = v; $('dMorbida').disabled = v !== 'pennello'; });
+    var FORME = [['pennello', 'Pennello'], ['linea', 'Linea'], ['freccia', 'Freccia'], ['rettangolo', 'Rettangolo'], ['cerchio', 'Cerchio'], ['triangolo', 'Triangolo'], ['stella', 'Stella'], ['cuore', 'Cuore']];
+    scelte($('dForma'), FORME, 'pennello', function (v) { B.Disegno.forma = v; $('dMorbida').disabled = v !== 'pennello'; $('dPieno').hidden = B.Disegno.CHIUSE.indexOf(v) < 0; });
+    scelte($('dPieno'), [['no', 'Contorno'], ['si', 'Pieno']], 'no', function (v) { B.Disegno.pieno = v === 'si'; });
     punta('Disegno', [['dGrande', 'grande'], ['dMorbida', 'morbida'], ['dForza', 'forza']]);
     d.querySelectorAll('[data-disegna]').forEach(function (b) {
         b.addEventListener('click', function () {
