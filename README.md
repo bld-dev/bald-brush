@@ -1,8 +1,8 @@
 # bald brush
 
-🇮🇹 Fotoritocco a livelli con filtri, testi, disegni, fumetti ed elimina sfondo. Le immagini restano sul tuo dispositivo. Web app gratuita e installabile, in italiano e inglese.
+🇮🇹 Fotoritocco a livelli con filtri, curve, correzione delle macchie, prospettiva, testi, disegni, fumetti, effetti ed elimina sfondo. Le immagini restano sul tuo dispositivo. Web app gratuita e installabile, in italiano e inglese.
 
-🇬🇧 Layered photo editor with filters, text, drawing, speech bubbles and background removal. Your images stay on your device. Free, installable web app, in Italian and English.
+🇬🇧 Layered photo editor with filters, curves, healing, perspective, text, drawing, speech bubbles, effects and background removal. Your images stay on your device. Free, installable web app, in Italian and English.
 
 ## Uso / Usage
 

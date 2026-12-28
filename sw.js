@@ -36,13 +36,17 @@ var FILE = [
     'js/baldbrush.js',
     'js/base.js',
     'js/brushcolore.js',
+    'js/brushcorreggi.js',
+    'js/brushcorreggilav.js',
     'js/brushdb.js',
     'js/brushdisegna.js',
     'js/brushdoc.js',
+    'js/brusheffetti.js',
     'js/brushgomma.js',
     'js/brushlingua.js',
     'js/brushmaschera.js',
     'js/brushmascheralav.js',
+    'js/brushprosp.js',
     'js/brushsfondo.js',
     'js/brushsfondolav.js',
     'js/brushtela.js',
@@ -106,8 +110,21 @@ self.addEventListener('install', function (e) { e.waitUntil(self.skipWaiting());
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('message', function (e) { if (e.data === 'riempi') e.waitUntil(riempi()); });       /* da js/base.js */
 
+/* immagini mandate a bald brush da un'altra app ("Condividi", vedi share_target in manifest.webmanifest): si mettono da parte e
+   js/baldbrush.js le apre appena la pagina e' pronta */
+function condivise(r) {
+    var dove = CONFIG.id + '-condivise', poi = Response.redirect(QUI + 'baldbrush.html?condivise', 303);
+    return r.formData().then(function (f) {
+        var l = f.getAll('immagini').filter(function (x) { return x && x.size && /^image\//.test(x.type); }).slice(0, 20);
+        return caches.delete(dove).then(function () { return caches.open(dove); }).then(function (c) {
+            return Promise.all(l.map(function (x, i) { return c.put(QUI + 'condivisa/' + (i < 10 ? '0' : '') + i, new Response(x, { headers: { 'Content-Type': x.type, 'X-Nome': encodeURIComponent(x.name || '') } })); }));
+        });
+    }).then(function () { return poi; }, function () { return poi; });
+}
+
 self.addEventListener('fetch', function (e) {
     var r = e.request;
+    if (r.method === 'POST' && r.url === QUI + 'baldbrush.html?condividi') { e.respondWith(condivise(r)); return; }
     if (r.method !== 'GET' || r.url.indexOf(QUI) !== 0) return;
     e.respondWith(scarica(r.url, r.mode === 'navigate' || r.cache !== 'default').catch(function () {
         return salvato(r.url).then(function (hit) {

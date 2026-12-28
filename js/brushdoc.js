@@ -1,12 +1,12 @@
 /* brushdoc.js - il progetto aperto: immagini, livelli, disegno, annulla/ripeti, salvataggio automatico.
 
-   Brush.doc = { id, nome, creato, w, h, sfondo, reg, zone, livelli }      sfondo = null (trasparente) oppure '#rrggbb'
+   Brush.doc = { id, nome, creato, w, h, sfondo, reg, zone, fx, livelli }      sfondo = null (trasparente) oppure '#rrggbb'
    livello   = { id, nome, tipo, img, px, py, w, h, x, y, sx, sy, rot, op, fus, vis, blocc, reg, masc, zone }
                img = immagine; px py w h = parte dell'immagine che si vede (cambia ritagliando il livello, l'immagine resta intera); x y = centro, in pixel della tela; sx sy = ingrandimento (negativo = specchiato);
                rot = rotazione in radianti; op = opacita' da 0 a 1; fus = fusione; vis = visibile; blocc = bloccato;
                reg = regolazioni di colore (js/brushcolore.js); masc = immagine con le parti cancellate (js/brushgomma.js);
-               zone = maschere con regolazioni proprie, null = nessuna (js/brushmaschera.js);
-               tipo = 'foto', 'testo' (con i dati in txt, js/brushtesto.js), 'disegno' (con i dati in dis, js/brushdisegna.js) o 'colore' (tinta unita: col = '#rrggbb', null = vuoto)
+               zone = maschere con regolazioni proprie, null = nessuna (js/brushmaschera.js); fx = contorno, ombra, cornice e angoli (js/brusheffetti.js);
+               tipo = 'foto', 'testo' (con i dati in txt, js/brushtesto.js), 'disegno' (con i dati in dis, js/brushdisegna.js) o 'colore' (tinta unita: col = '#rrggbb', null = vuoto; gr = sfumatura, vedi tinta())
    I livelli vanno dal piu' basso al piu' alto. Le immagini non si modificano mai: chi le cambia ne crea una nuova. Cosi'
    annulla e ripeti tengono solo i dati dei livelli, che pesano pochissimo. */
 (function (w, d) {
@@ -39,8 +39,9 @@
         var k = lato / Math.max(s.width, s.height); if (k >= 1) return s;
         var c = B.canvas(s.width * k, s.height * k), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, c.width, c.height); return c;
     }
-    function registra(id, bmp, blob, salvata) {
-        imm.set(id, { bmp: bmp, ant: riduci(bmp, ANTEPRIMA), blob: blob, w: bmp.width, h: bmp.height, salvata: salvata, alfa: null }); return id;
+    /* tipo = come salvarla, 'image/jpeg' per le foto senza parti trasparenti; predefinito PNG */
+    function registra(id, bmp, blob, salvata, tipo) {
+        imm.set(id, { tipo: tipo || '', bmp: bmp, ant: riduci(bmp, ANTEPRIMA), blob: blob, w: bmp.width, h: bmp.height, salvata: salvata, alfa: null }); return id;
     }
     B.registra = registra;
     B.scordaImmagine = function (id) { imm.delete(id); };
@@ -78,16 +79,25 @@
     B.livello = function (id) { return B.doc && B.doc.livelli.find(function (l) { return l.id === id; }) || null; };
     B.scelto = function () { return B.livello(B.sel); };
     B.nuovoLivello = function (nome, f, altro) {
-        return Object.assign({ id: B.nuovoId(), nome: nome, tipo: 'foto', img: f.img, px: 0, py: 0, w: f.w, h: f.h, x: B.doc.w / 2, y: B.doc.h / 2, sx: 1, sy: 1, rot: 0, op: 1, fus: 'source-over', vis: true, blocc: false, reg: null, masc: null, zone: null }, altro);
+        return Object.assign({ id: B.nuovoId(), nome: nome, tipo: 'foto', img: f.img, px: 0, py: 0, w: f.w, h: f.h, x: B.doc.w / 2, y: B.doc.h / 2, sx: 1, sy: 1, rot: 0, op: 1, fus: 'source-over', vis: true, blocc: false, reg: null, masc: null, zone: null, fx: null }, altro);
     };
 
     /* livello vuoto o di un colore solo, grande come la tela. L'immagine non supera i 2048 pixel: di piu' non serve */
-    function tinta(W, H, col) { var c = B.canvas(W, H); if (col) { var x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); } return registra(B.nuovoId(), c, null, false); }
+    /* gr = sfumatura { c, t, a }: c = secondo colore, null = trasparente; t = 'l' diritta o 'r' rotonda; a = direzione in gradi */
+    function rgba(c, a) { var n = parseInt((c || '#ffffff').slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+    B.pulisciSfumatura = function (g) { return g && typeof g === 'object' ? { c: /^#[0-9a-f]{6}$/i.test(g.c) ? g.c : null, t: g.t === 'r' ? 'r' : 'l', a: Math.round(Math.min(360, Math.max(0, +g.a || 0))) } : null; };
+    function tinta(W, H, col, gr) {
+        var c = B.canvas(W, H); if (gr) {
+            var y = c.getContext('2d'), a = gr.a * Math.PI / 180, L = (Math.abs(Math.cos(a)) * c.width + Math.abs(Math.sin(a)) * c.height) / 2, X = c.width / 2, Y = c.height / 2, s = gr.t === 'r' ? y.createRadialGradient(X, Y, 0, X, Y, Math.hypot(X, Y)) : y.createLinearGradient(X - Math.cos(a) * L, Y - Math.sin(a) * L, X + Math.cos(a) * L, Y + Math.sin(a) * L);
+            s.addColorStop(0, rgba(col || gr.c, col ? 1 : 0)); s.addColorStop(1, rgba(gr.c || col, gr.c ? 1 : 0)); y.fillStyle = s; y.fillRect(0, 0, c.width, c.height);
+        } else if (col) { var x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); }
+        return registra(B.nuovoId(), c, null, false);
+    }
     B.livelloColore = function (nome, col) {
         var D = B.doc, k = Math.min(1, 2048 / Math.max(D.w, D.h)), id = tinta(D.w * k, D.h * k, col), i = imm.get(id);
         return B.nuovoLivello(nome, { img: id, w: i.w, h: i.h }, { tipo: 'colore', col: col || null, sx: D.w / i.w, sy: D.h / i.h });
     };
-    B.colora = function (l, col) { var i = imm.get(l.img); l.img = tinta(i.w, i.h, col); l.col = col || null; };
+    B.colora = function (l, col, gr) { var i = imm.get(l.img); l.img = tinta(i.w, i.h, col, gr); l.col = col || null; l.gr = gr || null; };
 
     /* ---------------- immagine del livello con maschera e regolazioni ---------------- */
     var rese = new Map(), piene = new Map(), tPiena = 0, appoggio = null;      /* risultati gia' pronti: id del livello -> { k, c }; piene = a misura intera, al massimo due perche' pesano */
@@ -95,7 +105,7 @@
     /* la vignettatura segue la parte ritagliata, quindi il risultato cambia anche ritagliando */
     function chiave(l) {
         var z = B.zoneAttive(l), bordi = [l].concat(z).some(function (o) { return B.Colore.aiBordi(o.reg); });
-        return l.img + '|' + (l.masc || '') + '|' + JSON.stringify([B.Colore.serve(l.reg) ? l.reg : null].concat(z.map(function (o) { return [o.masc, o.inv, o.sf, o.reg]; }))) + (bordi ? [l.px || 0, l.py || 0, l.w, l.h].join() : '');
+        return l.img + '.' + (imm.get(l.img).ver || 0) + '|' + (l.masc || '') + '|' + JSON.stringify([B.Colore.serve(l.reg) ? l.reg : null].concat(z.map(function (o) { return [o.masc, o.inv, o.sf, o.reg]; }))) + (bordi ? [l.px || 0, l.py || 0, l.w, l.h].join() : '');
     }
     function grezzo(l) { return !l.masc && !B.Colore.serve(l.reg) && !B.zoneAttive(l).length; }       /* si vede l'immagine com'e' */
     B.resa = function (l, piena) {
@@ -138,14 +148,18 @@
             x.setTransform(z, 0, 0, z, ox, oy); x.translate(l.x, l.y); x.rotate(l.rot); x.scale(l.sx, l.sy);
             x.globalAlpha = l.op; x.globalCompositeOperation = l.fus;
             var s = fonte(l, i, Math.max(Math.abs(l.sx), Math.abs(l.sy)) * z * i.w <= i.ant.width * 1.1, intera), k = s.width / i.w, q = s.height / i.h;
-            x.drawImage(s, px * k, py * q, W * k, H * q, X, Y, W, H);
+            if (!tutto && B.Effetti.serve(l.fx) && !((B.Gomma.attiva || {}).id === l.id || (B.Disegno.attiva || {}).id === l.id)) {
+                var e = B.Effetti.livello(l, s, px * k, py * q, W * k, H * q, chiave(l), intera); x.setTransform(z, 0, 0, z, ox, oy); x.translate(l.x, l.y); x.rotate(l.rot); x.scale(Math.sign(l.sx), Math.sign(l.sy));
+                x.drawImage(e.c, -e.c.width / 2 / e.k, -e.c.height / 2 / e.k, e.c.width / e.k, e.c.height / e.k);
+            } else x.drawImage(s, px * k, py * q, W * k, H * q, X, Y, W, H);
             if (tutto) { x.restore(); entroTela(); }
         });
         x.restore();
     };
     /* come disegna, piu' le regolazioni di tutta l'immagine */
     var misto = null, finito = null;
-    B.componi = function (x, z, ox, oy, intera) {
+    B.componi = function (x, z, ox, oy, intera) { compone(x, z, ox, oy, intera); B.Effetti.documento(x, z, ox, oy); };
+    function compone(x, z, ox, oy, intera) {
         var reg = B.Colore.serve(B.doc.reg), c = x.canvas, f, lato = z * Math.max(B.doc.w, B.doc.h), area = { x: ox, y: oy, w: z * B.doc.w, h: z * B.doc.h };
         if (!reg && !B.zoneAttive(B.doc).length) { B.disegna(x, z, ox, oy, intera); return; }
         misto = misto || B.canvas(1, 1); misto.width = c.width; misto.height = c.height;
@@ -153,7 +167,7 @@
         B.conZone(f, B.doc, lato, area, function (y, q, m) { y.imageSmoothingQuality = 'high'; B.posto(y, q, z, ox, oy); y.drawImage(m, -q.w / 2, -q.h / 2, q.w, q.h); });
         x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(f, 0, 0); x.restore();
         if (intera) misto = finito = null;               /* a misura intera pesano: non si tengono */
-    };
+    }
     /* immagine finita; k = riduzione, fondo = colore da mettere sotto (il JPG non ha la trasparenza) */
     B.finita = function (k, fondo) {
         var c = B.canvas(B.doc.w * k, B.doc.h * k), x = c.getContext('2d');
@@ -164,7 +178,7 @@
 
     /* ---------------- annulla e ripeti ---------------- */
     var storia = [], passo = -1;
-    function foto() { var D = B.doc; return JSON.stringify({ w: D.w, h: D.h, sfondo: D.sfondo, reg: D.reg || null, zone: D.zone || null, livelli: D.livelli }); }
+    function foto() { var D = B.doc; return JSON.stringify({ w: D.w, h: D.h, sfondo: D.sfondo, reg: D.reg || null, zone: D.zone || null, fx: D.fx || null, livelli: D.livelli }); }
     B.stato = foto;
     B.rimetti = function (s) { Object.assign(B.doc, JSON.parse(s)); if (!B.scelto()) B.sel = null; };
     B.fatto = function () {              /* da chiamare alla fine di ogni modifica */
@@ -188,7 +202,7 @@
             if (B.doc !== D) return;
             var nuove = [], usate = B.usate(D);
             var p = JSON.parse(foto()); p.id = D.id; p.nome = D.nome; p.creato = D.creato; p.modif = Date.now(); p.valori = 2;      /* 2 = regolazioni coi valori della 1.00.005, vedi C.daVecchi */
-            for (var u of new Set(usate)) { var i = imm.get(u); if (i && !i.salvata) { if (!i.blob) i.blob = await B.inBlob(i.bmp, 'image/png'); nuove.push({ id: u, blob: i.blob }); } }
+            for (var u of new Set(usate)) { var i = imm.get(u); if (i && !i.salvata) { if (!i.blob) i.blob = await B.inBlob(i.bmp, i.tipo || 'image/png', .95); nuove.push({ id: u, blob: i.blob }); } }
             p.mini = await B.inBlob(B.finita(Math.min(1, 360 / Math.max(D.w, D.h))), 'image/png');
             await B.Db.salva(p, nuove);
             nuove.forEach(function (n) { var i = imm.get(n.id); if (i) i.salvata = true; });
@@ -197,7 +211,7 @@
     };
     B.daSalvare = function () { return !!attesa; };
     B.crea = function (nome, W, H, sfondo) {
-        B.doc = { id: B.nuovoId(), nome: nome, creato: Date.now(), w: W, h: H, sfondo: sfondo, reg: null, zone: null, livelli: [] }; B.sel = null; storia = []; passo = -1;
+        B.doc = { id: B.nuovoId(), nome: nome, creato: Date.now(), w: W, h: H, sfondo: sfondo, reg: null, zone: null, fx: null, livelli: [] }; B.sel = null; storia = []; passo = -1;
     };
     B.apri = async function (id) {
         var p = await B.Db.leggi(id), l = await B.Db.immagini(id), usate = B.usate(p);
@@ -205,9 +219,9 @@
         p.livelli = p.livelli.filter(function (v) { return imm.has(v.img); });
         function c_e(m) { return imm.has(m) ? m : null; }
         var regola = p.valori === 2 ? B.Colore.pulisci : B.Colore.daVecchi;
-        p.livelli.forEach(function (v) { if (v.masc && !imm.has(v.masc)) v.masc = null; v.reg = regola(v.reg); v.zone = B.pulisciZone(v.zone, c_e); });
+        p.livelli.forEach(function (v) { if (v.masc && !imm.has(v.masc)) v.masc = null; v.reg = regola(v.reg); v.zone = B.pulisciZone(v.zone, c_e); v.fx = B.Effetti.pulisci(v.fx); });
         if (l.some(function (v) { return usate.indexOf(v.id) < 0; })) B.Db.pulisci(id, usate).catch(function () {});
-        B.doc = { id: p.id, nome: p.nome, creato: p.creato, w: p.w, h: p.h, sfondo: p.sfondo, reg: regola(p.reg), zone: B.pulisciZone(p.zone, c_e), livelli: p.livelli }; B.sel = null;
+        B.doc = { id: p.id, nome: p.nome, creato: p.creato, w: p.w, h: p.h, sfondo: p.sfondo, reg: regola(p.reg), zone: B.pulisciZone(p.zone, c_e), fx: B.Effetti.pulisci(p.fx), livelli: p.livelli }; B.sel = null;
         storia = [foto()]; passo = 0;
     };
     /* chiude il progetto e libera la memoria */
@@ -218,5 +232,5 @@
         B.Db.pulisci(D.id, usate).catch(function () {});
         B.scorda();
     };
-    B.scorda = function () { clearTimeout(attesa); attesa = 0; B.doc = null; B.sel = null; storia = []; passo = -1; imm.forEach(function (i) { if (i.bmp.close) i.bmp.close(); }); imm.clear(); rese.clear(); piene.clear(); B.scordaZone(); clearTimeout(tPiena); };
+    B.scorda = function () { clearTimeout(attesa); attesa = 0; B.doc = null; B.sel = null; storia = []; passo = -1; imm.forEach(function (i) { if (i.bmp.close) i.bmp.close(); }); imm.clear(); rese.clear(); piene.clear(); B.Effetti.scorda(); B.scordaZone(); clearTimeout(tPiena); };
 })(window, document);

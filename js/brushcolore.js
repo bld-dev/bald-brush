@@ -17,7 +17,35 @@
     /* vignettatura. vq negativo = bordi scuri, positivo = bordi chiari; la zona centrale che non cambia ha mezza larghezza va, mezza altezza vb
        e centro vx vy, in millesimi dell'immagine; vt = da ellisse (0) a rettangolo (100); vr = rotazione in gradi */
     C.VIGNETTA = [['vq', 'Bordi', -100, 100, 0], ['vs', 'Sfumatura', 0, 100, 60], ['vt', 'Forma', 0, 100, 0], ['va', 'Larghezza', 40, 1000, 370], ['vb', 'Altezza', 40, 1000, 370], ['vr', 'Rotazione', -90, 90, 0], ['vx', '', 0, 1000, 500], ['vy', '', 0, 1000, 500]];
-    var INTENSITA = ['fi', 'Intensità', 0, 100, 50], TUTTE = C.COLORI.concat(C.DETTAGLI, C.VIGNETTA, [INTENSITA]), SEMPLICI = ['lum', 'con', 'sat', 'viv', 'esp', 'luc', 'omb', 'bia', 'ner', 'tem', 'tin', 'ton'];
+    var INTENSITA = ['fi', 'Intensità', 0, 100, 50], TUTTE, SEMPLICI = ['lum', 'con', 'sat', 'viv', 'esp', 'luc', 'omb', 'bia', 'ner', 'tem', 'tin', 'ton'];
+
+    /* un colore alla volta: h = tonalita', s = saturazione, l = luminosita', seguite dal numero del colore. GRADI = dove sta ciascuno nel giro dei colori */
+    C.TINTE = ['Rosso', 'Arancio', 'Giallo', 'Verde', 'Azzurro', 'Blu', 'Viola', 'Rosa']; var GRADI = [0, 30, 60, 120, 190, 230, 275, 320, 360];
+    C.BANDE = []; C.TINTE.forEach(function (n, i) { ['h', 's', 'l'].forEach(function (k) { C.BANDE.push([k + i, n, -100, 100, 0]); }); });
+    /* curve: cv = { m, r, g, b } (tutti i canali, rosso, verde, blu), ciascuna un elenco di punti [entrata, uscita] da 0 a 255 */
+    C.CURVE = [['m', 'Tutto'], ['r', 'Rosso'], ['g', 'Verde'], ['b', 'Blu']];
+    function pulisciCurve(v) {
+        var o = {}; if (!v || typeof v !== 'object') return null;
+        C.CURVE.forEach(function (c) {
+            var l = v[c[0]], q = []; if (!Array.isArray(l)) return;
+            l.slice(0, 10).forEach(function (p) { var x = Math.round(+(p && p[0])), y = Math.round(+(p && p[1])); if (Number.isFinite(x) && Number.isFinite(y)) q.push([Math.min(255, Math.max(0, x)), Math.min(255, Math.max(0, y))]); });
+            q.sort(function (a, b) { return a[0] - b[0]; }); q = q.filter(function (p, i) { return !i || p[0] > q[i - 1][0]; });
+            if (q.length > 1 && !(q.length === 2 && q[0][0] === 0 && q[0][1] === 0 && q[1][0] === 255 && q[1][1] === 255)) o[c[0]] = q;
+        });
+        return Object.keys(o).length ? o : null;
+    }
+    /* valori della curva da 0 a 255: passa per i punti senza salire o scendere piu' di loro */
+    C.linea = function (l) {
+        var n = l.length, o = new Uint8Array(256), d = [], m = [], i, x; for (i = 0; i < n - 1; i++) d.push((l[i + 1][1] - l[i][1]) / (l[i + 1][0] - l[i][0]));
+        for (i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 3 * (l[i + 1][0] - l[i - 1][0]) / ((2 * l[i + 1][0] - l[i][0] - l[i - 1][0]) / d[i - 1] + (l[i + 1][0] + l[i][0] - 2 * l[i - 1][0]) / d[i]));
+        for (x = 0, i = 0; x < 256; x++) {
+            if (x <= l[0][0]) { o[x] = l[0][1]; continue; } if (x >= l[n - 1][0]) { o[x] = l[n - 1][1]; continue; } while (x > l[i + 1][0]) i++;
+            var h = l[i + 1][0] - l[i][0], t = (x - l[i][0]) / h, a = t * t, b = a * t; o[x] = Math.min(255, Math.max(0, Math.round((2 * b - 3 * a + 1) * l[i][1] + (b - 2 * a + t) * h * m[i] + (3 * a - 2 * b) * l[i + 1][1] + (b - a) * h * m[i + 1])));
+        }
+        return o;
+    };
+    function tabella(v) { var u = [[0, 0], [255, 255]], m = C.linea(v.m || u), c = [C.linea(v.r || u), C.linea(v.g || u), C.linea(v.b || u)], o = new Uint8Array(1024); for (var i = 0; i < 256; i++) { for (var k = 0; k < 3; k++) o[i * 4 + k] = c[k][m[i]]; o[i * 4 + 3] = 255; } return o; }
+    TUTTE = C.COLORI.concat(C.DETTAGLI, C.VIGNETTA, C.BANDE, [INTENSITA]);
 
     /* ---------------- filtri ----------------
        m = matrice dei colori, o = quanto aggiungere a rosso, verde e blu, con = contrasto, vig = bordi scuri, gra = grana,
@@ -51,7 +79,7 @@
     C.pulisci = function (r) {           /* tiene solo valori validi e diversi da quelli di partenza */
         var o = {}; if (!r || typeof r !== 'object') return null;
         TUTTE.forEach(function (v) { if (r[v[0]] == null) return; var n = Math.round(+r[v[0]]); if (Number.isFinite(n)) { n = Math.min(v[3], Math.max(v[2], n)); if (n !== v[4]) o[v[0]] = n; } });
-        if (filtro(r)) o.fil = r.fil; else delete o.fi;
+        var cv = pulisciCurve(r.cv); if (cv) o.cv = cv; if (filtro(r)) o.fil = r.fil; else delete o.fi;
         return Object.keys(o).length ? o : null;
     };
     /* progetti salvati prima della 1.00.005: l'intensita' 100 di allora e' il 50 di adesso, il filtro "vignettatura" non c'e' piu' e
@@ -62,7 +90,7 @@
         if (o.vq) { var e = 1 - (o.va == null ? 50 : o.va) * .0095; o.vs = ((.12 + (o.vs == null ? 60 : o.vs) * .009) / e - .2) / .018; o.va = o.vb = e * 707; } else { delete o.va; delete o.vs; }
         return C.pulisci(o);
     };
-    C.serve = function (r) { return !!r && (!!r.fil || !!r.vq || !!r.str || !!r.nit || C.COLORI.some(function (v) { return r[v[0]]; })); };
+    C.serve = function (r) { return !!r && (!!r.fil || !!r.vq || !!r.str || !!r.nit || !!r.cv || C.COLORI.concat(C.BANDE).some(function (v) { return r[v[0]]; })); };
     /* true se il risultato dipende da dove finisce l'immagine: bordi sfumati */
     C.aiBordi = function (r) { var f = r && filtro(r); return !!r && (!!r.vq || !!(f && f.vig)); };
 
@@ -73,7 +101,7 @@
     var NUMERI = 'vec2 su(float v){ float x = floor(clamp(v,0.,1.)*65535.+.5), h = floor(x/256.); return vec2(h,x-h*256.)/255.; } float giu(vec2 e){ return dot(floor(e*255.+.5),vec2(256.,1.))/65535.; }\n';
     var PRINCIPALE = TESTA + NUMERI + [
         'uniform vec4 zona, area; uniform vec2 intera, mis; uniform sampler2D ms, ma;',        /* zona = riquadro in lavorazione; area = cornice della vignettatura; intera = misure dell'immagine; mis = misure delle mappe */
-        'uniform float lum,con,sat,viv,esp,luc,omb,bia,ner,tem,tin,ton,atm,str,nit,vq,vs,vt,vr,fi,fcon,fvig,fgra,punto,fine,fi2,fcon2; uniform vec2 vc,vm; uniform mat3 fm,fm2; uniform vec3 fo,fo2;',
+        'uniform float lum,con,sat,viv,esp,luc,omb,bia,ner,tem,tin,ton,atm,str,nit,vq,vs,vt,vr,fi,fcon,fvig,fgra,punto,fine,fi2,fcon2; uniform vec2 vc,vm; uniform mat3 fm,fm2; uniform vec3 fo,fo2; uniform vec3 hs[9]; uniform float hc[9]; uniform float fhs,fcv; uniform sampler2D lut;',
         'vec3 col(vec2 q){ vec4 t = texture2D(img,q); return t.a < .002 ? vec3(-1.) : t.rgb/t.a; }',
         'float curva(float c, float k){ return c < .5 ? .5*pow(2.*c,k) : 1.-.5*pow(2.-2.*c,k); }',
         /* chiarezza della zona attorno: a*L+b, con a e b letti dalla mappa e sfumati tra i quattro punti vicini */
@@ -106,9 +134,15 @@
         '  else c = (c-.5)*(1.+con*.85)+.5;',
         /* tonalita': giro dei colori attorno all'asse dei grigi */
         '  if (ton != 0.) { float a = cos(ton), b = sin(ton); vec3 k = vec3(.57735); c = c*a + cross(k,c)*b + k*dot(k,c)*(1.-a); c = clamp(c,0.,1.); }',
+        /* un colore alla volta: ogni punto prende i valori dei due colori tra cui si trova, tanto piu' quanto piu' e' colorato */
+        '  if (fhs > 0.) { float A = max(c.r,max(c.g,c.b)), Z = min(c.r,min(c.g,c.b)), D = A-Z, w = smoothstep(.02,.22,D/max(A,.001))*smoothstep(.01,.06,D); if (w > 0.) {',
+        '    float h = A == c.r ? mod((c.g-c.b)/D,6.) : A == c.g ? (c.b-c.r)/D+2. : (c.r-c.g)/D+4.; h *= 60.; vec3 v = vec3(0.); for (int i = 0; i < 8; i++) if (h >= hc[i] && h < hc[i+1]) v = mix(hs[i],hs[i+1],(h-hc[i])/(hc[i+1]-hc[i])); v *= w;',
+        '    if (v.x != 0.) { float a = v.x*.7, l = dot(c,LU); vec3 k = vec3(.57735); c = clamp(c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a)),0.,1.); c = clamp(c*(l+.0001)/(dot(c,LU)+.0001),0.,1.); }',
+        '    c = clamp(mix(vec3(dot(c,LU)),c,1.+v.y),0.,1.); c = v.z > 0. ? mix(c,vec3(1.),v.z*.5) : c*(1.+v.z*.65); } }',
         '  float g = dot(c,LU), M = max(c.r,max(c.g,c.b)), m = min(c.r,min(c.g,c.b));',
         '  float f = 1. + sat*(sat > 0. ? 1.1 : 1.) ; f *= 1. + viv*(viv > 0. ? 1.4*(1.-(M-m)) : .8);',
         '  c = clamp(mix(vec3(g),c,f),0.,1.);',
+        '  if (fcv > 0.) c = vec3(texture2D(lut,vec2(c.r*.99609+.00195,.5)).r,texture2D(lut,vec2(c.g*.99609+.00195,.5)).g,texture2D(lut,vec2(c.b*.99609+.00195,.5)).b);',
         /* filtro */
         '  if (fi > 0.) { c = mix(c,filtra(c,fm,fo,fcon),min(fi,1.)); if (fi2 > 0.) c = mix(c,filtra(c,fm2,fo2,fcon2),fi2); if (fvig > 0.) c *= 1.-min(bordo(P,vec2(.5),vec2(.37),0.,0.,.75)*fvig*fi,1.); }',
         '  if (vq != 0.) { float v = bordo(P,vc,vm,vr,vt,vs); c = vq < 0. ? c*(1.+v*vq) : mix(c,vec3(1.),v*vq); }',
@@ -138,9 +172,9 @@
             P = { principale: programma(PRINCIPALE), sfoca: programma(SFOCA), chiaro: programma(CHIARO), media: programma(MEDIA), guida: programma(GUIDA) };
             gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
             gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.disable(gl.DITHER);
-            /* 0 = riquadro di partenza, 1-2 = sfocature, 3 = copia piccola, 4-5 = passaggi delle mappe, 6 = mappa della struttura, 7 = dell'atmosfera */
-            tex = [0, 1, 2, 3, 4, 5, 6, 7].map(function (n) {
-                var t = gl.createTexture(), f = n > 3 ? gl.NEAREST : gl.LINEAR; gl.bindTexture(gl.TEXTURE_2D, t);
+            /* 0 = riquadro di partenza, 1-2 = sfocature, 3 = copia piccola, 4-5 = passaggi delle mappe, 6 = mappa della struttura, 7 = dell'atmosfera, 8 = curve */
+            tex = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (n) {
+                var t = gl.createTexture(), f = n > 3 && n < 8 ? gl.NEAREST : gl.LINEAR; gl.bindTexture(gl.TEXTURE_2D, t);
                 [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (x) { gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]); });
                 return { t: t, f: gl.createFramebuffer(), w: 0, h: 0 };
             });
@@ -200,7 +234,10 @@
             gl.uniform1f(p.u('fi'), fi); gl.uniform1f(p.u('fcon'), f.con || 0); gl.uniform1f(p.u('fvig'), f.vig || 0); gl.uniform1f(p.u('fgra'), f.gra || 0); gl.uniform1f(p.u('punto'), Math.max(1, lato / 1300));
             [['', f], ['2', f.b || f]].forEach(function (z) { var q = z[1].m || UNO, o = z[1].o || [0, 0, 0]; gl.uniformMatrix3fv(p.u('fm' + z[0]), false, [q[0], q[3], q[6], q[1], q[4], q[7], q[2], q[5], q[8]]); gl.uniform3f(p.u('fo' + z[0]), o[0], o[1], o[2]); });
             gl.uniform1f(p.u('fi2'), Math.max(0, fi - 1)); gl.uniform1f(p.u('fcon2'), (f.b || f).con || 0);
-            disegna(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
+            var bande = C.BANDE.some(function (v) { return r[v[0]]; }); gl.uniform1f(p.u('fhs'), bande ? 1 : 0); gl.uniform1f(p.u('fcv'), r.cv ? 1 : 0);
+            if (bande) { var q = []; for (var n = 0; n < 9; n++) ['h', 's', 'l'].forEach(function (z) { q.push((r[z + n % 8] || 0) / 100); }); gl.uniform3fv(p.u('hs'), q); gl.uniform1fv(p.u('hc'), GRADI); }
+            gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex[8].t); gl.uniform1i(p.u('lut'), 3); if (r.cv) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, tabella(r.cv));
+            disegna(); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
             x.drawImage(tela, X - a, Y - b, lw, lh, X, Y, lw, lh);
         }
         return dove;

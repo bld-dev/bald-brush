@@ -90,6 +90,8 @@
     /* mette una maschera intera (canvas) come punto di partenza, null = vuota; le correzioni ricominciano */
     M.base = function (c) { var a = M.attiva; copia(c, a.m0); a.piena = !!c; a.cambiata = true; a.passate = []; a.tolte = []; rifai(); };
     M.vuota = function () { var a = M.attiva; return !a || !a.piena && !a.passate.length; };
+    /* maschera finita, col bordo morbido: canvas opaco dove c'e' la zona */
+    M.finita = function () { var a = M.attiva; if (a.sf && !a.sfumata) a.sfumata = sfuma(a.m, a.sf, null); return a.sf ? a.sfumata : a.m; };
     M.sfuma = function (v) { M.attiva.sf = v; M.attiva.sfumata = null; };
     /* dove cade il dito: livello o tela intera */
     M.dove = function () { var a = M.attiva, D = B.doc; return a.l ? B.livello(a.l) : { x: D.w / 2, y: D.h / 2, w: D.w, h: D.h, sx: 1, sy: 1, rot: 0 }; };

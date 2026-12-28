@@ -25,6 +25,12 @@
         ton: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4 v5 M12 15 v5 M5.100 8 l4.300 2.500 M14.600 13.500 l4.300 2.500 M5.100 16 l4.300-2.500 M14.600 10.500 L18.900 8"/>',
         dettagli: '<path d="M3.500 18.500 L9 8 l3.500 6 2.500-4 5.500 8.500 Z M9 8 v10.500 M15 10 v8.500"/>',
         vignetta: '<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><ellipse cx="12" cy="12" rx="5.500" ry="4.300"/>',
+        curve: '<path d="M4 20 C10 20 9 12 12 12 15 12 14 4 20 4"/><path d="M4 4 v16 h16"/>',
+        colori: '<circle cx="9" cy="9.500" r="5"/><circle cx="15" cy="9.500" r="5"/><circle cx="12" cy="15" r="5"/>',
+        copia: '<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 5 H6.500 A2 2 0 0 0 4.500 7 v9"/>',
+        incolla: '<path d="M9 5 H6.500 a1.500 1.500 0 0 0 -1.500 1.500 v13 a1.500 1.500 0 0 0 1.500 1.500 h11 a1.500 1.500 0 0 0 1.500-1.500 v-13 a1.500 1.500 0 0 0 -1.500-1.500 H15"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 10.500 v6 M9.500 14 l2.500 2.500 2.500-2.500"/>',
+        goccia: '<path d="M4 20 l1-4 8-8 3 3 -8 8 Z M12 7 l5 5 M14.500 9.500 L18 6 a2 2 0 0 0 -3-3 l-3 4"/>',
+        casella: '<rect x="4.500" y="4.500" width="15" height="15" rx="4"/>', scelta: '<rect x="4.500" y="4.500" width="15" height="15" rx="4" fill="currentColor"/><path d="M8 12.300 l2.800 2.800 L16 9.500" stroke="#0f151c"/>',
         azzera: '<path d="M5 12 a7 7 0 1 0 2.200-5.100 M6.500 3 v4.200 h4.200"/>'
     };
     function nodo(tag, classe, testo) { var e = d.createElement(tag); if (classe) e.className = classe; if (testo !== undefined) e.textContent = testo; if (tag === 'button') e.type = 'button'; return e; }
@@ -157,15 +163,16 @@
         if (ok) entra();
     }
     function senzaTipo(n) { return n.replace(/\.[^.]+$/, '').slice(0, 60) || t('Immagine'); }
-    $('fFoto').addEventListener('change', async function () {
-        var f = this.files[0]; this.value = ''; if (!f) return;
+    $('fFoto').addEventListener('change', function () { var f = this.files[0]; this.value = ''; if (f) apriNuova(f); });
+    async function apriNuova(f) {
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});       /* chiede al browser di non cancellare i progetti per fare spazio */
         var x = await conAttesa('Apro l\'immagine…', function () { return B.apriFoto(f); }, 'Questa immagine non si apre. Prova con un JPG o un PNG.');
         if (!x) return;
         B.crea(senzaTipo(f.name), x.w, x.h, null);
         B.doc.livelli.push(B.nuovoLivello(t('Sfondo'), x, { blocc: true })); B.fatto(); entra();
         if (x.ridotta) avviso('Immagine ridotta a ' + x.w + ' × ' + x.h + ' (era ' + x.ridotta + ')', 4500);
-    });
+    }
+
     $('fProg').addEventListener('change', async function () {
         var f = this.files[0]; this.value = ''; if (!f) return;
         var ok = await conAttesa('Importo il progetto…', function () { return Db.importa(f); }, 'Questo file non è un progetto di bald brush, oppure è rovinato.');
@@ -180,19 +187,25 @@
     }
     var COLORI = [['', 'Trasparente'], ['#ffffff', 'Bianco'], ['#000000', 'Nero'], ['#87cefa', 'Azzurro'], ['#ff5147', 'Rosso'], ['#ffd60a', 'Giallo']];
     /* riquadri dei colori, con l'ultimo per sceglierne uno qualsiasi; fai(colore, finito) */
-    function campioni(c, attivo, fai, pieni) {       /* pieni = true: senza "Trasparente" */
+    function campioni(c, attivo, fai, pieni, senza) {       /* pieni = true: senza "Trasparente"; senza = true: senza contagocce */
         c.replaceChildren();
         COLORI.slice(pieni ? 1 : 0).forEach(function (x) { var b = nodo('button', x[0] ? '' : 'nessuno'); b.dataset.v = x[0]; b.setAttribute('aria-label', x[1]); if (x[0]) b.style.background = x[0]; b.addEventListener('click', function () { premi(c, x[0]); fai(x[0] || null, true); }); c.appendChild(b); });
         var l = nodo('label', 'libero'), i = nodo('input'); i.type = 'color'; i.value = attivo || '#87cefa'; i.setAttribute('aria-label', 'Altro colore'); l.dataset.v = 'altro'; l.appendChild(i); c.appendChild(l);
         ['input', 'change'].forEach(function (e) { i.addEventListener(e, function () { premi(c, 'altro'); fai(i.value, e === 'change'); }); });
+        if (!senza) { var g = nodo('button', 'goccia'); g.innerHTML = icona('goccia'); g.setAttribute('aria-label', 'Contagocce'); g.addEventListener('click', function () { contagocce(function (x) { i.value = x; premi(c, 'altro'); fai(x, true); }); }); c.appendChild(g); }
         premi(c, COLORI.some(function (x) { return x[0] === (attivo || ''); }) ? attivo || '' : 'altro');
+    }
+    /* contagocce: il pannello si abbassa, si tocca l'immagine e torna su col colore preso */
+    function contagocce(fai) {
+        if (!strumento) return; var p = $('t-' + strumento.nome), s = strumento; if (T.goccia) { T.goccia = null; return; }
+        abbassa(true); avviso('Tocca il colore da prendere'); T.goccia = function (x) { if (strumento !== s) return; if (p.classList.contains('giu')) abbassa(false); fai(x); };
     }
     $('nuova').addEventListener('click', function () {
         finestra('Tela vuota', function (c, chiudi) {
             var MIS = [['1080x1080', 'Quadrato'], ['1080x1350', 'Post 4:5'], ['1080x1920', 'Storia 9:16'], ['1920x1080', 'Schermo 16:9'], ['2480x3508', 'Foglio A4']], colore = null, q = nodo('div', 'chips'), col = nodo('div', 'campioni');
             c.appendChild(q); var m = caselle(c, 1080, 1080, function () { premi(q, m.i[0].value + 'x' + m.i[1].value); });
             scelte(q, MIS, '1080x1080', function (v) { v = v.split('x'); m.i[0].value = v[0]; m.i[1].value = v[1]; });
-            campioni(col, null, function (x) { colore = x; }); var r = nodo('div', 'due');
+            campioni(col, null, function (x) { colore = x; }, false, true); var r = nodo('div', 'due');
             r.append(bottone('Annulla', chiudi), bottone('Crea', function () { var x = m.leggi(); if (!x) return; chiudi(); B.crea(t('Nuova tela'), x.w, x.h, colore); B.fatto(); entra(); }, 'pieno'));
             c.append(nodo('div', 'etichetta', 'Colore di fondo'), col, r);
         });
@@ -214,13 +227,16 @@
         premi($('modo'), B.modo); $('modo').querySelectorAll('button').forEach(function (b) { b.disabled = !!strumento; });
         $('nome').firstElementChild.textContent = D.nome; $('nome').lastElementChild.textContent = D.w + ' × ' + D.h;
         var P = T.pennello && B[T.pennello]; $('annulla').disabled = P ? !P.puo(-1) : !!strumento || !B.puo(-1); $('ripeti').disabled = P ? !P.puo(1) : !!strumento || !B.puo(1); $('salva').disabled = !!strumento;
-        $('nome').hidden = liv; $('azioni').hidden = !liv || !s; $('invito').hidden = !liv || !!s; $('stGlobale').hidden = liv; $('stLivelli').hidden = !liv;
+        if (B.gruppo) { B.gruppo = B.gruppo.filter(function (id) { return B.livello(id); }); if (s || !liv || strumento) B.gruppo = null; }
+        $('gruppo').hidden = !B.gruppo; if (B.gruppo) mostraGruppo(); $('lMulti').setAttribute('aria-pressed', !!B.gruppo); $('livelli').querySelector('.la').hidden = !!B.gruppo;
+        $('nome').hidden = liv; $('azioni').hidden = !liv || !s; $('invito').hidden = !liv || !!s || !!B.gruppo; $('stGlobale').hidden = liv; $('stLivelli').hidden = !liv;
         $('invito').textContent = D.livelli.length ? 'Tocca un livello per sceglierlo' : 'Tela vuota: aggiungi un\'immagine';
         $('sColore').hidden = !s || s.tipo !== 'colore';
         if (s) { $('opac').value = Math.round(s.op * 100); $('opacV').textContent = $('opac').value; $('giro').value = Math.round(s.rot * 180 / Math.PI); $('giroV').textContent = $('giro').value + '°'; }
         if (strumento) mostraZone();
         if (strumento && strumento.nome === 'modifica') mostraReg();
         if (strumento && strumento.nome === 'disegna') mostraDisegno();
+        if (strumento && strumento.nome === 'correggi') mostraCorreggi();
         if (strumento && strumento.nome === 'filtri') mostraFiltri();
         if (strumento && strumento.nome === 'fusione') premi($('fusioni'), s ? s.fus : '');
         if (!$('livelli').hidden) elencaLivelli();
@@ -228,6 +244,7 @@
     }
     function fatto() {
         var s = B.scelto(); if (s && s.txt) { if (B.Testo.pronto(s.txt)) B.Testo.definisci(s); else B.Testo.carica(s.txt); }
+        T.membri().forEach(function (l) { if (l.dis) B.Disegno.definisci(l); else if (l.txt && B.Testo.pronto(l.txt)) B.Testo.definisci(l); });
         if (B.Disegno.attiva) B.Disegno.mosso(); else if (s && s.dis) B.Disegno.definisci(s);
         if (!strumento) B.fatto(); aggiorna();
     }         /* con uno strumento aperto si salva solo alla conferma */
@@ -237,23 +254,22 @@
     function passo(n) { if (T.pennello) { B[T.pennello].passo(n); aggiorna(); } else if (!strumento && B.passo(n)) aggiorna(); }
     $('annulla').addEventListener('click', function () { passo(-1); }); $('ripeti').addEventListener('click', function () { passo(1); });
     $('nome').addEventListener('click', function () { chiediTesto('Rinomina', B.doc.nome, function (v) { B.doc.nome = v; B.salva(); aggiorna(); }); });
-    d.querySelectorAll('[data-aggiungi]').forEach(function (i) {
-        i.addEventListener('change', async function () {
-            var l = Array.from(this.files), D = B.doc; this.value = ''; if (!l.length || !D) return;
-            await conAttesa('Aggiungo…', async function () {
-                var male = 0;
-                for (var f of l) {
-                    try {
-                        var x = await B.apriFoto(f); if (B.doc !== D) return;
-                        var k = Math.min(1, D.w * .8 / x.w, D.h * .8 / x.h); if (!D.livelli.length) k = Math.min(D.w / x.w, D.h / x.h);
-                        var n = B.nuovoLivello(senzaTipo(f.name), x, { sx: k, sy: k }); D.livelli.push(n); B.sel = n.id;
-                    } catch (e) { console.error(e); male++; }
-                }
-                if (male) avviso(male === l.length ? 'Questa immagine non si apre. Prova con un JPG o un PNG.' : 'Alcune immagini non si aprono', 5000);
-            }, 'Questa immagine non si apre. Prova con un JPG o un PNG.');
-            if (B.doc === D) { B.modo = 'livelli'; fatto(); }                /* la foto aggiunta e' gia' scelta, pronta da spostare */
-        });
-    });
+    async function aggiungi(l) {
+        var D = B.doc;
+        await conAttesa('Aggiungo…', async function () {
+            var male = 0;
+            for (var f of l) {
+                try {
+                    var x = await B.apriFoto(f); if (B.doc !== D) return;
+                    var k = Math.min(1, D.w * .8 / x.w, D.h * .8 / x.h); if (!D.livelli.length) k = Math.min(D.w / x.w, D.h / x.h);
+                    var n = B.nuovoLivello(senzaTipo(f.name), x, { sx: k, sy: k }); D.livelli.push(n); B.sel = n.id;
+                } catch (e) { console.error(e); male++; }
+            }
+            if (male) avviso(male === l.length ? 'Questa immagine non si apre. Prova con un JPG o un PNG.' : 'Alcune immagini non si aprono', 5000);
+        }, 'Questa immagine non si apre. Prova con un JPG o un PNG.');
+        if (B.doc === D) { B.modo = 'livelli'; fatto(); }                /* la foto aggiunta e' gia' scelta, pronta da spostare */
+    }
+    d.querySelectorAll('[data-aggiungi]').forEach(function (i) { i.addEventListener('change', function () { var l = Array.from(this.files); this.value = ''; if (l.length && B.doc) aggiungi(l); }); });
 
     /* livello su cui lavora uno strumento: quello scelto, o l'unico che c'e' */
     function bersaglio(libero) {
@@ -262,13 +278,11 @@
         if (libero && s.blocc) { aggiorna(); avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return null; }
         return s;
     }
-    function duplica() {
-        var s = B.scelto(); if (!s) return; var D = B.doc, k = Math.min(D.w, D.h) * .04, n = Object.assign({}, s, { id: B.nuovoId(), nome: s.nome.slice(0, 50) + ' ' + t('copia'), x: s.x + k, y: s.y + k, blocc: false, reg: s.reg && Object.assign({}, s.reg), zone: B.copiaZone(s.zone) });
-        D.livelli.splice(D.livelli.indexOf(s) + 1, 0, n); B.sel = n.id; fatto();
-    }
+    function copiaLivello(s) { var D = B.doc, k = Math.min(D.w, D.h) * .04; return Object.assign({}, s, { id: B.nuovoId(), nome: s.nome.slice(0, 50) + ' ' + t('copia'), x: s.x + k, y: s.y + k, blocc: false, reg: s.reg && Object.assign({}, s.reg), zone: B.copiaZone(s.zone) }); }
+    function duplica() { var s = B.scelto(); if (!s) return; var v = B.doc.livelli, n = copiaLivello(s); v.splice(v.indexOf(s) + 1, 0, n); B.sel = n.id; fatto(); }
     $('duplica').addEventListener('click', duplica); $('lDuplica').addEventListener('click', duplica);       /* sopra la barra e nel pannello Ordina */
     function elimina() { var s = B.scelto(); if (!s || strumento) return; B.doc.livelli.splice(B.doc.livelli.indexOf(s), 1); B.sel = null; fatto(); }
-    $('elimina').addEventListener('click', elimina);
+    $('elimina').addEventListener('click', elimina); $('lElimina').addEventListener('click', elimina);
     $('opac').addEventListener('input', function () { var s = B.scelto(); if (!s) return; s.op = this.value / 100; $('opacV').textContent = this.value; T.ridisegna(); });
     $('opac').addEventListener('change', fatto);
 
@@ -291,9 +305,11 @@
         if (s.nome === 'disegna') ok = B.Disegno.fine(ok);
         if (s.nome === 'sfondo') { sfondo = null; B.Sfondo.ferma(); }
         if (s.nome === 'testo') B.Testo.fine();
+        if (s.nome === 'correggi') { ok = B.Correzione.fine() && ok; $('oPillola').hidden = true; }
+        if (s.nome === 'prospettiva') ok = chiudiProspettiva(ok);
         if (s.nome === 'ritaglia') { if (tieni) ritaglia(); T.ritaglio = null; B.intero = null; }
         if (!ok) { B.rimetti(s.prima); B.sel = s.sel; B.modo = s.modo; }
-        fatto(); if (/^(ritaglia|tela)$/.test(s.nome)) T.adatta();
+        fatto(); if (/^(ritaglia|tela|prospettiva)$/.test(s.nome)) T.adatta();
     }
     d.querySelectorAll('.pn').forEach(function (p) {
         var ap = p.querySelector('[data-apri]'); if (ap) ap.addEventListener('click', function () { abbassa(!p.classList.contains('giu')); });
@@ -325,7 +341,7 @@
 
     /* Modifica: in Globale agisce su tutta l'immagine, in Livelli sul livello scelto. Ogni regolazione ha la sua icona;
        quelle in GRUPPI ne raccolgono piu' d'una, mostrate sotto le icone. voce = icona scelta, k = regolazione scelta nel gruppo */
-    var COL = B.Colore, GRUPPI = { dettagli: { nome: 'Struttura', voci: COL.DETTAGLI, k: 'str' }, vignetta: { nome: 'Vignettatura', voci: COL.VIGNETTA, k: 'vq' } }, voce = 'lum';
+    var COL = B.Colore, GRUPPI = { dettagli: { nome: 'Struttura', voci: COL.DETTAGLI, k: 'str' }, vignetta: { nome: 'Vignettatura', voci: COL.VIGNETTA, k: 'vq' }, curve: { nome: 'Curve', voci: [['cv', '', 0, 0, null]], k: 'cv' }, colori: { nome: 'Colori', voci: COL.BANDE, k: 'h0' } }, voce = 'lum';
     function intero() { return B.modo === 'globale' ? B.doc : B.scelto(); }
     var zona = null;                     /* id della maschera su cui si agisce, null = tutto */
     function zonaScelta() { var s = intero(); return zona && s && (s.zone || []).find(function (z) { return z.id === zona; }) || null; }
@@ -333,22 +349,64 @@
     function azzera(voci) { var s = soggetto(); if (!s) return; voci.forEach(function (v) { s.reg = COL.metti(s.reg, v[0], v[4]); }); aggiorna(); }
     function conIcona(v, nome, fai) { var b = nodo('button', 'ic'); b.innerHTML = icona(v); b.appendChild(nodo('span', '', nome)); b.addEventListener('click', fai); $('mVoci').appendChild(b); return b; }
     COL.COLORI.concat(Object.keys(GRUPPI).map(function (g) { return [g, GRUPPI[g].nome]; })).forEach(function (v) { conIcona(v[0], v[1], function () { apriVoce(v[0]); }).dataset.v = v[0]; });
-    conIcona('azzera', 'Azzera', function () { azzera(COL.COLORI.concat(COL.DETTAGLI, COL.VIGNETTA)); });
+    conIcona('azzera', 'Azzera', function () { azzera(COL.COLORI.concat(COL.DETTAGLI, COL.VIGNETTA, COL.BANDE, GRUPPI.curve.voci)); });
+    /* le regolazioni si possono portare su un altro livello, un'altra maschera o un altro progetto: filtro compreso */
+    var COPIATE = 'baldbrush/regolazioni';
+    function copiate() { try { return COL.pulisci(JSON.parse(localStorage.getItem(COPIATE))); } catch (e) { return null; } }
+    conIcona('copia', 'Copia valori', function () { var s = soggetto(); if (!s || !COL.serve(s.reg)) { avviso('Non ci sono valori da copiare'); return; } try { localStorage.setItem(COPIATE, JSON.stringify(s.reg)); avviso('Valori copiati, filtro compreso. Apri un\'altra immagine e tocca Incolla valori', 4500); } catch (e) { avviso('I valori non sono stati copiati'); } mostraReg(); });
+    conIcona('incolla', 'Incolla valori', function () { var s = soggetto(), r = copiate(); if (!s || !r) { avviso('Prima copia i valori da un\'altra immagine'); return; } s.reg = r; apriVoce(voce); });
     function apriVoce(v) {
         var G = GRUPPI[v], c = $('mSotto'), s = soggetto(); voce = v; premi($('mVoci'), v); c.hidden = !G; c.replaceChildren();
-        if (G) { G.k = G.voci[0][0]; scelte(c, G.voci.filter(function (x) { return x[1]; }), G.k, function (x) { G.k = x; mostraReg(); }); c.appendChild(bottone('Azzera', function () { azzera(G.voci); }, '')).className = ''; c.scrollLeft = 0; }
+        $('mCurva').hidden = v !== 'curve'; $('mBande').hidden = v !== 'colori'; $('mCursore').hidden = v === 'curve' || v === 'colori';
+        if (v === 'curve') { scelte(c, COL.CURVE, canale, function (x) { canale = x; punto = -1; mostraReg(); }); c.appendChild(bottone('Azzera', function () { azzera(G.voci); }, '')).className = ''; c.scrollLeft = 0; punto = -1; }
+        else if (v === 'colori') { scelte(c, COL.TINTE.map(function (n, i) { return [i, n]; }), banda, function (x) { banda = x; mostraReg(); }); c.appendChild(bottone('Azzera', function () { azzera(G.voci); }, '')).className = ''; }
+        else if (G) { G.k = G.voci[0][0]; scelte(c, G.voci.filter(function (x) { return x[1]; }), G.k, function (x) { G.k = x; mostraReg(); }); c.appendChild(bottone('Azzera', function () { azzera(G.voci); }, '')).className = ''; c.scrollLeft = 0; }
         T.cornice = v === 'vignetta' ? CORNICE : null;
         if (T.cornice && s && !COL.valore(s.reg, 'vq')) s.reg = COL.metti(s.reg, 'vq', -50);         /* parte gia' visibile */
         aggiorna();
     }
     $('mCursore').querySelector('input').addEventListener('input', function () { var s = soggetto(), G = GRUPPI[voce]; if (!s) return; s.reg = COL.metti(s.reg, G ? G.k : voce, +this.value); mostraReg(); T.ridisegna(); });
+    /* Colori: un colore alla volta */
+    var banda = 0;
+    $('mBande').querySelectorAll('input').forEach(function (i) { i.addEventListener('input', function () { var s = soggetto(); if (!s) return; s.reg = COL.metti(s.reg, i.dataset.b + banda, +i.value); mostraReg(); T.ridisegna(); }); });
+    /* Curve: canale = 'm', 'r', 'g' o 'b'; punto = quello preso dal dito. Il riquadro va da (0,0), in basso a sinistra, a (255,255) */
+    var canale = 'm', punto = -1, CC = $('cCurva'), TINTE_CURVA = { m: '#e3f4ff', r: '#ff6b62', g: '#4fd67f', b: '#5aa9ff' }, M0 = 12;
+    function punti() { var s = soggetto(), v = s && s.reg && s.reg.cv; return (v && v[canale] || [[0, 0], [255, 255]]).map(function (p) { return p.slice(); }); }
+    function mettiPunti(l) { var s = soggetto(); if (!s) return; var v = Object.assign({}, s.reg && s.reg.cv); v[canale] = l; s.reg = COL.metti(s.reg, 'cv', v); mostraReg(); T.ridisegna(); }
+    function mostraCurva() {
+        var r = CC.getBoundingClientRect(), k = Math.min(3, w.devicePixelRatio || 1), W = r.width, H = r.height, x = CC.getContext('2d'), s = soggetto(), v = s && s.reg && s.reg.cv || {}, i; if (!W) return; CC.width = W * k; CC.height = H * k; x.scale(k, k);
+        function X(n) { return M0 + n / 255 * (W - 2 * M0); } function Y(n) { return H - M0 - n / 255 * (H - 2 * M0); }
+        x.strokeStyle = 'rgba(213,232,246,.18)'; x.lineWidth = 1; x.beginPath(); for (i = 0; i < 5; i++) { x.moveTo(X(i * 63.75), Y(0)); x.lineTo(X(i * 63.75), Y(255)); x.moveTo(X(0), Y(i * 63.75)); x.lineTo(X(255), Y(i * 63.75)); } x.stroke();
+        COL.CURVE.map(function (c) { return c[0]; }).filter(function (c) { return c !== canale && v[c]; }).concat(canale).forEach(function (c) {
+            var o = COL.linea(v[c] || [[0, 0], [255, 255]]); x.beginPath(); for (i = 0; i < 256; i++) x[i ? 'lineTo' : 'moveTo'](X(i), Y(o[i])); x.globalAlpha = c === canale ? 1 : .35; x.strokeStyle = TINTE_CURVA[c]; x.lineWidth = c === canale ? 2.5 : 1.5; x.stroke(); x.globalAlpha = 1;
+        });
+        punti().forEach(function (p, n) { x.beginPath(); x.arc(X(p[0]), Y(p[1]), n === punto ? 8 : 6, 0, 7); x.fillStyle = '#0c2238'; x.fill(); x.strokeStyle = TINTE_CURVA[canale]; x.lineWidth = 2.5; x.stroke(); });
+    }
+    (function () {
+        var preso = null;
+        function dove(e) { var r = CC.getBoundingClientRect(); return { x: (e.clientX - r.left - M0) / (r.width - 2 * M0) * 255, y: 255 - (e.clientY - r.top - M0) / (r.height - 2 * M0) * 255, kx: 255 / (r.width - 2 * M0), ky: 255 / (r.height - 2 * M0) }; }
+        function tra(n) { return Math.round(Math.min(255, Math.max(0, n))); }
+        CC.addEventListener('pointerdown', function (e) {
+            if (e.button || preso !== null) return; e.preventDefault(); CC.setPointerCapture(e.pointerId); var q = dove(e), l = punti(), n = -1, m = 26;
+            l.forEach(function (p, i) { var a = Math.hypot((p[0] - q.x) / q.kx, (p[1] - q.y) / q.ky); if (a < m) { m = a; n = i; } });
+            if (n < 0) { if (l.length >= 10) return; var o = COL.linea(l), X = tra(q.x); if (l.some(function (p) { return Math.abs(p[0] - X) < 4; })) return; l.push([X, Math.abs(o[X] - q.y) / q.ky < 40 ? o[X] : tra(q.y)]); l.sort(function (a, b) { return a[0] - b[0]; }); n = l.findIndex(function (p) { return p[0] === X; }); }
+            preso = { id: e.pointerId, l: l, n: n }; punto = n; mettiPunti(l);
+        });
+        CC.addEventListener('pointermove', function (e) {
+            if (!preso || preso.id !== e.pointerId) return; var q = dove(e), l = preso.l.map(function (p) { return p.slice(); }), n = preso.n, capo = !n || n === l.length - 1;
+            if (!capo && (q.y < -26 * q.ky || q.y > 255 + 26 * q.ky)) { l.splice(n, 1); punto = -1; } else { l[n] = [Math.min(n < l.length - 1 ? l[n + 1][0] - 4 : 255, Math.max(n ? l[n - 1][0] + 4 : 0, tra(q.x))), tra(q.y)]; punto = n; } mettiPunti(l);
+        });
+        ['pointerup', 'pointercancel'].forEach(function (t) { CC.addEventListener(t, function (e) { if (preso && preso.id === e.pointerId) { preso = null; punto = -1; mostraCurva(); } }); });
+    })();
     function mostraReg() {
+        if (voce === 'curve') requestAnimationFrame(mostraCurva);
+        if (voce === 'colori') $('mBande').querySelectorAll('input').forEach(function (i) { var s = soggetto(), n = COL.valore(s && s.reg, i.dataset.b + banda); i.disabled = !s; i.value = n; i.nextElementSibling.textContent = n > 0 ? '+' + n : n; });
         var G = GRUPPI[voce], k = G ? G.k : voce, s = soggetto(), v = (G ? G.voci : COL.COLORI).find(function (x) { return x[0] === k; }), n = COL.valore(s && s.reg, k), q = $('mCursore'), i = q.querySelector('input');
         i.disabled = !s; i.min = v[2]; i.max = v[3]; i.value = n; q.firstElementChild.textContent = v[1];
         q.lastElementChild.textContent = k === 'ton' || k === 'vr' ? n + '°' : k === 'va' || k === 'vb' ? Math.round(n / 10) + '%' : v[2] < 0 && n > 0 ? '+' + n : String(n);
         function usata(x) { return !!(s && s.reg && x in s.reg); }
         $('mVoci').querySelectorAll('[data-v]').forEach(function (b) { var g = GRUPPI[b.dataset.v]; b.classList.toggle('usato', g ? g.voci.some(function (x) { return usata(x[0]); }) : usata(b.dataset.v)); });
-        $('mSotto').querySelectorAll('[data-v]').forEach(function (b) { b.classList.toggle('usato', usata(b.dataset.v)); });
+        $('mSotto').querySelectorAll('[data-v]').forEach(function (b) { var x = b.dataset.v; b.classList.toggle('usato', voce === 'colori' ? usata('h' + x) || usata('s' + x) || usata('l' + x) : voce === 'curve' ? !!(s && s.reg && s.reg.cv && s.reg.cv[x]) : usata(x)); });
     }
     d.querySelectorAll('[data-modifica]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -409,7 +467,7 @@
     /* mostra solo i comandi che servono in quel momento */
     function pannelloMaschera() {
         if (!ma) return; var o = ma.occupata, vuota = MK.vuota(), correggi = ma.cosa === 'oggetto' || !vuota;
-        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova; $('kMigliora').hidden = !MK.migliorabile(); $('kInverti').hidden = vuota; $('kInverti').setAttribute('aria-pressed', MK.invertita());
+        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova; $('kMigliora').hidden = !MK.migliorabile(); $('kInverti').hidden = $('kCopia').hidden = vuota; $('kInverti').setAttribute('aria-pressed', MK.invertita());
         premi($('kModo'), MK.modo); premi($('kVerso'), MK.recupera ? 'si' : 'no'); T.pennello = correggi && !o ? 'Maschera' : null; T.fermo = !T.pennello;
         $('t-maschera').querySelectorAll('.op button').forEach(function (b) { b.disabled = o; }); $('t-maschera').querySelector('[data-si]').disabled = o || vuota;
     }
@@ -465,7 +523,7 @@
     /* tenendo premuta l'immagine si vede com'era prima di aprire lo strumento */
     var adesso = null;
     T.suLungo = function (mostra) {
-        if (mostra) { if (!strumento || !/^(modifica|filtri|fusione|sfondo)$/.test(strumento.nome) || B.Sfondo.occupato()) return false; adesso = B.stato(); B.rimetti(strumento.prima); }
+        if (mostra) { if (!strumento || !/^(modifica|filtri|fusione|sfondo|effetti)$/.test(strumento.nome) || B.Sfondo.occupato()) return false; adesso = B.stato(); B.rimetti(strumento.prima); }
         else { if (!adesso) return false; var x = B.sel; B.rimetti(adesso); B.sel = x; adesso = null; }
         T.nascondi = mostra; $('prima').hidden = !mostra; T.ridisegna(); return true;
     };
@@ -632,16 +690,161 @@
 
     /* Colore: solo per i livelli vuoti o colorati. Mentre si sceglie, l'immagine si rifa' una volta per fotogramma */
     function apriColore(l, nuovo) {      /* nuovo = livello appena creato, che con la X sparisce */
-        apriStrumento('colore'); if (nuovo) metti(l); var giro = 0, scelto, prov = null;
-        campioni($('cColori'), l.col, function (c) {
-            scelto = c; if (!giro) giro = requestAnimationFrame(function () {
-                giro = 0; var q = B.livello(l.id); if (!q || !strumento || strumento.nome !== 'colore' || scelto === q.col) return;
-                B.colora(q, scelto); if (prov) B.scordaImmagine(prov); prov = q.img; T.ridisegna();
+        apriStrumento('colore'); if (nuovo) metti(l); var giro = 0, prov = null, col = l.col, g = l.gr || null, tipo = g ? g.t : 'u', secondo = g ? g.c : null, ang = g ? g.a : 90;
+        function rifai() {
+            if (!giro) giro = requestAnimationFrame(function () {
+                giro = 0; var q = B.livello(l.id), n = tipo === 'u' ? null : { c: secondo, t: tipo, a: ang }; if (!q || !strumento || strumento.nome !== 'colore' || col === q.col && JSON.stringify(n) === JSON.stringify(q.gr || null)) return;
+                B.colora(q, col, n); if (prov) B.scordaImmagine(prov); prov = q.img; T.ridisegna();
             });
-        });
-        aggiorna();
+        }
+        function mostra() { $('cSfuma').hidden = tipo === 'u'; $('cDir').hidden = tipo !== 'l'; $('cAngolo').value = ang; $('cAngoloV').textContent = ang + '°'; }
+        $('cTipo').replaceChildren(); scelte($('cTipo'), [['u', 'Tinta unita'], ['l', 'Sfumatura diritta'], ['r', 'Sfumatura rotonda']], tipo, function (v) { tipo = v; mostra(); rifai(); });
+        campioni($('cColori'), col, function (c) { col = c; rifai(); }); campioni($('cColori2'), secondo, function (c) { secondo = c; rifai(); });
+        $('cAngolo').oninput = function () { ang = +this.value; mostra(); rifai(); }; mostra(); aggiorna();
     }
     $('sColore').addEventListener('click', function () { var l = B.scelto(); if (l && l.tipo === 'colore') apriColore(l); });
+
+    /* livello su cui lavorano Correzione e Prospettiva: in Globale l'unico che c'e'. Vanno bene solo le immagini */
+    function immagineSola(vietato) {
+        var l, D = B.doc; if (B.modo === 'livelli') { l = bersaglio(); if (!l) return null; }
+        else { if (D.livelli.length !== 1) { avviso(D.livelli.length ? 'Ci sono più livelli: passa a Livelli e scegli quello da cambiare' : 'Tela vuota: aggiungi un\'immagine', 4500); return null; } l = D.livelli[0]; }
+        if (!l.vis) { avviso('Il livello è nascosto'); return null; } if (l.tipo !== 'foto') { avviso(vietato); return null; } return l;
+    }
+
+    /* Correzione: toglie le macchie da sola, o copia una zona scelta (Timbro) */
+    var CO = B.Correzione;
+    scelte($('oModo'), [['auto', 'Correzione'], ['timbro', 'Timbro']], 'auto', function (v) { CO.modo = v; mostraCorreggi(); T.ridisegna(); });
+    punta('Correzione', [['oGrande', 'grande'], ['oMorbida', 'morbida']]);
+    $('oFonte').addEventListener('click', function () { CO.nuovaFonte(); mostraCorreggi(); T.ridisegna(); });
+    d.querySelectorAll('[data-correggi]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+            var l = immagineSola('La correzione funziona solo sulle immagini'); if (!l) return; var prima = B.stato(), D = B.doc;
+            await conAttesa('Preparo l\'immagine…', async function () { CO.inizia(l); }, 'La correzione non si è aperta: memoria insufficiente.'); if (!CO.attiva) { if (B.doc === D) B.rimetti(prima); return; }
+            apriStrumento('correggi'); strumento.prima = prima; T.pennello = 'Correzione'; T.velo = CO.velo; aggiorna();
+        });
+    });
+    function mostraCorreggi() {
+        var t = CO.modo === 'timbro', a = CO.attiva, o = CO.occupata(); $('oFonte').hidden = !t || !a || !a.fonte; $('oBordo').hidden = !t; $('oPillola').hidden = !o; $('t-correggi').querySelector('[data-si]').disabled = o;
+        $('oStato').textContent = o ? 'Correggo…' : !t ? 'Passa il dito sulla macchia o sull\'oggetto da togliere' : a && a.fonte ? 'Ora passa il dito dove vuoi copiarla' : 'Tocca la zona da copiare';
+    }
+    CO.suCambio = function (e) { if (e) { console.error(e); avviso('La correzione non è riuscita: prova con una zona più piccola', 4500); } aggiorna(); };
+
+    /* Prospettiva: si apre da Ritaglia. "Inclina" raddrizza con due cursori, "4 punti" porta un quadrilatero su un rettangolo.
+       pr = { l, prima, modo, v, o, prov } mentre e' aperta: prima = livello com'era, prov = immagini provvisorie */
+    var pr = null, PP = B.Prospettiva;
+    $('rProsp').addEventListener('click', function () {
+        if (!PP.funziona()) { avviso('Su questo dispositivo la prospettiva non è disponibile', 5000); return; } var l = immagineSola('La prospettiva funziona solo sulle immagini'); if (!l || !strumento) return;
+        tieni = true; try { chiudiPasso(strumento.passo); } finally { tieni = false; }            /* quello che si e' fatto in Ritaglia resta */
+        apriStrumento('prospettiva'); pr = { l: l, prima: Object.assign({}, l), modo: 'inclina', v: 0, o: 0, prov: [] }; T.fermo = true; premi($('vModo'), 'inclina'); $('vVert').value = $('vOriz').value = 0; mostraProspettiva();
+    });
+    scelte($('vModo'), [['inclina', 'Inclina'], ['punti', '4 punti']], 'inclina', function (v) { if (!pr) return; pr.modo = v; mostraProspettiva(); });
+    [['vVert', 'v'], ['vOriz', 'o']].forEach(function (x) { $(x[0]).addEventListener('input', function () { if (!pr) return; pr[x[1]] = +this.value; mostraProspettiva(); }); });
+    var giroPr = 0;
+    function mostraProspettiva() {
+        var p = pr.prima, q = pr.modo === 'punti', a = p.px || 0, b = p.py || 0; $('vNota').hidden = !q; $('vCursori').hidden = q; $('vVertV').textContent = (pr.v > 0 ? '+' : '') + pr.v; $('vOrizV').textContent = (pr.o > 0 ? '+' : '') + pr.o;
+        if (q) { rimettiPr(); if (!pr.q) pr.q = [[.12, .12], [.88, .12], [.88, .88], [.12, .88]].map(function (f) { return { x: a + p.w * f[0], y: b + p.h * f[1] }; }); T.quadro = { l: pr.l, q: pr.q }; T.ridisegna(); }
+        else { T.quadro = null; if (!giroPr) giroPr = requestAnimationFrame(function () { giroPr = 0; if (!pr) return; rimettiPr(); if (pr.v || pr.o) piega(quadroInclinato(), p.w, p.h, false); T.ridisegna(); }); }
+    }
+    function rimettiPr() { Object.assign(pr.l, pr.prima); pr.prov.forEach(B.scordaImmagine); pr.prov = []; }
+    /* parte dell'immagine che finira' sul rettangolo intero: si stringe da un lato, cosi' non restano mai angoli vuoti */
+    function quadroInclinato() {
+        var p = pr.prima, x = Math.abs(pr.v) / 100 * .32 * p.w, y = Math.abs(pr.o) / 100 * .32 * p.h, a = p.px || 0, b = p.py || 0, su = pr.v > 0 ? x : 0, giu = pr.v < 0 ? x : 0, sin = pr.o > 0 ? y : 0, de = pr.o < 0 ? y : 0;
+        return [{ x: a + su, y: b + sin }, { x: a + p.w - su, y: b + de }, { x: a + p.w - giu, y: b + p.h - de }, { x: a + giu, y: b + p.h - sin }];
+    }
+    /* q = quattro punti in pixel dell'immagine, W H = misure del risultato; fine = a misura intera */
+    function piega(q, W, H, fine) {
+        var l = pr.l, i = B.immagine(l.img), k = Math.min(1, (fine ? B.LATO : 1000) / Math.max(W, H)), f = q.map(function (p) { return { x: p.x / i.w, y: p.y / i.h }; }), prima = pr.prima, usa = pr.prov;
+        function nuova(s, lato, tipo) { var z = Math.min(1, lato / Math.max(W, H)), c = PP.raddrizza(s, f, W * z, H * z), id = B.registra(B.nuovoId(), c, null, false, tipo); usa.push(id); return id; }
+        function maschera(id) { return nuova(B.immagine(id).bmp, Math.min(2048, 2048 * k)); }
+        if (fine && B.modo === 'globale' && B.doc.zone) B.doc.zone = B.doc.zone.map(function (z) {        /* le maschere di Globale seguono l'immagine */
+            var D = B.doc, e = Math.min(1, 2048 / Math.max(i.w, i.h)), t = B.canvas(D.w, D.h), c = B.canvas(i.w * e, i.h * e), x = c.getContext('2d'); B.mettiZona(t.getContext('2d'), z, null, 1, 0, 0, B.immagine(z.masc).bmp);
+            x.scale(e, e); x.translate(prima.w / 2 + (prima.px || 0), prima.h / 2 + (prima.py || 0)); x.scale(1 / prima.sx, 1 / prima.sy); x.rotate(-prima.rot); x.translate(-prima.x, -prima.y); x.drawImage(t, 0, 0); return Object.assign({}, z, { inv: false, masc: nuova(c, 2048), daPiegare: true });
+        });
+        if (l.masc) l.masc = maschera(l.masc); if (l.zone) l.zone = l.zone.map(function (z) { return Object.assign({}, z, { masc: maschera(z.masc) }); });
+        l.img = nuova(fine ? i.bmp : i.ant, B.LATO * k, i.tipo || i.blob && i.blob.type === 'image/jpeg' && 'image/jpeg'); var n = B.immagine(l.img); l.px = l.py = 0; l.w = n.w; l.h = n.h; l.sx = prima.sx * W / n.w; l.sy = prima.sy * H / n.h;
+    }
+    function chiudiProspettiva(ok) {
+        var p = pr, l = p.l, D = B.doc; if (giroPr) cancelAnimationFrame(giroPr); giroPr = 0; T.quadro = null; rimettiPr(); var q = p.modo === 'punti' ? p.q : p.v || p.o ? quadroInclinato() : null;
+        if (ok && q && !PP.valido(q)) { avviso('I quattro punti non formano un rettangolo: riprova', 4500); ok = false; }
+        if (ok && q) try {
+            var W = p.prima.w, H = p.prima.h; function lato(a, b) { return Math.hypot((q[a].x - q[b].x) * l.sx, (q[a].y - q[b].y) * l.sy); }
+            if (p.modo === 'punti') { W = Math.max(8, Math.max(lato(0, 1), lato(3, 2)) / Math.abs(l.sx)); H = Math.max(8, Math.max(lato(0, 3), lato(1, 2)) / Math.abs(l.sy)); }
+            piega(q, W, H, true);
+            if (p.modo === 'punti' && B.modo === 'globale') { var c = T.ingombro(l); D.w = Math.max(1, Math.min(B.LATO, Math.round(c.x1 - c.x0))); D.h = Math.max(1, Math.min(B.LATO, Math.round(c.y1 - c.y0))); l.x = D.w / 2; l.y = D.h / 2; }
+            if (D.zone) D.zone = D.zone.map(function (z) { if (!z.daPiegare) return z; var m = B.immagine(z.masc); z = Object.assign({}, z, { x: l.x, y: l.y, w: m.w, h: m.h, sx: l.sx * l.w / m.w, sy: l.sy * l.h / m.h, rot: l.rot }); delete z.daPiegare; return z; });
+        } catch (e) { console.error(e); avviso('La prospettiva non è riuscita: forse la memoria non basta', 5000); ok = false; }
+        pr = null; return ok && !!q;
+    }
+
+    /* Effetti: contorno e ombra per i livelli, cornice e angoli anche per tutta l'immagine */
+    var EF = B.Effetti, schedaE = 'contorno';
+    d.querySelectorAll('[data-effetti]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (B.modo === 'livelli' && !bersaglio()) return; if (B.modo !== 'livelli' && !B.doc.livelli.length && !B.doc.sfondo) { avviso('Tela vuota: aggiungi un\'immagine'); return; } apriStrumento('effetti');
+            var l = [['cornice', 'Cornice'], ['angoli', 'Angoli']]; if (B.modo === 'livelli') l = [['contorno', 'Contorno'], ['ombra', 'Ombra']].concat(l); if (!l.some(function (x) { return x[0] === schedaE; })) schedaE = l[0][0];
+            $('eSchede').replaceChildren(); scelte($('eSchede'), l, schedaE, mostraEffetti); mostraEffetti(schedaE);
+        });
+    });
+    function mostraEffetti(v) {
+        schedaE = v; var a = $('eArea'), s = intero(); a.replaceChildren(); if (!s) return;
+        function dai(k, x) { var s = intero(); if (!s) return; s.fx = EF.metti(s.fx, k, x); segna(); T.ridisegna(); }
+        function segna() { var f = (intero() || {}).fx || {}; [['contorno', 'cs'], ['ombra', 'os'], ['cornice', 'fs'], ['angoli', 'ra']].forEach(function (x) { var b = $('eSchede').querySelector('[data-v="' + x[0] + '"]'); if (b) b.classList.toggle('usato', !!f[x[1]]); }); }
+        function cursore(nome, k, z, unita) { var l = nodo('label', 'cu'), i = nodo('input'), n = nodo('b'); i.type = 'range'; i.min = 0; i.max = z; i.value = EF.valore(s.fx, k); n.textContent = i.value + (unita || ''); i.addEventListener('input', function () { n.textContent = i.value + (unita || ''); dai(k, +i.value); }); l.append(nodo('span', '', nome), i, n); a.appendChild(l); }
+        function colore(k) { var c = nodo('div', 'campioni'); campioni(c, EF.valore(s.fx, k), function (x) { dai(k, x); }, true); a.appendChild(c); }
+        if (v === 'contorno') { cursore('Spessore', 'cs', 100); colore('cc'); }
+        else if (v === 'ombra') { cursore('Intensità', 'os', 100); cursore('Distanza', 'od', 100); cursore('Morbidezza', 'om', 100); cursore('Direzione', 'oa', 360, '°'); colore('oc'); }
+        else if (v === 'cornice') { cursore('Spessore', 'fs', 100); colore('fc'); }
+        else cursore('Rotondità', 'ra', 100);
+        segna();
+    }
+
+    /* Copia la selezione: da una maschera nasce un livello nuovo. In Livelli e' una copia del livello con quella maschera, quindi tiene le sue
+       regolazioni e si puo' ancora correggere con la Gomma; in Globale e' l'immagine che si vede, senza le regolazioni di Globale che valgono gia' per tutto */
+    function riquadroDi(c) {             /* parte non vuota del canvas, in frazioni; null se e' vuoto */
+        var k = Math.min(1, 256 / Math.max(c.width, c.height)), o = B.canvas(c.width * k, c.height * k), x = o.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, o.width, o.height); var p = x.getImageData(0, 0, o.width, o.height).data, a = o.width, b = o.height, e = -1, f = -1;
+        for (var y = 0; y < o.height; y++) for (var X = 0; X < o.width; X++) if (p[(y * o.width + X) * 4 + 3] > 6) { if (X < a) a = X; if (X > e) e = X; if (y < b) b = y; if (y > f) f = y; } if (e < 0) return null;
+        a = Math.max(0, a - 1); b = Math.max(0, b - 1); return { x: a / o.width, y: b / o.height, w: (Math.min(o.width, e + 2) - a) / o.width, h: (Math.min(o.height, f + 2) - b) / o.height };
+    }
+    $('kCopia').addEventListener('click', async function () {
+        var q = ma, D = B.doc; if (!q || q.occupata || MK.vuota()) return; var l = q.l && B.livello(q.l.id), n = await conAttesa('Copio la selezione…', async function () {
+            var m = MK.finita(), c, x, r, W, H, o;
+            if (l) {
+                c = B.canvas(m.width, m.height); x = c.getContext('2d'); x.drawImage(m, 0, 0); if (l.masc) { x.globalCompositeOperation = 'destination-in'; x.drawImage(B.immagine(l.masc).bmp, 0, 0, c.width, c.height); }
+                var i = B.immagine(l.img), a = l.px || 0, b = l.py || 0; r = riquadroDi(c); if (!r) return null; var x0 = Math.max(a, Math.floor(r.x * i.w)), y0 = Math.max(b, Math.floor(r.y * i.h)), x1 = Math.min(a + l.w, Math.ceil((r.x + r.w) * i.w)), y1 = Math.min(b + l.h, Math.ceil((r.y + r.h) * i.h)); W = x1 - x0; H = y1 - y0; if (W < 1 || H < 1) return null;
+                var dx = (x0 + W / 2 - a - l.w / 2) * l.sx, dy = (y0 + H / 2 - b - l.h / 2) * l.sy, co = Math.cos(l.rot), se = Math.sin(l.rot);
+                o = Object.assign({}, l, { id: B.nuovoId(), nome: t('Selezione'), masc: B.registra(B.nuovoId(), c, null, false), px: x0, py: y0, w: W, h: H, x: l.x + dx * co - dy * se, y: l.y + dx * se + dy * co, blocc: false, zone: null, fx: null, reg: l.reg && Object.assign({}, l.reg) });
+                if (o.dis) { o.dis = null; } return o;
+            }
+            r = riquadroDi(m); if (!r) return null; var X = Math.floor(r.x * D.w), Y = Math.floor(r.y * D.h); W = Math.min(D.w, Math.ceil((r.x + r.w) * D.w)) - X; H = Math.min(D.h, Math.ceil((r.y + r.h) * D.h)) - Y; c = B.canvas(W, H); x = c.getContext('2d'); B.disegna(x, 1, -X, -Y, true);
+            x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.imageSmoothingQuality = 'high'; x.drawImage(m, -X, -Y, D.w, D.h); return B.nuovoLivello(t('Selezione'), { img: B.registra(B.nuovoId(), c, null, false), w: W, h: H }, { x: X + W / 2, y: Y + H / 2 });
+        }, 'La selezione non è stata copiata: forse la memoria non basta.');
+        if (!n || ma !== q || B.doc !== D) return; var v = D.livelli; v.splice(l ? v.indexOf(l) + 1 : v.length, 0, n); chiudiPasso(q.passo); tieni = true; try { chiudiPasso(strumento.passo); } finally { tieni = false; }
+        B.modo = 'livelli'; B.sel = n.id; aggiorna(); avviso('Selezione copiata in un nuovo livello: trascinala dove vuoi', 4000);
+    });
+
+    /* Piu' livelli insieme: si scelgono nel pannello Ordina, o toccandoli sull'immagine quando il pannello e' chiuso */
+    function nelGruppo(l) { if (l.blocc) { avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return; } var i = B.gruppo.indexOf(l.id); if (i < 0) B.gruppo.push(l.id); else B.gruppo.splice(i, 1); aggiorna(); }
+    $('lMulti').addEventListener('click', function () { if (B.gruppo) { fineGruppo(); return; } var s = B.scelto(); B.gruppo = s && !s.blocc ? [s.id] : []; B.sel = null; aggiorna(); });
+    T.suGruppo = function (l) { if (l) nelGruppo(l); };
+    function fineGruppo() { var g = B.gruppo; B.gruppo = null; if (g && g.length === 1) B.sel = g[0]; aggiorna(); }
+    $('gFine').addEventListener('click', fineGruppo);
+    function mostraGruppo() { var n = B.gruppo.length; $('gQuanti').textContent = n === 1 ? '1 livello' : n ? n + ' livelli' : 'Scegli i livelli'; $('gAllinea').disabled = n < 1; $('gDuplica').disabled = $('gElimina').disabled = !n; }
+    $('gElimina').addEventListener('click', function () { var g = B.gruppo; if (!g || !g.length) return; B.doc.livelli = B.doc.livelli.filter(function (l) { return g.indexOf(l.id) < 0; }); B.gruppo = null; fatto(); });
+    $('gDuplica').addEventListener('click', function () { var m = T.membri(), v = B.doc.livelli, n = m.map(copiaLivello); if (!n.length) return; v.splice.apply(v, [v.indexOf(m[m.length - 1]) + 1, 0].concat(n)); B.gruppo = n.map(function (l) { return l.id; }); fatto(); });
+    $('gAllinea').addEventListener('click', function () {
+        finestra('Allinea', function (c, chiudi) {
+            var solo = T.membri().length < 2, tela = solo, q = nodo('div', 'chips'), g1 = nodo('div', 'terzi'), g2 = nodo('div', 'terzi'), g3 = nodo('div', 'due');
+            scelte(q, (solo ? [] : [['gruppo', 'Tra loro']]).concat([['tela', 'All\'immagine']]), solo ? 'tela' : 'gruppo', function (v) { tela = v === 'tela'; });
+            function muovi(f) { var m = T.membri().map(function (l) { return { l: l, b: T.ingombro(l) }; }), D = B.doc, r = tela ? { x0: 0, x1: D.w, y0: 0, y1: D.h } : { x0: Math.min.apply(0, m.map(function (x) { return x.b.x0; })), x1: Math.max.apply(0, m.map(function (x) { return x.b.x1; })), y0: Math.min.apply(0, m.map(function (x) { return x.b.y0; })), y1: Math.max.apply(0, m.map(function (x) { return x.b.y1; })) }; f(m, r); fatto(); }
+            [['A sinistra', 'x', 'x0'], ['Al centro', 'x', ''], ['A destra', 'x', 'x1'], ['In alto', 'y', 'y0'], ['A metà', 'y', ''], ['In basso', 'y', 'y1']].forEach(function (x, i) {
+                (i < 3 ? g1 : g2).appendChild(bottone(x[0], function () { muovi(function (m, r) { m.forEach(function (o) { var k = x[1], a = k + '0', b = k + '1'; o.l[k] += x[2] ? r[x[2]] - o.b[x[2]] : (r[a] + r[b] - o.b[a] - o.b[b]) / 2; }); }); }));
+            });
+            [['Distribuisci ↔', 'x'], ['Distribuisci ↕', 'y']].forEach(function (x) {      /* stesso spazio tra uno e l'altro */
+                var b = bottone(x[0], function () { muovi(function (m, r) { var a = x[1] + '0', e = x[1] + '1', tot = 0; m.sort(function (p, q) { return p.b[a] + p.b[e] - q.b[a] - q.b[e]; }); m.forEach(function (o) { tot += o.b[e] - o.b[a]; }); var s = (r[e] - r[a] - tot) / (m.length - 1), p = r[a]; m.forEach(function (o) { o.l[x[1]] += p - o.b[a]; p += o.b[e] - o.b[a] + s; }); }); }); b.disabled = T.membri().length < 3; g3.appendChild(b);
+            });
+            c.append(q, g1, g2, g3, bottone('Fatto', chiudi, 'pieno largo'));
+        });
+    });
 
     /* Fusione */
     scelte($('fusioni'), B.FUSIONI, '', function (v) { var s = B.scelto(); if (s) { s.fus = v; aggiorna(); } });
@@ -741,14 +944,15 @@
         L.replaceChildren.apply(L, B.doc.livelli.slice().reverse().map(function (l) {
             var r = nodo('div', 'lv' + (l.id === B.sel ? ' on' : '') + (l.vis ? '' : ' spento')), n = nodo('button', 'lv-n'), m = nodo('span', 'lv-m'), x = nodo('span'), o = nodo('button', 'lv-i'), p = nodo('button', 'lv-i lv-p');
             r.dataset.id = l.id; m.appendChild(miniatura(l)); x.append(nodo('b', 'mio', l.nome), nodo('small', '', t(nomeFusione(l.fus)) + ' · ' + Math.round(l.op * 100) + '%')); n.append(m, x); if (l.blocc) { var z = nodo('span', 'lv-b'); z.innerHTML = icona('lucchetto'); z.setAttribute('role', 'img'); z.setAttribute('aria-label', 'bloccato'); n.appendChild(z); }
-            n.setAttribute('aria-pressed', l.id === B.sel); n.addEventListener('click', function () { B.sel = l.id; aggiorna(); });
+            n.setAttribute('aria-pressed', l.id === B.sel); n.addEventListener('click', function () { if (B.gruppo) { nelGruppo(l); return; } B.sel = l.id; aggiorna(); });
+            if (B.gruppo) { var dentro = B.gruppo.indexOf(l.id) >= 0, k = nodo('span', 'lv-c'); k.innerHTML = icona(dentro ? 'scelta' : 'casella'); n.prepend(k); r.classList.toggle('on', dentro); n.setAttribute('aria-pressed', dentro); }
             o.innerHTML = icona(l.vis ? 'occhio' : 'spento'); o.setAttribute('aria-label', l.vis ? 'Nascondi' : 'Mostra'); o.addEventListener('click', function () { l.vis = !l.vis; fatto(); });
             p.innerHTML = icona('presa'); p.setAttribute('aria-label', 'Trascina per cambiare ordine'); p.addEventListener('pointerdown', function (e) { trascina(e, r, l); });
             p.addEventListener('keydown', function (e) { var v = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0; if (v) { e.preventDefault(); sposta(l, B.doc.livelli.indexOf(l) + v); var q = L.querySelector('[data-id="' + l.id + '"] .lv-p'); if (q) q.focus(); } });
             r.append(n, o, p); return r;
         }));
         L.scrollTop = su;
-        $('lRinomina').disabled = $('lDuplica').disabled = $('lBlocca').disabled = !s; $('lUnisci').disabled = !s || B.doc.livelli.indexOf(s) < 1; $('lBlocca').lastElementChild.textContent = s && s.blocc ? 'Sblocca' : 'Blocca';
+        $('lRinomina').disabled = $('lDuplica').disabled = $('lElimina').disabled = $('lBlocca').disabled = !s; $('lUnisci').disabled = !s || B.doc.livelli.indexOf(s) < 1; $('lBlocca').lastElementChild.textContent = s && s.blocc ? 'Sblocca' : 'Blocca';
     }
     var mini = new WeakMap();            /* miniature gia' fatte, per immagine e parte visibile */
     function miniatura(l) {
@@ -848,6 +1052,12 @@
         if (pagina !== 'lavoro' || e.target.closest('input, dialog')) return; var k = e.key.toLowerCase();
         if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); passo(e.shiftKey ? 1 : -1); } else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); passo(1); } else if (k === 'delete' || k === 'backspace') elimina();
     });
-    T.avvia(); elenca();
+    /* immagini mandate da un'altra app con "Condividi" (sw.js le mette da parte): la prima apre un progetto nuovo, le altre diventano livelli */
+    async function condivise() {
+        history.replaceState(history.state, '', location.pathname); if (!w.caches) return; var dove = w.CONFIG.id + '-condivise', l = [];
+        try { var c = await caches.open(dove); for (var k of (await c.keys()).sort(function (a, b) { return a.url < b.url ? -1 : 1; })) { var r = await c.match(k), b = await r.blob(); l.push(new File([b], decodeURIComponent(r.headers.get('X-Nome') || '') || t('Immagine'), { type: r.headers.get('Content-Type') || b.type })); } await caches.delete(dove); } catch (e) { console.error(e); }
+        if (l.length) await apriNuova(l[0]); if (l.length > 1 && B.doc) await aggiungi(l.slice(1));
+    }
+    T.avvia(); elenca(); if (/[?&]condivise\b/.test(location.search)) condivise();
     try { if (sessionStorage.getItem('baldbrush/setup')) { sessionStorage.removeItem('baldbrush/setup'); apriSetup(); } } catch (e) {}      /* dopo il cambio di lingua */
 })(window, document);

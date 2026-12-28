@@ -82,10 +82,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px; padding: 0 14px 2px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; min-height: 44px; padding: 0 15px; border-radius: 22px; border: 1px solid var(--g-border-neutral); background: var(--g-elev-bg); font-size: .9rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .chips [aria-pressed="true"] { border-color: var(--g-accent); background: var(--g-accent); color: #0f151c; }
-.campioni { display: flex; flex-wrap: wrap; gap: 10px; } .campioni > * { position: relative; width: 46px; height: 46px; padding: 0; border-radius: 12px; border: 1px solid var(--g-border-neutral); cursor: pointer; overflow: hidden; }
+.campioni { display: flex; flex-wrap: wrap; gap: 8px; } .campioni > * { position: relative; width: clamp(24px, calc((100% - 56px) / 8), 46px); aspect-ratio: 1; padding: 0; border-radius: 12px; border: 1px solid var(--g-border-neutral); cursor: pointer; overflow: hidden; }
 .campioni [aria-pressed="true"] { outline: 3px solid var(--g-accent); outline-offset: 2px; }
 .campioni .nessuno { background: repeating-conic-gradient(#c9d0d6 0 25%, #fff 0 50%) 0 0 / 16px 16px; } .campioni .libero { background: conic-gradient(#ff5147, #ffd60a, #00c56a, #22b8ff, #8b5cff, #ff4fa3, #ff5147); }
-.campioni input { position: absolute; inset: -8px; width: 80px; height: 80px; opacity: 0; padding: 0; border: 0; cursor: pointer; }
+.campioni .goccia { display: grid; place-items: center; background: var(--g-elev-bg); color: var(--g-accent); } .campioni input { position: absolute; inset: -8px; width: 80px; height: 80px; opacity: 0; padding: 0; border: 0; cursor: pointer; }
 
 .filtri { gap: 7px; } .chips.filtri button { min-height: 0; padding: 3px 3px 4px; border-radius: 11px; font-size: .7rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 68px; white-space: normal; line-height: 1.05; }
 .filtri canvas { width: 60px; height: 46px; object-fit: cover; border-radius: 8px; display: block; background: #0b1016; } .filtri button span { display: grid; place-items: center; height: 22px; }
@@ -93,6 +93,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .prima { position: absolute; left: 50%; top: 10px; translate: -50% 0; padding: 7px 14px; border-radius: 99px; background: rgba(11, 16, 22, .82); border: 1px solid var(--g-accent); font-size: .85rem; font-weight: 600; pointer-events: none; white-space: nowrap; } #kPillola { max-width: 92%; white-space: normal; text-align: center; border-radius: 16px; width: max-content; }
 .campo textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; padding: 12px; resize: none; font: 600 1.1rem var(--g-body-font); color: var(--g-text); background: var(--g-inactive-bg); border: 1px solid var(--g-border-neutral); border-radius: 11px; outline: none; } .campo textarea:focus { border-color: var(--g-accent); }
 .testo a { color: var(--g-accent); }
+
+/* curve e colori di Modifica */
+.curva { padding: 5px 0; } .curva canvas { display: block; width: 100%; height: min(200px, 26vh); touch-action: none; border-radius: 12px; background: rgba(5, 20, 34, .45); } .curva .testo { margin: 6px 0 0; font-size: .8rem; text-align: center; } #mBande { display: grid; padding-top: 4px; }
+#t-correggi .testo, #t-prospettiva .testo { margin: 0; } #vCursori, #cSfuma { display: grid; gap: 13px; }
 
 /* ---------- pannello dei livelli ---------- */
 .livelli { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); width: min(292px, 82vw); max-height: calc(100dvh - 230px); display: flex; flex-direction: column; padding: 10px 10px 8px; border: 1px solid var(--g-accent); border-right: 0; border-radius: 20px 0 0 20px; background: rgba(26, 36, 45, .97); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }
@@ -105,6 +109,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .lv-n > span:nth-child(2) { flex: 1; min-width: 0; } .lv-b { flex: none; display: flex; color: var(--g-text-muted); } .lv-b svg { width: 17px; height: 17px; } .lv-n b, .lv-n small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lv-n b { font-size: .9rem; } .lv-n small { margin-top: 2px; font-size: .74rem; color: var(--g-text-muted); }
 .lv-m { flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 8px; overflow: hidden; background: repeating-conic-gradient(#c9d0d6 0 25%, #fff 0 50%) 0 0 / 12px 12px; } .lv-m canvas { max-width: 100%; max-height: 100%; }
 .lv-i { flex: none; width: 38px; height: 48px; padding: 0; border: 0; background: none; color: #c6d1da; display: grid; place-items: center; cursor: pointer; } .lv-i svg { width: 22px; height: 22px; } .lv-p { touch-action: none; cursor: grab; color: var(--g-text-muted); } .lv.spento .lv-n { opacity: .45; }
+.lh b { flex: 1; } .lh [aria-pressed="true"] { color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 18%, transparent); } .lv-n .lv-c { flex: none; display: flex; color: var(--g-accent); } .lv-n .lv-c + .lv-m { flex: none; } .lv-n .lv-c + .lv-m + span { flex: 1; min-width: 0; }
+.gr { padding-left: 14px; } .gr > b { flex: 1; min-width: 0; font-size: .92rem; } .gr .ic { flex: 0 0 62px; } .terzi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .terzi .btn, .scelta .due .btn { padding-left: 4px; padding-right: 4px; }
 .la { flex: none; display: flex; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--g-border-subtle); }
 
 /* ---------- cursori ---------- */
@@ -144,5 +150,6 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
     .scena { grid-column: 1; grid-row: 1 / 3; } .ts { grid-column: 2; grid-row: 1; padding-top: 8px; gap: 5px; } .ts { flex-wrap: wrap; } .modo { order: 9; flex: 1 0 100%; max-width: none; height: 40px; } #annulla { margin-left: auto; } .ts .modo { flex: 1 0 100%; } .coppia .modo { order: 0; height: 44px; } .ts .q { width: 40px; height: 40px; } .sotto { grid-column: 2; grid-row: 2; min-height: 0; } #stLivelli, #stGlobale { max-height: calc(100% - 60px); overflow-y: auto; }
     .st { flex-wrap: wrap; border: 0; background: none; overflow: visible; } .st .ic { flex: 0 0 33.3%; } .quattro { grid-template-columns: repeat(2, 1fr); } .pn { justify-content: flex-start; overflow-y: auto; border: 0; box-shadow: none; }
     .livelli { right: 100%; bottom: 8px; max-height: calc(100dvh - 16px); border-right: 1px solid var(--g-accent); border-radius: 20px; margin-right: 6px; }
+    .curva .testo { display: none; }
     .avviso { bottom: 18px; }
 }

@@ -28,6 +28,19 @@
             "purpose": "maskable"
         }
     ],
+    "share_target": {
+        "action": "./baldbrush.html?condividi",
+        "method": "POST",
+        "enctype": "multipart/form-data",
+        "params": {
+            "files": [
+                {
+                    "name": "immagini",
+                    "accept": ["image/*"]
+                }
+            ]
+        }
+    },
     "related_applications": [
         {
             "platform": "webapp",

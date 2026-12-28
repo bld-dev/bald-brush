@@ -58,6 +58,18 @@
         'Immagine salvata tra i file scaricati': 'Image saved to your downloads', 'Immagine pronta: tocca di nuovo Condividi': 'Image ready: tap Share again', 'Condivisione non riuscita': 'Sharing failed',
         'Memoria piena: libera spazio sul dispositivo o elimina qualche progetto.': 'Storage full: free up space on the device or delete some projects.', 'Il progetto non è stato salvato. Riprova tra poco.': 'The project was not saved. Try again shortly.',
         'La memoria del browser non è disponibile: i progetti non si possono salvare.': 'Browser storage is not available: projects can\'t be saved.',
+        /* funzioni della 1.00.024 */
+        'Correzione': 'Healing', 'Timbro': 'Clone', 'Effetti': 'Effects', 'Prospettiva': 'Perspective', 'Scegli più livelli': 'Select several layers', 'Fine': 'Done',
+        'Fatto': 'Done', 'Allinea': 'Align', 'Copia in un nuovo livello': 'Copy to a new layer', 'Tocca la linea per aggiungere un punto. Trascinalo fuori per toglierlo.': 'Tap the line to add a point. Drag it out to remove it.', 'Curva': 'Curve', 'Curve': 'Curves',
+        'Colori': 'Colours', 'Secondo colore': 'Second colour', 'Tinta unita': 'Solid colour', 'Sfumatura diritta': 'Straight gradient', 'Sfumatura rotonda': 'Round gradient', 'Scegli un\'altra zona da copiare': 'Choose another area to copy', 'Porta i quattro punti sugli angoli del foglio, del quadro o della facciata, poi conferma.': 'Drag the four points to the corners of the sheet, picture or building, then confirm.',
+        'Verticale': 'Vertical', 'Orizzontale': 'Horizontal', 'Correggo…': 'Healing…', 'Contagocce': 'Eyedropper', 'Tocca il colore da prendere': 'Tap the colour to pick', 'Copia valori': 'Copy values',
+        'Incolla valori': 'Paste values', 'Non ci sono valori da copiare': 'There are no values to copy', 'Valori copiati, filtro compreso. Apri un\'altra immagine e tocca Incolla valori': 'Values copied, filter included. Open another image and tap Paste values', 'I valori non sono stati copiati': 'The values were not copied', 'Prima copia i valori da un\'altra immagine': 'First copy the values from another image', 'Arancio': 'Orange',
+        'Verde': 'Green', 'Blu': 'Blue', 'Viola': 'Purple', 'Ci sono più livelli: passa a Livelli e scegli quello da cambiare': 'There are several layers: switch to Layers and select the one to change', 'La correzione funziona solo sulle immagini': 'Healing only works on images', 'La correzione non si è aperta: memoria insufficiente.': 'Healing did not open: not enough memory.',
+        'Passa il dito sulla macchia o sull\'oggetto da togliere': 'Swipe over the spot or object to remove', 'Ora passa il dito dove vuoi copiarla': 'Now swipe where you want to copy it', 'Tocca la zona da copiare': 'Tap the area to copy', 'La correzione non è riuscita: prova con una zona più piccola': 'Healing failed: try a smaller area', 'Su questo dispositivo la prospettiva non è disponibile': 'Perspective is not available on this device', 'La prospettiva funziona solo sulle immagini': 'Perspective only works on images',
+        'Inclina': 'Tilt', '4 punti': '4 points', 'I quattro punti non formano un rettangolo: riprova': 'The four points do not form a rectangle: try again', 'La prospettiva non è riuscita: forse la memoria non basta': 'Perspective failed: there may not be enough memory', 'Cornice': 'Frame', 'Angoli': 'Corners',
+        'Distanza': 'Distance', 'Rotondità': 'Roundness', 'Selezione': 'Selection', 'Copio la selezione…': 'Copying the selection…', 'La selezione non è stata copiata: forse la memoria non basta.': 'The selection was not copied: there may not be enough memory.', 'Selezione copiata in un nuovo livello: trascinala dove vuoi': 'Selection copied to a new layer: drag it where you like',
+        '1 livello': '1 layer', 'Scegli i livelli': 'Select the layers', 'Tra loro': 'To each other', 'All\'immagine': 'To the image', 'In alto': 'Top', 'A metà': 'Middle',
+        'In basso': 'Bottom', 'Distribuisci ↔': 'Distribute ↔', 'Distribuisci ↕': 'Distribute ↕',
         /* Setup */
         'Griglie': 'Grids', 'Griglia fitta mentre ruoti': 'Fine grid while rotating', 'Regola dei terzi in Ritaglia': 'Rule of thirds in Crop',
         'Lingua': 'Language', 'Memoria': 'Storage', 'Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Images and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
@@ -70,6 +82,7 @@
     };
     var FORME = [
         [/^Ci sono già (\d+) maschere: eliminane una$/, 'There are already $1 masks: delete one'],
+        [/^(\d+) livelli$/, '$1 layers'],
         [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Download del modello AI in locale… (\d+)%$/, 'Downloading the AI model to your device… $1%'],
         [/^Immagine ridotta a (.+) \(era (.+)\)$/, 'Image reduced to $1 (was $2)'], [/^Le misure vanno da 1 a (\d+) pixel$/, 'Sizes go from 1 to $1 pixels'],
         [/^Progetti: (\d+) - spazio usato: (.+)$/, 'Projects: $1 - space used: $2'], [/^Progetti: (\d+)$/, 'Projects: $1']
