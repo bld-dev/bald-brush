@@ -69,7 +69,7 @@
     };
     var FORME = [
         [/^Ci sono già (\d+) maschere: eliminane una$/, 'There are already $1 masks: delete one'],
-        [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Scarico, solo la prima volta… (\d+)%$/, 'Downloading, first time only… $1%'],
+        [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Download del modello AI in locale… (\d+)%$/, 'Downloading the AI model to your device… $1%'],
         [/^Immagine ridotta a (.+) \(era (.+)\)$/, 'Image reduced to $1 (was $2)'], [/^Le misure vanno da 1 a (\d+) pixel$/, 'Sizes go from 1 to $1 pixels'],
         [/^Progetti: (\d+) - spazio usato: (.+)$/, 'Projects: $1 - space used: $2'], [/^Progetti: (\d+)$/, 'Projects: $1']
     ];

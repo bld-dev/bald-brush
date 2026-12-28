@@ -401,7 +401,7 @@
     /* mostra solo i comandi che servono in quel momento */
     function pannelloMaschera() {
         if (!ma) return; var o = ma.occupata, vuota = MK.vuota(), correggi = ma.cosa === 'oggetto' || !vuota;
-        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova; $('kMigliora').hidden = !MK.migliorabile();
+        $('kCosa').hidden = !ma.nuova; $('kTipo').hidden = !ma.nuova || !/^(soggetto|sfondo)$/.test(ma.cosa); $('kCorreggi').hidden = !correggi; $('kBordo').hidden = vuota; $('kPunta').hidden = !correggi || MK.modo !== 'pennello'; $('kElimina').hidden = ma.nuova; $('kMigliora').hidden = !MK.migliorabile(); $('kInverti').hidden = vuota; $('kInverti').setAttribute('aria-pressed', MK.invertita());
         premi($('kModo'), MK.modo); premi($('kVerso'), MK.recupera ? 'si' : 'no'); T.pennello = correggi && !o ? 'Maschera' : null; T.fermo = !T.pennello;
         $('t-maschera').querySelectorAll('.op button').forEach(function (b) { b.disabled = o; }); $('t-maschera').querySelector('[data-si]').disabled = o || vuota;
     }
@@ -430,7 +430,7 @@
         var q = ma; if (!q) return; q.tipo = v; if (q.fatti[v]) { metteSoggetto(q); pannelloMaschera(); aggiorna(); return; }
         q.occupata = true; statoMaschera('Preparo…', null); pannelloMaschera();
         try {
-            var f = MK.foto(), r = await B.Sfondo.cerca(v, { bmp: f, w: f.width, h: f.height }, function (p) { if (ma === q) { if (p === null) statoMaschera('Cerco il soggetto…', null); else statoMaschera('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } });
+            var f = MK.foto(), r = await B.Sfondo.cerca(v, { bmp: f, w: f.width, h: f.height }, function (p) { if (ma === q) { if (p === null) statoMaschera('Cerco il soggetto…', null); else statoMaschera('Download del modello AI in locale… ' + Math.round(p * 100) + '%', p); } });
             if (ma !== q) return; if (r) { statoMaschera('Rifinisco i bordi…', null); r = await MK.rifinisci(r); if (ma !== q) return; q.fatti[v] = r; metteSoggetto(q); }
             else { MK.base(null); statoMaschera('Non ho trovato nessun soggetto'); }
         } catch (e) { if (ma !== q || e.tipo === 'fermato') return; q.tipo = ''; premi($('kTipo'), ''); MK.base(null); erroreMaschera(e); }
@@ -439,11 +439,12 @@
     /* tocco su un oggetto: messaggi mentre si calcola. Intanto si puo' ingrandire e scorrere, non toccare altro */
     MK.suTocco = async function (fai) {
         var q = ma; q.occupata = true; statoMaschera('Cerco l\'oggetto…', null); pannelloMaschera(); aggiorna();
-        try { await fai(function (p) { if (ma === q) { if (p === null) statoMaschera('Preparo l\'immagine…', null); else statoMaschera('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } }); if (ma === q) statoMaschera(''); }
+        try { await fai(function (p) { if (ma === q) { if (p === null) statoMaschera('Preparo l\'immagine…', null); else statoMaschera('Download del modello AI in locale… ' + Math.round(p * 100) + '%', p); } }); if (ma === q) statoMaschera(''); }
         catch (e) { if (ma === q && e.tipo !== 'fermato') erroreMaschera(e); }
         if (ma === q) q.occupata = false;
     };
     $('kMigliora').addEventListener('click', function () { MK.migliora(); });
+    $('kInverti').addEventListener('click', function () { MK.inverti(); });
     MK.suCambio = function () { if (ma) { pannelloMaschera(); aggiorna(); } };
     scelte($('kModo'), [['tocchi', 'Tocchi'], ['pennello', 'Pennello']], 'tocchi', async function (v) {
         var q = ma; MK.modo = v; if (v === 'pennello') statoMaschera(''); pannelloMaschera(); T.ridisegna(); if (v !== 'tocchi') return;
@@ -514,7 +515,7 @@
     scelte($('fScelte'), B.Sfondo.SCELTE, '', async function (v) {
         var q = sfondo, m; if (!q) return; statoSfondo('Preparo…', null); siSfondo(false);
         try {
-            if (!(v in q.fatti)) m = await B.Sfondo.trova(v, q.img, q.masc, function (p) { if (sfondo === q) { if (p === null) statoSfondo('Cerco il soggetto…', null); else statoSfondo('Scarico, solo la prima volta… ' + Math.round(p * 100) + '%', p); } });
+            if (!(v in q.fatti)) m = await B.Sfondo.trova(v, q.img, q.masc, function (p) { if (sfondo === q) { if (p === null) statoSfondo('Cerco il soggetto…', null); else statoSfondo('Download del modello AI in locale… ' + Math.round(p * 100) + '%', p); } });
             if (sfondo !== q) return; if (!(v in q.fatti)) q.fatti[v] = m ? { si: m } : null; q.ora = v; metteSfondo(q); statoSfondo(q.fatti[v] ? '' : 'Non ho trovato nessun soggetto');
         } catch (e) {
             if (sfondo !== q || e.tipo === 'fermato') return; console.error(e); q.ora = ''; metteSfondo(q); premi($('fScelte'), '');

@@ -82,6 +82,7 @@
     M.fine = function (z) {
         var a = M.attiva; M.attiva = null; if (!a) return; if (a.lav) a.lav.chiudi(); if (!z) return; z.sf = a.sf;
         if (!a.cambiata && !a.passate.length) return;
+        if (invertita(a)) z.inv = !z.inv;               /* cosi' in Globale vale anche per le parti di tela aggiunte dopo, come per lo sfondo */
         var c = a.m; if (z.inv) { c = B.canvas(a.m.width, a.m.height); var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-out'; x.drawImage(a.m, 0, 0); }
         z.masc = B.registra(B.nuovoId(), c, null, false);
         if (!a.l) Object.assign(z, { x: a.W / 2, y: a.H / 2, w: a.W, h: a.H, sx: 1, sy: 1, rot: 0 });
@@ -106,6 +107,7 @@
     function inMasc(l) { var k = M.attiva.k; return l.map(function (q) { return { x: q.x * k, y: q.y * k }; }); }
     function applica(p, dove, t) {
         var x = dove.getContext('2d'); if (p.m && p.intera) { copia(p.m, dove); return; }
+        if (p.inverti) { x.globalCompositeOperation = 'source-out'; x.fillStyle = '#fff'; x.fillRect(0, 0, dove.width, dove.height); x.globalCompositeOperation = 'source-over'; return; }
         x.globalCompositeOperation = p.rec ? 'source-over' : 'destination-out';
         if (p.m) x.drawImage(p.m, 0, 0); else { if (!t) { t = nuova(p); t.punti(inMasc(p.punti), 0); } t.metti(x); }
         x.globalCompositeOperation = 'source-over';
@@ -124,6 +126,14 @@
     M.lascia = function () { var a = M.attiva; if (a && a.ora) { a.ora = null; rifai(); } };
     M.puo = function (n) { var a = M.attiva; return !!a && !M.occupata() && !!(n < 0 ? a.passate : a.tolte).length; };
     M.passo = function (n) { var a = M.attiva; if (!M.puo(n)) return; if (n < 0) a.tolte.push(a.passate.pop()); else a.passate.push(a.tolte.pop()); rifai(); };
+
+    /* Inverti: seleziona tutto quello che era fuori. Vale come una correzione, quindi si annulla; toccandolo due volte di seguito si torna a prima */
+    function invertita(a) { return a.passate.filter(function (p) { return p.inverti; }).length % 2 === 1; }
+    M.invertita = function () { return !!M.attiva && invertita(M.attiva); };
+    M.inverti = function () {
+        var a = M.attiva, p = a && a.passate[a.passate.length - 1]; if (M.vuota() || M.occupata() || a.ora) return;
+        if (p && p.inverti) M.passo(-1); else { a.passate.push({ inverti: true }); a.tolte = []; rifai(); } M.suCambio();
+    };
 
     /* ---------------- lavoratore ---------------- */
     function lavoratore() {
