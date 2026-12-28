@@ -19,7 +19,7 @@
         'Specchia ↔': 'Flip ↔', 'Specchia ↕': 'Flip ↕', 'Ruota 90°': 'Rotate 90°', 'Adatta': 'Fit', 'Riempi': 'Fill', 'Centra': 'Centre', 'Rotazione': 'Rotation', 'Annulla le modifiche': 'Discard changes', 'Conferma': 'Confirm',
         'Libero': 'Free', 'Originale': 'Original', 'Cambia le misure': 'Change size', 'Misure della tela': 'Canvas size', 'Tutta l\'immagine': 'Whole image', 'Solo la tela': 'Canvas only', 'Applica': 'Apply',
         'Ingrandisce o riduce tutta l\'immagine, livelli compresi.': 'Scales the whole image, layers included.', 'Aggiunge o toglie spazio attorno, i livelli non cambiano dimensione.': 'Adds or removes space around, layers keep their size.',
-        'Globale': 'Global', 'Su cosa agire': 'What to edit', 'Ruota': 'Rotate', 'Ordina': 'Arrange', 'Il livello è nascosto': 'The layer is hidden',
+        'Globale': 'Global', 'Su cosa agire': 'What to edit', 'Ruota': 'Rotate', 'Il livello è nascosto': 'The layer is hidden',
         /* regolazioni e gomma */
         'Modifica': 'Adjust', 'Luminosità': 'Brightness', 'Contrasto': 'Contrast', 'Vividezza': 'Vibrance', 'Esposizione': 'Exposure', 'Luci': 'Highlights', 'Ombre': 'Shadows', 'Bianchi': 'Whites', 'Neri': 'Blacks',
         'Temperatura': 'Temperature', 'Tinta': 'Tint', 'Struttura': 'Structure', 'Nitidezza': 'Sharpness', 'Atmosfera': 'Ambience', 'Bordi': 'Borders', 'Forma': 'Shape', 'Sfumatura': 'Feather', 'Prima della modifica': 'Before the edit',
@@ -36,7 +36,7 @@
         'Scaricamento non riuscito: controlla la connessione e riprova': 'Download failed: check your connection and try again', 'Su questo dispositivo non è riuscito: forse la memoria non basta': 'It didn\'t work on this device: there may not be enough memory',
         'Elimina sfondo e maschere: MODNet, Silueta (U-2-Net), ONNX Runtime, MagicTouch, MediaPipe.': 'Remove background and masks: MODNet, Silueta (U-2-Net), ONNX Runtime, MagicTouch, MediaPipe.',
         /* maschere */
-        'Maschera': 'Mask', 'Tutto': 'Everything', '+ Nuova': '+ New', 'Soggetto': 'Subject', 'Oggetto': 'Object', 'Tocchi': 'Taps', 'Togli': 'Remove', 'Bordo morbido': 'Soft edge', 'Elimina la maschera': 'Delete mask', 'Ovunque': 'Anywhere', 'Come correggere': 'How to correct', 'Aggiungi o togli': 'Add or remove',
+        'Maschera': 'Mask', 'Tutto': 'Everything', '+ Nuova': '+ New', 'Soggetto': 'Subject', 'Oggetto': 'Object', 'Tocchi': 'Taps', 'Togli': 'Remove', 'Elimina la maschera': 'Delete mask', 'Ovunque': 'Anywhere', 'Come correggere': 'How to correct', 'Aggiungi o togli': 'Add or remove',
         'Scegli cosa selezionare': 'Choose what to select', 'Scegli che soggetto cercare': 'Choose which subject to look for', 'Scegli che soggetto cercare. La prima volta si scaricano fino a 60 MB, meglio con il Wi-Fi.': 'Choose which subject to look for. The first time up to 60 MB are downloaded, preferably over Wi-Fi.',
         'Tocca un oggetto, oppure passaci sopra il dito': 'Tap an object, or run your finger over it', 'Tocca un oggetto. La prima volta si scaricano circa 45 MB, meglio con il Wi-Fi.': 'Tap an object. The first time about 45 MB are downloaded, preferably over Wi-Fi.',
         'Rifinisco i bordi…': 'Refining the edges…', 'Migliora selezione oggetto': 'Improve object selection', 'L\'oggetto occupa già quasi tutta l\'immagine: da vicino non cambia': 'The object already fills most of the image: a closer look changes nothing', 'Non sono riuscito a migliorarla: la selezione resta com\'era': 'I couldn\'t improve it: the selection stays as it was', 'Cerco l\'oggetto…': 'Finding the object…', 'Qui non ho trovato nessun oggetto': 'No object found here', 'Nei livelli di testo le maschere non ci sono': 'Masks are not available on text layers',
@@ -58,7 +58,7 @@
         'Immagine salvata tra i file scaricati': 'Image saved to your downloads', 'Immagine pronta: tocca di nuovo Condividi': 'Image ready: tap Share again', 'Condivisione non riuscita': 'Sharing failed',
         'Memoria piena: libera spazio sul dispositivo o elimina qualche progetto.': 'Storage full: free up space on the device or delete some projects.', 'Il progetto non è stato salvato. Riprova tra poco.': 'The project was not saved. Try again shortly.',
         'La memoria del browser non è disponibile: i progetti non si possono salvare.': 'Browser storage is not available: projects can\'t be saved.',
-        /* funzioni della 1.00.025 */
+        /* funzioni della 1.00.026 */
         'Correzione': 'Healing', 'Timbro': 'Clone', 'Prospettiva': 'Perspective', 'Scegli più livelli': 'Select several layers', 'Fine': 'Done',
         'Fatto': 'Done', 'Allinea': 'Align', 'Copia in un nuovo livello': 'Copy to a new layer', 'Tocca la linea per aggiungere un punto. Trascinalo fuori per toglierlo.': 'Tap the line to add a point. Drag it out to remove it.', 'Curva': 'Curve', 'Curve': 'Curves',
         'Colori': 'Colours', 'Secondo colore': 'Second colour', 'Tinta unita': 'Solid colour', 'Sfumatura diritta': 'Straight gradient', 'Sfumatura rotonda': 'Round gradient', 'Scegli un\'altra zona da copiare': 'Choose another area to copy', 'Porta i quattro punti sugli angoli del foglio, del quadro o della facciata, poi conferma.': 'Drag the four points to the corners of the sheet, picture or building, then confirm.',
@@ -70,6 +70,8 @@
         'Distanza': 'Distance', 'Rotondità': 'Roundness', 'Selezione': 'Selection', 'Copio la selezione…': 'Copying the selection…', 'La selezione non è stata copiata: forse la memoria non basta.': 'The selection was not copied: there may not be enough memory.', 'Selezione copiata in un nuovo livello: trascinala dove vuoi': 'Selection copied to a new layer: drag it where you like',
         '1 livello': '1 layer', 'Scegli i livelli': 'Select the layers', 'Tra loro': 'To each other', 'All\'immagine': 'To the image', 'In alto': 'Top', 'A metà': 'Middle',
         'In basso': 'Bottom', 'Distribuisci ↔': 'Distribute ↔', 'Distribuisci ↕': 'Distribute ↕',
+        'Su misura': 'Custom', 'Pesa poco e mantiene le parti trasparenti. Qualche programma vecchio non lo apre.': 'Small file that keeps the transparent parts. Some old programs can\'t open it.',
+        'Poligono': 'Polygon', 'Vertici': 'Points', 'Lati': 'Sides', 'Trascina i vertici. Dai pallini piccoli ne nasce uno nuovo': 'Drag the points. The small dots create a new one', 'Con il fumetto la scritta resta dritta': 'With a speech bubble the text stays straight', 'A 100 fa un cerchio intero, sotto zero curva verso il basso': 'At 100 it makes a full circle, below zero it curves downwards',
         /* Setup */
         'Griglie': 'Grids', 'Griglia fitta mentre ruoti': 'Fine grid while rotating', 'Regola dei terzi in Ritaglia': 'Rule of thirds in Crop',
         'Lingua': 'Language', 'Memoria': 'Storage', 'Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Images and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
@@ -83,6 +85,7 @@
     var FORME = [
         [/^Ci sono già (\d+) maschere: eliminane una$/, 'There are already $1 masks: delete one'],
         [/^(\d+) livelli$/, '$1 layers'],
+        [/^La larghezza va da 1 a (\d+) pixel$/, 'Width goes from 1 to $1 pixels'],
         [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Download del modello AI in locale… (\d+)%$/, 'Downloading the AI model to your device… $1%'],
         [/^Immagine ridotta a (.+) \(era (.+)\)$/, 'Image reduced to $1 (was $2)'], [/^Le misure vanno da 1 a (\d+) pixel$/, 'Sizes go from 1 to $1 pixels'],
         [/^Progetti: (\d+) - spazio usato: (.+)$/, 'Projects: $1 - space used: $2'], [/^Progetti: (\d+)$/, 'Projects: $1']

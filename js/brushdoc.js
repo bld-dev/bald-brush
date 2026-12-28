@@ -44,7 +44,8 @@
         imm.set(id, { tipo: tipo || '', bmp: bmp, ant: riduci(bmp, ANTEPRIMA), blob: blob, w: bmp.width, h: bmp.height, salvata: salvata, alfa: null }); return id;
     }
     B.registra = registra;
-    B.scordaImmagine = function (id) { imm.delete(id); };
+    B.protetta = function () { return false; };       /* js/baldbrush.js: immagini a cui si puo' tornare con Annulla dentro lo strumento aperto */
+    B.scordaImmagine = function (id) { if (!B.protetta(id)) imm.delete(id); };
     /* id di tutte le immagini usate da un progetto: livelli, parti cancellate e zone */
     B.usate = function (p) { var u = []; function zone(o) { (o.zone || []).forEach(function (z) { u.push(z.masc); }); } p.livelli.forEach(function (l) { u.push(l.img); if (l.masc) u.push(l.masc); zone(l); }); zone(p); return u; };
     B.immagine = function (id) { return imm.get(id); };

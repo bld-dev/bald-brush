@@ -1,7 +1,8 @@
 /* brushtesto.js - livelli di testo e fumetti.
 
-   livello.txt = { t, f, col, bc, bs, om, fu, fc, pa, pl, al }
+   livello.txt = { t, f, col, bc, bs, om, cu, fu, fc, pa, pl, al }
      t = testo, f = carattere, col = colore, bc bs = colore e spessore del contorno, om = ombra, al = allineamento,
+     cu = curva: da -100 a 100, 0 = dritta, 100 = cerchio intero con le lettere in fuori, -100 = in dentro; vale solo senza fumetto,
      fu = forma dietro al testo ('no', 'riquadro', 'fumetto', 'pensiero', 'urlo'), fc = suo colore, pa pl = direzione (gradi) e lunghezza della punta
      q = pixel per ogni centesimo dell'altezza del carattere; ox oy = distanza tra il centro del testo e il centro dell'immagine
    Dal testo si crea un'immagine, salvata col progetto come le altre. Se si ingrandisce il livello, l'immagine si rifa' piu' definita. */
@@ -22,7 +23,7 @@
     X.pulisci = function (o) {           /* valori controllati: il progetto puo' venire da un file */
         if (!o || typeof o !== 'object' || typeof o.t !== 'string') return null;
         function num(v, a, b, base) { v = v == null ? NaN : +v; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : base; } function col(v, base) { return /^#[0-9a-f]{6}$/i.test(v) ? v : base; } function uno(v, l, base) { return l.indexOf(v) >= 0 ? v : base; }
-        return { t: o.t.slice(0, 500), f: uno(o.f, X.CARATTERI.map(function (c) { return c[0]; }), 'Semplice'), col: col(o.col, '#ffffff'), bc: col(o.bc, '#101418'), bs: num(o.bs, 0, 100, 0), om: num(o.om, 0, 100, 0), al: uno(o.al, ['left', 'center', 'right'], 'center'),
+        return { t: o.t.slice(0, 500), f: uno(o.f, X.CARATTERI.map(function (c) { return c[0]; }), 'Semplice'), col: col(o.col, '#ffffff'), bc: col(o.bc, '#101418'), bs: num(o.bs, 0, 100, 0), om: num(o.om, 0, 100, 0), cu: num(o.cu, -100, 100, 0), al: uno(o.al, ['left', 'center', 'right'], 'center'),
             fu: uno(o.fu, X.FORME.map(function (c) { return c[0]; }), 'no'), fc: col(o.fc, '#ffffff'), pa: num(o.pa, 0, 360, 115), pl: num(o.pl, 0, 100, 45), q: num(o.q, .01, 40, 1), ox: num(o.ox, -1e4, 1e4, 0), oy: num(o.oy, -1e4, 1e4, 0) };
     };
     function carattere(f) { return X.CARATTERI.find(function (c) { return c[0] === f; }) || X.CARATTERI[0]; }
@@ -47,8 +48,28 @@
         if (lung) { var t = new Path2D(), R = bordo * (o.fu === 'urlo' ? 1.1 : 1) + lung, z = Math.min(F * .42, Math.min(a, b) * .5); t.moveTo(co * R, se * R); t.lineTo(co * bordo * .7 - se * z, se * bordo * .7 + co * z); t.lineTo(co * bordo * .7 + se * z, se * bordo * .7 - co * z); t.closePath(); l.push(t); }
         return l;
     }
+    function ombra(c, om, F) { var z = B.canvas(c.width, c.height), y = z.getContext('2d'); y.shadowColor = 'rgba(0,0,0,' + (.25 + om * .7) + ')'; y.shadowBlur = F * .06 + F * .14 * om; y.shadowOffsetX = y.shadowOffsetY = F * .05; y.drawImage(c, 0, 0); return z; }
+    /* lettere una per una, senza spezzare accenti ed emoji */
+    function lettere(s) { return w.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), function (x) { return x.segment; }) : Array.from(s); }
+    /* scritta su un arco: ogni lettera gira attorno a un centro. La riga piu' interna decide il raggio, le altre le stanno attorno */
+    function curva(o, q) {
+        var F = 100 * q, k = Math.abs(o.cu) / 100, su = o.cu > 0, righe = o.t.split('\n'), H = F * 1.16, x = B.canvas(1, 1).getContext('2d'); x.font = stile(o, F); function largo(s) { return x.measureText(s).width; }
+        var W = Math.max.apply(0, righe.map(largo).concat(F * .2)), R0 = (W + k * F * .35) / (2 * Math.PI * k) + (su ? 0 : F * .75 * k), l = [], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        righe.forEach(function (r, i) {
+            var R = R0 + (su ? righe.length - 1 - i : i) * H, w0 = largo(r), da = o.al === 'left' ? -W / 2 : o.al === 'right' ? W / 2 - w0 : -w0 / 2, prima = '';
+            lettere(r).forEach(function (c) {
+                var a = largo(prima), b; prima += c; b = largo(prima); var g = (da + (a + b) / 2) / R, X = R * Math.sin(g), Y = su ? -R * Math.cos(g) : R * Math.cos(g), v = su ? g : -g, m = (b - a) / 2 + F * .1, co = Math.cos(v), se = Math.sin(v); if (!c.trim()) return;
+                l.push({ c: c, x: X, y: Y, g: v }); [[-m, -F], [m, -F], [m, F * .32], [-m, F * .32]].forEach(function (p) { var e = X + p[0] * co - p[1] * se, f = Y + p[0] * se + p[1] * co; x0 = Math.min(x0, e); x1 = Math.max(x1, e); y0 = Math.min(y0, f); y1 = Math.max(y1, f); });
+            });
+        });
+        if (!l.length) { x0 = y0 = -F / 2; x1 = y1 = F / 2; }
+        var bs = o.bs / 100 * F * .3, om = o.om / 100, p = bs + F * .08 + (om ? F * .3 : 0) + 2, c = B.canvas(Math.ceil(x1 - x0 + 2 * p), Math.ceil(y1 - y0 + 2 * p)); x = c.getContext('2d'); x.translate(p - x0, p - y0); x.font = stile(o, F); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+        function tutte(fai) { l.forEach(function (v) { x.save(); x.translate(v.x, v.y); x.rotate(v.g); x[fai](v.c, 0, 0); x.restore(); }); }
+        if (bs) { x.strokeStyle = o.bc; x.lineWidth = bs * 2; tutte('strokeText'); } x.fillStyle = o.col; tutte('fillText'); if (om) c = ombra(c, om, F); return { c: c, ox: 0, oy: 0, q: q };
+    }
     /* disegna il testo con q pixel per centesimo -> { c: canvas, ox, oy, q } */
     function disegna(o, q) {
+        if (Math.abs(o.cu) >= 3 && o.fu === 'no') return curva(o, q);
         var F = 100 * q, x = B.canvas(1, 1).getContext('2d'), righe = o.t.split('\n'), H = F * 1.16; x.font = stile(o, F);
         var m = righe.map(function (r) { return x.measureText(r); }), W = Math.max.apply(0, m.map(function (v) { return Math.max(v.width, (v.actualBoundingBoxLeft || 0) + (v.actualBoundingBoxRight || 0)); }).concat(F * .2)), Ht = H * righe.length, bs = o.bs / 100 * F * .3, f = o.fu !== 'no';
         var a = W / 2, b = Ht / 2, x0, x1, y0, y1;
@@ -65,7 +86,7 @@
         righe.forEach(function (r, i) {
             var y = -Ht / 2 + H * (i + .5) + F * .345; if (!f && bs) { x.strokeStyle = o.bc; x.lineWidth = bs * 2; x.strokeText(r, tx, y); } x.fillStyle = o.col; x.fillText(r, tx, y);
         });
-        if (om) { var z = B.canvas(c.width, c.height), y = z.getContext('2d'); y.shadowColor = 'rgba(0,0,0,' + (.25 + om * .7) + ')'; y.shadowBlur = F * .06 + F * .14 * om; y.shadowOffsetX = y.shadowOffsetY = F * .05; y.drawImage(c, 0, 0); c = z; }
+        if (om) c = ombra(c, om, F);
         return { c: c, ox: (cx - c.width / 2) / q, oy: (cy - c.height / 2) / q, q: q };
     }
     /* rifa' l'immagine del livello con i dati nuovi, tenendo fermo il centro del testo. q = definizione voluta, predefinita quella di prima */

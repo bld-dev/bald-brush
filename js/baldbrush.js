@@ -226,13 +226,13 @@
         var s = B.scelto(), D = B.doc, liv = B.modo === 'livelli';
         premi($('modo'), B.modo); $('modo').querySelectorAll('button').forEach(function (b) { b.disabled = !!strumento; });
         $('nome').firstElementChild.textContent = D.nome; $('nome').lastElementChild.textContent = D.w + ' × ' + D.h;
-        var P = T.pennello && B[T.pennello]; $('annulla').disabled = P ? !P.puo(-1) : !!strumento || !B.puo(-1); $('ripeti').disabled = P ? !P.puo(1) : !!strumento || !B.puo(1); $('salva').disabled = !!strumento;
+        var P = T.pennello && B[T.pennello]; frecce(); traPoco(); $('salva').disabled = !!strumento;
         if (B.gruppo) { B.gruppo = B.gruppo.filter(function (id) { return B.livello(id); }); if (s || !liv || strumento) B.gruppo = null; }
         $('gruppo').hidden = !B.gruppo; if (B.gruppo) mostraGruppo(); $('lMulti').setAttribute('aria-pressed', !!B.gruppo); $('livelli').querySelector('.la').hidden = !!B.gruppo;
         $('nome').hidden = liv; $('azioni').hidden = !liv || !s; $('invito').hidden = !liv || !!s || !!B.gruppo; $('stGlobale').hidden = liv; $('stLivelli').hidden = !liv;
         $('invito').textContent = D.livelli.length ? 'Tocca un livello per sceglierlo' : 'Tela vuota: aggiungi un\'immagine';
         $('sColore').hidden = !s || s.tipo !== 'colore';
-        if (s) { $('opac').value = Math.round(s.op * 100); $('opacV').textContent = $('opac').value; $('giro').value = Math.round(s.rot * 180 / Math.PI); $('giroV').textContent = $('giro').value + '°'; }
+        if (s) { $('opac').value = Math.round(s.op * 100); $('opacV').textContent = $('opac').value; mostraGiro(s); }
         if (strumento) mostraZone();
         if (strumento && strumento.nome === 'modifica') mostraReg();
         if (strumento && strumento.nome === 'disegna') mostraDisegno();
@@ -251,7 +251,24 @@
     T.suScelta = aggiorna; T.suModifica = fatto; T.suTocco = function () { chiudiLivelli(); T.prova = false; };
 
     $('esci').addEventListener('click', function () { chiudiPasso(passoLavoro); });
-    function passo(n) { if (T.pennello) { B[T.pennello].passo(n); aggiorna(); } else if (!strumento && B.passo(n)) aggiorna(); }
+    function passo(n) { if (T.pennello) { B[T.pennello].passo(n); aggiorna(); } else if (strumento) passoStrumento(n); else if (B.passo(n)) aggiorna(); }
+    function frecce() { var P = T.pennello && B[T.pennello], s = strumento; [['annulla', -1], ['ripeti', 1]].forEach(function (x) { $(x[0]).disabled = !(P ? P.puo(x[1]) : s ? !ma && s.storia && s.storia[s.n + x[1]] : B.puo(x[1])); }); }
+    /* ---- annulla e ripeti dentro lo strumento aperto ----
+       Gomma, Disegna, Correzione e Maschera hanno i loro passi. Per gli altri, dopo ogni tocco si guarda se e' cambiato qualcosa e si aggiunge un passo a
+       strumento.storia = [{ k, s, sel, e }]: s = stato del progetto, e = dati che stanno solo nello strumento (ALTRO), k = per vedere se e' diverso.
+       ALTRO[strumento] = { solo, prendi(), metti(e) }; solo = true: contano solo quei dati. RILEGGI[strumento] = rimette a posto il pannello */
+    var ALTRO = {}, RILEGGI = {}, tPasso = 0, premuto = 0;
+    B.protetta = function (id) { return !!(strumento && strumento.storia && strumento.storia.some(function (p) { return p.s && p.s.indexOf(id) >= 0; })); };
+    function segnaPasso() {
+        var s = strumento; if (!s || ma || adesso || premuto || T.pennello || T.goccia || B.Sfondo.occupato()) return; var x = ALTRO[s.nome], e = x ? JSON.stringify(x.prendi()) : '', st = x && x.solo ? '' : B.stato(), k = st + e;
+        if (s.storia && s.storia[s.n].k === k) return; var p = { k: k, s: st, sel: B.sel, e: e }; if (!s.storia) { s.storia = [p]; s.n = 0; } else { s.storia.length = s.n + 1; s.storia.push(p); if (s.storia.length > 60) s.storia.shift(); s.n = s.storia.length - 1; } frecce();
+    }
+    function traPoco() { clearTimeout(tPasso); if (strumento) tPasso = setTimeout(segnaPasso, 90); }
+    d.addEventListener('pointerdown', function () { premuto++; }, true); ['pointerup', 'pointercancel'].forEach(function (t) { d.addEventListener(t, function () { premuto = Math.max(0, premuto - 1); traPoco(); }, true); }); ['click', 'change', 'keyup'].forEach(function (t) { d.addEventListener(t, traPoco); });
+    function passoStrumento(n) {
+        var s = strumento; if (ma || B.Sfondo.occupato()) return; premuto = 0; segnaPasso(); var p = s.storia && s.storia[s.n + n]; if (!p) return; s.n += n; var W = B.doc.w, H = B.doc.h;
+        if (p.s) { B.rimetti(p.s); B.sel = B.livello(p.sel) ? p.sel : null; } if (ALTRO[s.nome]) ALTRO[s.nome].metti(JSON.parse(p.e)); if (RILEGGI[s.nome]) RILEGGI[s.nome](); aggiorna(); if (B.doc.w !== W || B.doc.h !== H) T.adatta();
+    }
     $('annulla').addEventListener('click', function () { passo(-1); }); $('ripeti').addEventListener('click', function () { passo(1); });
     $('nome').addEventListener('click', function () { chiediTesto('Rinomina', B.doc.nome, function (v) { B.doc.nome = v; B.salva(); aggiorna(); }); });
     async function aggiungi(l) {
@@ -280,9 +297,9 @@
     }
     function copiaLivello(s) { var D = B.doc, k = Math.min(D.w, D.h) * .04; return Object.assign({}, s, { id: B.nuovoId(), nome: s.nome.slice(0, 50) + ' ' + t('copia'), x: s.x + k, y: s.y + k, blocc: false, reg: s.reg && Object.assign({}, s.reg), zone: B.copiaZone(s.zone) }); }
     function duplica() { var s = B.scelto(); if (!s) return; var v = B.doc.livelli, n = copiaLivello(s); v.splice(v.indexOf(s) + 1, 0, n); B.sel = n.id; fatto(); }
-    $('duplica').addEventListener('click', duplica); $('lDuplica').addEventListener('click', duplica);       /* sopra la barra e nel pannello Ordina */
+    $('lDuplica').addEventListener('click', duplica);
     function elimina() { var s = B.scelto(); if (!s || strumento) return; B.doc.livelli.splice(B.doc.livelli.indexOf(s), 1); B.sel = null; fatto(); }
-    $('elimina').addEventListener('click', elimina); $('lElimina').addEventListener('click', elimina);
+    $('lElimina').addEventListener('click', elimina);
     $('opac').addEventListener('input', function () { var s = B.scelto(); if (!s) return; s.op = this.value / 100; $('opacV').textContent = this.value; T.ridisegna(); });
     $('opac').addEventListener('change', fatto);
 
@@ -295,7 +312,7 @@
     /* opzioni dello strumento: giu = true lascia solo la riga con X, nome e conferma. Si abbassano solo toccando il nome */
     function abbassa(giu) {
         if (!strumento) return; var p = $('t-' + (ma ? 'maschera' : strumento.nome));
-        if (p.classList.contains('fisso')) return; p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu); pillola();
+        p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu); pillola();
     }
     var tieni = false;
     function chiudiStrumento() {         /* "tieni" = true se si e' premuta la conferma */
@@ -330,7 +347,13 @@
         s.sx *= k; s.sy *= k; s.x = D.w / 2; s.y = D.h / 2;
     }
     sulLivello('pAdatta', function (s, D) { riempi(s, D, false); }); sulLivello('pRiempi', function (s, D) { riempi(s, D, true); });
-    $('giro').addEventListener('input', function () { var s = B.scelto(); if (!s || s.blocc) return; s.rot = this.value * Math.PI / 180; $('giroV').textContent = this.value + '°'; T.ridisegna(); });
+    /* Rotazione del livello: il cursore da' i gradi in piu' oltre ai quarti di giro, come in Ritaglia per l'immagine intera */
+    var quarto = 0;
+    function inGradi(v) { return String(+v).replace('.', B.sep).replace('-', '−') + '°'; }
+    function mostraGiro(s) { var v = giraDi(s.rot - quarto) * 180 / Math.PI; if (Math.abs(v) > 45.05) { quarto = Math.round(s.rot / (Math.PI / 2)) * Math.PI / 2; v = giraDi(s.rot - quarto) * 180 / Math.PI; } $('giro').value = Math.round(v * 10) / 10; $('giroV').textContent = inGradi($('giro').value); }
+    $('giro').addEventListener('input', function () { var s = B.scelto(); if (!s || s.blocc) return; s.rot = giraDi(quarto + this.value * Math.PI / 180); $('giroV').textContent = inGradi(this.value); T.ridisegna(); });
+    sulLivello('p90', function (s) { quarto = giraDi(quarto + Math.PI / 2); s.rot = giraDi(s.rot + Math.PI / 2); });
+    sulLivello('pSpO', function (s) { quarto = giraDi(-quarto); specchia(s, true); }); sulLivello('pSpV', function (s) { quarto = giraDi(-quarto); specchia(s, false); });
     /* mentre si muove un cursore di rotazione si vede la griglia fitta */
     var tGriglia = 0; ['giro', 'dGiro', 'rGiro'].forEach(function (i) {
         $(i).addEventListener('input', function () { clearTimeout(tGriglia); T.ruotando = true; T.ridisegna(); });
@@ -521,9 +544,9 @@
     $('kElimina').addEventListener('click', function () { var q = ma, s = intero(); if (!q || !s) return; chiudiPasso(q.passo); s.zone = (s.zone || []).filter(function (z) { return z.id !== q.id; }); if (!s.zone.length) s.zone = null; scegliZona(null); aggiorna(); });
 
     /* tenendo premuta l'immagine si vede com'era prima di aprire lo strumento */
-    var adesso = null;
+    var adesso = null;               /* stato da rimettere quando il dito si alza */
     T.suLungo = function (mostra) {
-        if (mostra) { if (!strumento || !/^(modifica|filtri|fusione|sfondo|effetti)$/.test(strumento.nome) || B.Sfondo.occupato()) return false; adesso = B.stato(); B.rimetti(strumento.prima); }
+        if (mostra) { if (!strumento || !/^(modifica|filtri|fusione|sfondo|effetti|correggi)$/.test(strumento.nome) || B.Sfondo.occupato() || B.Correzione.occupata()) return false; if (strumento.nome === 'correggi') { B.Correzione.lascia(); T.punta = null; } adesso = B.stato(); B.rimetti(strumento.prima); }
         else { if (!adesso) return false; var x = B.sel; B.rimetti(adesso); B.sel = x; adesso = null; }
         T.nascondi = mostra; $('prima').hidden = !mostra; T.ridisegna(); return true;
     };
@@ -589,15 +612,16 @@
         }
         siSfondo(true); aggiorna();
     });
-    $('sSfondo').addEventListener('click', async function () {
-        var l = bersaglio(); if (!l) return; if (!l.vis) { avviso('Il livello è nascosto'); return; } if (l.tipo !== 'foto') { avviso('Questo livello non ha uno sfondo da togliere'); return; }
+    ALTRO.sfondo = { solo: true, prendi: function () { return sfondo ? { ora: sfondo.ora, inv: sfondo.inv } : {}; }, metti: function (e) { var q = sfondo; if (!q) return; q.ora = e.ora; q.inv = e.inv; metteSfondo(q); premi($('fScelte'), q.ora); statoSfondo(!q.ora ? 'Scegli cosa tenere' : q.fatti[q.ora] ? '' : 'Non ho trovato nessun soggetto'); } };
+    d.querySelectorAll('[data-sfondo]').forEach(function (b) { b.addEventListener('click', async function () {
+        var l = immagineSola('Questo livello non ha uno sfondo da togliere'); if (!l) return;
         apriStrumento('sfondo'); var q = sfondo = { id: l.id, img: l.img, masc: l.masc, fatti: {}, ora: '', inv: false }; metteSfondo(q); premi($('fScelte'), ''); siSfondo(true); statoSfondo('Scegli cosa tenere');
         var p = await Promise.all(B.Sfondo.SCELTE.map(function (x) { return B.Sfondo.pronto(x[0]); }));
         if (sfondo === q && !B.Sfondo.occupato() && !Object.keys(q.fatti).length && p.indexOf(false) >= 0) statoSfondo('Scegli cosa tenere. La prima volta si scaricano fino a 60 MB, meglio con il Wi-Fi.');
-    });
+    }); });
 
     /* Disegna */
-    var FORME = [['pennello', 'Pennello'], ['linea', 'Linea'], ['freccia', 'Freccia'], ['rettangolo', 'Rettangolo'], ['cerchio', 'Cerchio'], ['triangolo', 'Triangolo'], ['stella', 'Stella'], ['cuore', 'Cuore']];
+    var FORME = [['pennello', 'Pennello'], ['linea', 'Linea'], ['freccia', 'Freccia'], ['rettangolo', 'Rettangolo'], ['cerchio', 'Cerchio'], ['triangolo', 'Triangolo'], ['poligono', 'Poligono'], ['stella', 'Stella'], ['cuore', 'Cuore']];
     /* i valori sono del segno scelto e di quelli che si faranno dopo; quando se ne sceglie uno il pannello prende i suoi */
     var DIS = B.Disegno; DIS.nome = function (f) { return f === 'pennello' ? t('Disegno') : t(FORME.find(function (x) { return x[0] === f; })[1]); };
     function valore(k, v, dato, finito) { DIS[k] = v; if (DIS.mio()) { DIS.cambia(dato, finito); if (finito) aggiorna(); } }
@@ -607,6 +631,9 @@
     });
     scelte($('dPieno'), [['no', 'Contorno'], ['si', 'Pieno']], 'no', function (v) { valore('pieno', v === 'si', { pi: v === 'si' }, true); });
     var dNuovo = nodo('button', '', '+ Nuovo'); dNuovo.addEventListener('click', function () { DIS.lasciaScelta(); aggiorna(); }); $('dPieno').prepend(dNuovo);
+    var dVert = nodo('button', '', 'Vertici'); dVert.addEventListener('click', function () { DIS.vertici = !DIS.vertici; aggiorna(); if (DIS.vertici) avviso('Trascina i vertici. Dai pallini piccoli ne nasce uno nuovo', 4000); }); $('dPieno').append(dVert);
+    $('dQuanti').addEventListener('input', function () { $('dQuantiV').textContent = this.value; valore('lati', +this.value, { n: +this.value }, false); });
+    $('dQuanti').addEventListener('change', function () { if (DIS.mio()) valore('lati', +this.value, { n: +this.value }, true); });
     campioni($('dColore'), DIS.colore, function (c, finito) { valore('colore', c, { col: c }, finito); }, true);
     [['dGrande', 'grande', function (v) { return { r: v / 2 / T.vista.z }; }], ['dMorbida', 'morbida', function (v) { return { mor: v }; }], ['dForza', 'forza', function (v) { return { op: v / 100 }; }]].forEach(function (x) {
         var i = $(x[0]); function scrivi() { $(x[0] + 'V').textContent = i.value; }
@@ -619,6 +646,7 @@
         var l = DIS.mio(), o = l && l.dis, chiusa;
         if (l) { DIS.forma = o.f; DIS.pieno = o.pi; DIS.colore = o.col; if (o.f === 'pennello') DIS.morbida = o.mor; DIS.grande = Math.min(160, Math.max(2, Math.round(o.r * 2 * T.vista.z))); DIS.forza = Math.max(5, Math.round(l.op * 100)); $('dGiro').value = Math.round(l.rot * 180 / Math.PI); $('dGiroV').textContent = $('dGiro').value + '°'; }
         chiusa = DIS.CHIUSE.indexOf(DIS.forma) >= 0; premi($('dForma'), DIS.forma); premi($('dPieno'), DIS.pieno ? 'si' : 'no');
+        if (o && o.n) DIS.lati = o.n; $('dLati').hidden = DIS.forma !== 'poligono' || !!o && !o.n; $('dQuanti').value = DIS.lati; $('dQuantiV').textContent = DIS.lati; dVert.hidden = !DIS.conVertici(l); dVert.setAttribute('aria-pressed', DIS.vertici);
         dNuovo.hidden = !l; $('dPieno').hidden = !l && !chiusa; $('dPieno').querySelectorAll('[data-v]').forEach(function (b) { b.hidden = !chiusa; });
         premi($('dColore'), COLORI.some(function (x) { return x[0] === DIS.colore; }) ? DIS.colore : 'altro'); $('dColore').querySelector('input').value = DIS.colore;
         [['dGrande', 'grande'], ['dMorbida', 'morbida'], ['dForza', 'forza']].forEach(function (x) { $(x[0]).value = DIS[x[1]]; $(x[0] + 'V').textContent = DIS[x[1]]; });
@@ -658,7 +686,7 @@
     }
     d.querySelectorAll('[data-testo]').forEach(function (b) { b.addEventListener('click', apriTesto); });
     var scheda = 'carattere', giroTesto = 0;
-    scelte($('xSchede'), [['testo', 'Testo'], ['carattere', 'Carattere'], ['colore', 'Colore'], ['contorno', 'Contorno'], ['ombra', 'Ombra'], ['forma', 'Fumetto']], scheda, schedaTesto);
+    scelte($('xSchede'), [['testo', 'Testo'], ['carattere', 'Carattere'], ['colore', 'Colore'], ['contorno', 'Contorno'], ['ombra', 'Ombra'], ['curva', 'Curva'], ['forma', 'Fumetto']], scheda, schedaTesto); RILEGGI.testo = function () { schedaTesto(scheda); };
     function cambiaTesto(x) {            /* i dati cambiano subito, l'immagine si rifa' una volta per fotogramma */
         var l = B.scelto(); if (!l || !l.txt) return; cambiaTesto.x = Object.assign(cambiaTesto.x || {}, x);
         if (!giroTesto) giroTesto = requestAnimationFrame(function () { giroTesto = 0; var y = cambiaTesto.x, l = B.scelto(); cambiaTesto.x = null; if (l && l.txt && strumento && strumento.nome === 'testo') { B.Testo.rifai(l, y); T.ridisegna(); } });
@@ -679,6 +707,7 @@
         } else if (v === 'colore') colori('col');
         else if (v === 'contorno') { a.appendChild(cursore('Spessore', 'bs', 0, 100)); colori('bc'); }
         else if (v === 'ombra') a.appendChild(cursore('Ombra', 'om', 0, 100));
+        else if (v === 'curva') { if (o.fu !== 'no') a.appendChild(nodo('p', 'testo', 'Con il fumetto la scritta resta dritta')); else { a.appendChild(cursore('Curva', 'cu', -100, 100)); a.appendChild(nodo('p', 'testo', 'A 100 fa un cerchio intero, sotto zero curva verso il basso')); } }
         else {
             a.appendChild(scelte(nodo('div', 'chips'), B.Testo.FORME, o.fu, async function (x) {
                 var y = { fu: x }, a = B.Testo.aspetto(o, x); if (a) { await B.Testo.carica(Object.assign({}, o, a)); if (B.scelto() !== l || !strumento) return; Object.assign(y, a); }
@@ -701,6 +730,7 @@
         $('cTipo').replaceChildren(); scelte($('cTipo'), [['u', 'Tinta unita'], ['l', 'Sfumatura diritta'], ['r', 'Sfumatura rotonda']], tipo, function (v) { tipo = v; mostra(); rifai(); });
         campioni($('cColori'), col, function (c) { col = c; rifai(); }); campioni($('cColori2'), secondo, function (c) { secondo = c; rifai(); });
         $('cAngolo').oninput = function () { ang = +this.value; mostra(); rifai(); }; mostra(); aggiorna();
+        RILEGGI.colore = function () { var q = B.livello(l.id); if (!q) return; var g = q.gr; col = q.col; tipo = g ? g.t : 'u'; if (g) { secondo = g.c; ang = g.a; } prov = null; premi($('cTipo'), tipo); [[$('cColori'), col], [$('cColori2'), secondo]].forEach(function (x) { premi(x[0], COLORI.some(function (c) { return c[0] === (x[1] || ''); }) ? x[1] || '' : 'altro'); }); mostra(); };
     }
     $('sColore').addEventListener('click', function () { var l = B.scelto(); if (l && l.tipo === 'colore') apriColore(l); });
 
@@ -739,6 +769,7 @@
     });
     scelte($('vModo'), [['inclina', 'Inclina'], ['punti', '4 punti']], 'inclina', function (v) { if (!pr) return; pr.modo = v; mostraProspettiva(); });
     [['vVert', 'v'], ['vOriz', 'o']].forEach(function (x) { $(x[0]).addEventListener('input', function () { if (!pr) return; pr[x[1]] = +this.value; mostraProspettiva(); }); });
+    ALTRO.prospettiva = { solo: true, prendi: function () { return pr ? { modo: pr.modo, v: pr.v, o: pr.o, q: pr.q || null } : {}; }, metti: function (e) { if (!pr) return; Object.assign(pr, e); premi($('vModo'), pr.modo); $('vVert').value = pr.v; $('vOriz').value = pr.o; mostraProspettiva(); } };
     var giroPr = 0;
     function mostraProspettiva() {
         var p = pr.prima, q = pr.modo === 'punti', a = p.px || 0, b = p.py || 0; $('vNota').hidden = !q; $('vCursori').hidden = q; $('vVertV').textContent = (pr.v > 0 ? '+' : '') + pr.v; $('vOrizV').textContent = (pr.o > 0 ? '+' : '') + pr.o;
@@ -781,10 +812,12 @@
     d.querySelectorAll('[data-effetti]').forEach(function (b) {
         b.addEventListener('click', function () {
             if (B.modo === 'livelli' && !bersaglio()) return; if (B.modo !== 'livelli' && !B.doc.livelli.length && !B.doc.sfondo) { avviso('Tela vuota: aggiungi un\'immagine'); return; } apriStrumento('effetti');
-            var l = [['cornice', 'Cornice'], ['angoli', 'Angoli']]; if (B.modo === 'livelli') l = [['contorno', 'Contorno'], ['ombra', 'Ombra']].concat(l); if (!l.some(function (x) { return x[0] === schedaE; })) schedaE = l[0][0];
+            var l = [['cornice', 'Cornice'], ['angoli', 'Angoli']]; var s = intero(), f = s.fx || {};
+            if (B.modo === 'livelli' && (!s.txt || f.cs || f.os)) l = [['contorno', 'Contorno'], ['ombra', 'Ombra']].concat(l);         /* le scritte li hanno gia' in Testo: qui restano solo per togliere quelli messi con le versioni prima */ if (!l.some(function (x) { return x[0] === schedaE; })) schedaE = l[0][0];
             $('eSchede').replaceChildren(); scelte($('eSchede'), l, schedaE, mostraEffetti); mostraEffetti(schedaE);
         });
     });
+    RILEGGI.effetti = function () { mostraEffetti(schedaE); };
     function mostraEffetti(v) {
         schedaE = v; var a = $('eArea'), s = intero(); a.replaceChildren(); if (!s) return;
         function dai(k, x) { var s = intero(); if (!s) return; s.fx = EF.metti(s.fx, k, x); segna(); T.ridisegna(); }
@@ -822,7 +855,7 @@
         B.modo = 'livelli'; B.sel = n.id; aggiorna(); avviso('Selezione copiata in un nuovo livello: trascinala dove vuoi', 4000);
     });
 
-    /* Piu' livelli insieme: si scelgono nel pannello Ordina, o toccandoli sull'immagine quando il pannello e' chiuso */
+    /* Piu' livelli insieme: si scelgono nel pannello Livelli, o toccandoli sull'immagine quando il pannello e' chiuso */
     function nelGruppo(l) { if (l.blocc) { avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return; } var i = B.gruppo.indexOf(l.id); if (i < 0) B.gruppo.push(l.id); else B.gruppo.splice(i, 1); aggiorna(); }
     $('lMulti').addEventListener('click', function () { if (B.gruppo) { fineGruppo(); return; } var s = B.scelto(); B.gruppo = s && !s.blocc ? [s.id] : []; B.sel = null; aggiorna(); });
     T.suGruppo = function (l) { if (l) nelGruppo(l); };
@@ -870,30 +903,30 @@
         if (l) { var m = T.inTela(x + W / 2, y + H / 2); l.x = m.x; l.y = m.y; l.px = x; l.py = y; l.w = W; l.h = H; return; }       /* la parte che resta non si sposta */
         conZone(D).forEach(function (q) { q.x -= x; q.y -= y; }); D.w = W; D.h = H;
     }
-    /* Rotazione, dentro Ritaglia: gradi in piu' oltre ai quarti di giro. In Globale girano attorno al centro tutti i livelli e le maschere, partendo
-       sempre da com'erano (giro.basi), in Livelli solo il livello che si ritaglia (giro.quarto = quarti di giro che ha gia') */
+    /* Rotazione, dentro Ritaglia: solo per l'immagine intera, i livelli si ruotano con Posiziona. giro.v = gradi in piu' oltre ai quarti di giro;
+       girano attorno al centro tutti i livelli e le maschere, partendo sempre da com'erano (giro.basi) */
     var giro = null;
-    function scriviGiro() { var i = $('rGiro'); i.value = giro.v; $('rGiroV').textContent = String(+i.value).replace('.', B.sep).replace('-', '−') + '°'; }
+    function scriviGiro() { var i = $('rGiro'); i.value = giro.v; $('rGiroV').textContent = inGradi(i.value); }
     function iniziaGiro() {
-        var c = T.ritaglio, l = c.l; giro = { v: 0 }; $('rGiro').disabled = !!(l && l.blocc);
-        if (l) { giro.quarto = Math.round(l.rot / (Math.PI / 2)) * Math.PI / 2; giro.v = Math.round((l.rot - giro.quarto) * 1800 / Math.PI) / 10; } else ricorda();
-        scriviGiro();
+        var l = T.ritaglio.l; giro = { v: 0 }; ['rRuota', 'r90', 'rSpO', 'rSpV'].forEach(function (i) { $(i).hidden = !!l; }); if (!l) ricorda(); scriviGiro();
     }
     function ricorda() { giro.basi = conZone(B.doc).map(function (o) { return { o: o, x: o.x, y: o.y, rot: o.rot }; }); }
     function storci(v) {
-        var c = T.ritaglio, D = B.doc, a = v * Math.PI / 180, co = Math.cos(a), se = Math.sin(a); giro.v = v; if (c.l) { c.l.rot = giraDi(giro.quarto + a); return; }
+        var D = B.doc, a = v * Math.PI / 180, co = Math.cos(a), se = Math.sin(a); giro.v = v;
         giro.basi.forEach(function (b) { var x = b.x - D.w / 2, y = b.y - D.h / 2; b.o.x = v ? D.w / 2 + x * co - y * se : b.x; b.o.y = v ? D.h / 2 + x * se + y * co : b.y; b.o.rot = v ? giraDi(b.rot + a) : b.rot; });
     }
-    $('rGiro').addEventListener('input', function () { var c = T.ritaglio; if (!c || !giro) return; storci(+this.value); scriviGiro(); if (!c.l) T.storta(giro.v * Math.PI / 180); T.ridisegna(); });
+    ALTRO.ritaglia = {
+        prendi: function () { var c = T.ritaglio, on = $('prop').querySelector('[aria-pressed="true"]'); if (!c || !giro) return null; return { c: Object.assign({}, c, { l: c.l && c.l.id }), v: giro.v, basi: giro.basi && giro.basi.map(function (b) { return [b.x, b.y, b.rot]; }), prop: on ? on.dataset.v : '' }; },
+        metti: function (e) { if (!e) return; T.ritaglio = Object.assign(e.c, { l: e.c.l ? B.livello(e.c.l) : null }); giro = { v: e.v }; if (e.basi) giro.basi = conZone(B.doc).map(function (o, i) { return { o: o, x: e.basi[i][0], y: e.basi[i][1], rot: e.basi[i][2] }; }); premi($('prop'), e.prop); scriviGiro(); }
+    };
+    $('rGiro').addEventListener('input', function () { var c = T.ritaglio; if (!c || !giro) return; storci(+this.value); scriviGiro(); T.storta(giro.v * Math.PI / 180); T.ridisegna(); });
 
-    /* ruota e specchia, dentro Ritaglia: tutta l'immagine, o il livello che si ritaglia. Il riquadro segue l'immagine */
-    function gira(id, mossa, tutta, uno) {
+    /* ruota e specchia, dentro Ritaglia: tutta l'immagine. Il riquadro la segue */
+    function gira(id, mossa, tutta) {
         $(id).addEventListener('click', function () {
             var c = T.ritaglio, D = B.doc; if (!c) return;
-            if (c.l && c.l.blocc) { avviso('Il livello è bloccato: sbloccalo dal pannello Livelli'); return; }
-            var v = giro.v; if (!c.l) storci(0);            /* si gira l'immagine diritta, poi la si inclina di nuovo */
-            if (c.l) uno(c.l); else { conZone(D).forEach(function (l) { tutta(l, D); }); if (mossa === 'gira') { var a = D.w; D.w = D.h; D.h = a; } T.giraRitaglio(mossa); ricorda(); storci(mossa === 'gira' ? v : -v); }
-            if (c.l) iniziaGiro(); else scriviGiro();
+            var v = giro.v; storci(0);            /* si gira l'immagine diritta, poi la si inclina di nuovo */
+            conZone(D).forEach(function (l) { tutta(l, D); }); if (mossa === 'gira') { var a = D.w; D.w = D.h; D.h = a; } T.giraRitaglio(mossa); ricorda(); storci(mossa === 'gira' ? v : -v); scriviGiro();
             if (mossa === 'gira') {      /* 4:5 diventa 5:4 */
                 var on = $('prop').querySelector('[aria-pressed="true"]'), v = on ? +on.dataset.v : 0, p = v && PROP.find(function (x) { return Math.abs(x[0] - 1 / v) < .001; });
                 if (p) { premi($('prop'), p[0]); $('prop').querySelector('[aria-pressed="true"]').scrollIntoView({ inline: 'center', block: 'nearest' }); }
@@ -901,11 +934,12 @@
             aggiorna(); T.adatta();
         });
     }
-    gira('r90', 'gira', function (l, D) { var x = l.x; l.x = D.h - l.y; l.y = x; l.rot = giraDi(l.rot + Math.PI / 2); }, function (l) { l.rot = giraDi(l.rot + Math.PI / 2); });
-    gira('rSpO', 'orizzontale', function (l, D) { l.x = D.w - l.x; specchia(l, true); }, function (l) { specchia(l, true); });
-    gira('rSpV', 'verticale', function (l, D) { l.y = D.h - l.y; specchia(l, false); }, function (l) { specchia(l, false); });
+    gira('r90', 'gira', function (l, D) { var x = l.x; l.x = D.h - l.y; l.y = x; l.rot = giraDi(l.rot + Math.PI / 2); });
+    gira('rSpO', 'orizzontale', function (l, D) { l.x = D.w - l.x; specchia(l, true); });
+    gira('rSpV', 'verticale', function (l, D) { l.y = D.h - l.y; specchia(l, false); });
 
     /* Tela: colore di fondo e misure */
+    RILEGGI.tela = function () { var c = B.doc.sfondo; premi($('telaColori'), COLORI.some(function (x) { return x[0] === (c || ''); }) ? c || '' : 'altro'); };
     $('sTela').addEventListener('click', function () { apriStrumento('tela'); campioni($('telaColori'), B.doc.sfondo, function (c) { B.doc.sfondo = c; T.ridisegna(); }); });
     $('misure').addEventListener('click', function () {
         finestra('Misure della tela', function (c, chiudi) {
@@ -952,7 +986,7 @@
             r.append(n, o, p); return r;
         }));
         L.scrollTop = su;
-        $('lRinomina').disabled = $('lDuplica').disabled = $('lElimina').disabled = $('lBlocca').disabled = !s; $('lUnisci').disabled = !s || B.doc.livelli.indexOf(s) < 1; $('lBlocca').lastElementChild.textContent = s && s.blocc ? 'Sblocca' : 'Blocca';
+        $('lRinomina').disabled = $('lDuplica').disabled = $('sFusione').disabled = $('lElimina').disabled = $('lBlocca').disabled = !s; $('lUnisci').disabled = !s || B.doc.livelli.indexOf(s) < 1; $('lBlocca').lastElementChild.textContent = s && s.blocc ? 'Sblocca' : 'Blocca';
     }
     var mini = new WeakMap();            /* miniature gia' fatte, per immagine e parte visibile */
     function miniatura(l) {
@@ -987,26 +1021,31 @@
     });
 
     /* ---------------- salvataggio dell'immagine ---------------- */
-    var opz = { tipo: 'png', q: 92, k: '1' };
+    /* k = parte della misura intera, 'm' = larghezza scelta (w) */
+    var opz = { tipo: 'png', q: 92, k: '1', w: 0 }, FILE = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }, conWebp = B.canvas(1, 1).toDataURL('image/webp').indexOf('data:image/webp') === 0;       /* Safari non lo sa creare */
     function inByte(n) { var mb = n / 1048576; return mb < 1 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (mb < 10 ? mb.toFixed(1) : String(Math.round(mb))).replace('.', B.sep) + ' MB'; }
     $('salva').addEventListener('click', function () {
         chiudiLivelli();
         var chiusa = false, tela = null, f0 = finestra('Salva', function (c, chiudi) {
-            var D = B.doc, tipo = nodo('div', 'chips'), mis = nodo('div', 'chips'), ql = nodo('label', 'cu'), qi = nodo('input'), qv = nodo('b', '', opz.q), nota = nodo('p', 'testo'), r = nodo('div', 'due'), peso = nodo('p', 'testo'), pronta = null, tMisura = 0, misuro = false;
+            var D = B.doc, tipo = nodo('div', 'chips'), mis = nodo('div', 'chips'), ql = nodo('label', 'cu'), qi = nodo('input'), qv = nodo('b', '', opz.q), nota = nodo('p', 'testo'), r = nodo('div', 'due'), peso = nodo('p', 'testo'), pronta = null, tMisura = 0, misuro = false, su = nodo('div', 'due'), caselle2, massimo = Math.floor(Math.min(B.LATO, B.LATO * D.w / D.h));
+            function conQualita() { return opz.tipo !== 'png'; } function parte() { return opz.k === 'm' ? opz.w / D.w : +opz.k; } function valida() { return opz.k !== 'm' || opz.w >= 1 && opz.w <= massimo; }
             qi.type = 'range'; qi.min = 40; qi.max = 100; qi.value = opz.q; ql.append(nodo('span', '', 'Qualità'), qi, qv); qi.addEventListener('input', function () { opz.q = +qi.value; qv.textContent = qi.value; pronta = null; misura(60); });
-            function cambia() { pronta = null; ql.hidden = peso.hidden = opz.tipo !== 'jpg'; if (opz.tipo === 'jpg') { peso.textContent = 'Calcolo la dimensione…'; misura(120); } nota.textContent = opz.tipo === 'png' ? 'Mantiene le parti trasparenti e tutta la qualità.' : 'Pesa meno. Le parti trasparenti diventano bianche.'; }
-            scelte(tipo, [['png', 'PNG'], ['jpg', 'JPG']], opz.tipo, function (v) { opz.tipo = v; cambia(); });
-            scelte(mis, [['1', 1], ['0.5', .5], ['0.25', .25]].map(function (x) { return [x[0], Math.max(1, Math.round(D.w * x[1])) + ' × ' + Math.max(1, Math.round(D.h * x[1]))]; }), opz.k, function (v) { opz.k = v; cambia(); }); cambia();
+            function cambia() { pronta = null; ql.hidden = !conQualita(); su.hidden = opz.k !== 'm'; var ok = valida(); r.querySelectorAll('button').forEach(function (b) { b.disabled = !ok; }); peso.hidden = ok && !conQualita(); if (!ok) peso.textContent = 'La larghezza va da 1 a ' + massimo + ' pixel'; else if (conQualita()) { peso.textContent = 'Calcolo la dimensione…'; misura(120); }
+                nota.textContent = opz.tipo === 'png' ? 'Mantiene le parti trasparenti e tutta la qualità.' : opz.tipo === 'webp' ? 'Pesa poco e mantiene le parti trasparenti. Qualche programma vecchio non lo apre.' : 'Pesa meno. Le parti trasparenti diventano bianche.'; }
+            scelte(tipo, [['png', 'PNG'], ['jpg', 'JPG']].concat(conWebp ? [['webp', 'WebP']] : []), opz.tipo, function (v) { opz.tipo = v; cambia(); });
+            scelte(mis, [['1', 1], ['0.5', .5], ['0.25', .25]].map(function (x) { return [x[0], Math.max(1, Math.round(D.w * x[1])) + ' × ' + Math.max(1, Math.round(D.h * x[1]))]; }).concat([['m', 'Su misura']]), opz.k, function (v) { opz.k = v; cambia(); });
+            if (!opz.w || opz.w > massimo) opz.w = Math.min(massimo, D.w);
+            caselle2 = [['Larghezza', opz.w], ['Altezza', Math.round(opz.w * D.h / D.w)]].map(function (x, n) { var l = nodo('label', 'campo', x[0]), i = nodo('input'); i.type = 'number'; i.inputMode = 'numeric'; i.min = 1; i.max = B.LATO; i.value = x[1]; l.appendChild(i); su.appendChild(l); i.addEventListener('input', function () { var v = Math.round(+i.value) || 0; opz.w = n ? Math.round(v * D.w / D.h) : v; caselle2[1 - n].value = v ? Math.max(1, Math.round(n ? v * D.w / D.h : v * D.h / D.w)) : ''; cambia(); }); return i; });
             /* immagine finita con formato e misure scelti: si ridisegna solo se cambiano */
-            function disegnata() { var n = opz.tipo + opz.k; if (!tela || tela.n !== n) { tela = null; tela = { n: n, c: B.finita(+opz.k, opz.tipo === 'jpg' ? '#ffffff' : null) }; } return tela.c; }
-            async function crea() { var j = opz.tipo === 'jpg', b = await B.inBlob(disegnata(), j ? 'image/jpeg' : 'image/png', opz.q / 100); return new File([b], nomeFile(D.nome) + '.' + (j ? 'jpg' : 'png'), { type: b.type }); }
-            /* dimensione del JPG: si crea davvero il file, che poi serve anche per salvare. Un calcolo alla volta: se intanto si muove il cursore, si rifa' con l'ultimo valore */
+            function disegnata() { var n = opz.tipo + parte(); if (!tela || tela.n !== n) { tela = null; tela = { n: n, c: B.finita(parte(), opz.tipo === 'jpg' ? '#ffffff' : null) }; } return tela.c; }
+            async function crea() { var t = opz.tipo, b = await B.inBlob(disegnata(), FILE[t], opz.q / 100); return new File([b], nomeFile(D.nome) + '.' + t, { type: b.type }); }
+            /* dimensione del file, per JPG e WebP: si crea davvero il file, che poi serve anche per salvare. Un calcolo alla volta: se intanto si muove il cursore, si rifa' con l'ultimo valore */
             function misura(ms) { if (!tMisura) tMisura = setTimeout(calcola, ms); }
             async function calcola() { tMisura = 0;
-                if (misuro || chiusa || opz.tipo !== 'jpg') return; misuro = true; var n = opz.k + '/' + opz.q, f = null;
-                try { f = await crea(); } catch (e) { console.error(e); } misuro = false; if (chiusa || opz.tipo !== 'jpg') return;
-                if (n.split('/')[0] === opz.k) peso.textContent = f ? 'Dimensione del file: ' + inByte(f.size) : 'Dimensione non disponibile';
-                if (n === opz.k + '/' + opz.q) pronta = f; else misura(0);
+                if (misuro || chiusa || !conQualita() || !valida()) return; misuro = true; var m = opz.tipo + parte(), n = m + '/' + opz.q, f = null;
+                try { f = await crea(); } catch (e) { console.error(e); } misuro = false; if (chiusa || !conQualita() || !valida()) return;
+                if (m === opz.tipo + parte()) peso.textContent = f ? 'Dimensione del file: ' + inByte(f.size) : 'Dimensione non disponibile';
+                if (n === opz.tipo + parte() + '/' + opz.q) pronta = f; else misura(0);
             }
             async function prepara() {
                 if (!pronta) pronta = await conAttesa('Preparo l\'immagine…', crea, 'L\'immagine non è stata creata. Prova con misure più piccole.');
@@ -1018,7 +1057,7 @@
                 var f = await prepara(); if (!f) return;
                 try { await navigator.share({ files: [f] }); chiudi(); } catch (e) { if (e.name === 'NotAllowedError') avviso('Immagine pronta: tocca di nuovo Condividi'); else if (e.name !== 'AbortError') avviso('Condivisione non riuscita'); }
             })); else r.style.gridTemplateColumns = '1fr';
-            c.append(nodo('div', 'etichetta', 'Formato'), tipo, nota, ql, peso, nodo('div', 'etichetta', 'Misure'), mis, r, nodo('div', 'etichetta', 'Progetto con tutti i livelli'), bottone('Esporta in un file', async function () { chiudi(); await B.salva(); esportaProgetto(D.id); }, 'largo'));
+            c.append(nodo('div', 'etichetta', 'Formato'), tipo, nota, ql, peso, nodo('div', 'etichetta', 'Misure'), mis, su, r, nodo('div', 'etichetta', 'Progetto con tutti i livelli'), bottone('Esporta in un file', async function () { chiudi(); await B.salva(); esportaProgetto(D.id); }, 'largo')); cambia();
         });
         f0.addEventListener('close', function () { chiusa = true; tela = null; });
     });
