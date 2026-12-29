@@ -238,6 +238,7 @@
         if (strumento && strumento.nome === 'disegna') mostraDisegno();
         if (strumento && strumento.nome === 'correggi') mostraCorreggi();
         if (strumento && strumento.nome === 'filtri') mostraFiltri();
+        if (strumento && strumento.nome === 'espandi') mostraEspandi();
         if (strumento && strumento.nome === 'fusione') premi($('fusioni'), s ? s.fus : '');
         if (!$('livelli').hidden) elencaLivelli();
         T.ridisegna();
@@ -312,7 +313,7 @@
     /* opzioni dello strumento: giu = true lascia solo la riga con X, nome e conferma. Si abbassano solo toccando il nome */
     function abbassa(giu) {
         if (!strumento) return; var p = $('t-' + (ma ? 'maschera' : strumento.nome));
-        p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu); pillola();
+        p.classList.toggle('giu', giu); p.querySelector('[data-apri]').setAttribute('aria-expanded', !giu); pillola(); if (strumento.nome === 'espandi' && T.ritaglio) T.adatta();
     }
     var tieni = false;
     function chiudiStrumento() {         /* "tieni" = true se si e' premuta la conferma */
@@ -324,9 +325,10 @@
         if (s.nome === 'testo') B.Testo.fine();
         if (s.nome === 'correggi') { ok = B.Correzione.fine() && ok; $('oPillola').hidden = true; }
         if (s.nome === 'prospettiva') ok = chiudiProspettiva(ok);
+        if (s.nome === 'espandi') { T.ritaglio = null; ok = B.Espandi.fine() && ok; $('zPillola').hidden = true; }
         if (s.nome === 'ritaglia') { if (tieni) ritaglia(); T.ritaglio = null; B.intero = null; }
         if (!ok) { B.rimetti(s.prima); B.sel = s.sel; B.modo = s.modo; }
-        fatto(); if (/^(ritaglia|tela|prospettiva)$/.test(s.nome)) T.adatta();
+        fatto(); if (/^(ritaglia|espandi|tela|prospettiva)$/.test(s.nome)) T.adatta();
     }
     d.querySelectorAll('.pn').forEach(function (p) {
         var ap = p.querySelector('[data-apri]'); if (ap) ap.addEventListener('click', function () { abbassa(!p.classList.contains('giu')); });
@@ -937,6 +939,36 @@
     gira('r90', 'gira', function (l, D) { var x = l.x; l.x = D.h - l.y; l.y = x; l.rot = giraDi(l.rot + Math.PI / 2); });
     gira('rSpO', 'orizzontale', function (l, D) { l.x = D.w - l.x; specchia(l, true); });
     gira('rSpV', 'verticale', function (l, D) { l.y = D.h - l.y; specchia(l, false); });
+
+    /* Espandi: allarga l'immagine intera. Il riquadro si tira verso fuori o prende un formato; quando il dito si alza la parte nuova si riempie */
+    var ES = B.Espandi;
+    function rifaiEspandi() { if (T.ritaglio && T.ritaglio.fuori) { $('zColori').hidden = ES.modo !== 'colore'; T.adatta(); ES.calcola(T.ritaglio); } }
+    T.suEspandi = rifaiEspandi; T.coperta = function () {       /* col telefono coricato il pannello sta di fianco e non copre niente */
+        var p = $('t-espandi'), r = p.getBoundingClientRect(), q = $('scena').getBoundingClientRect(); return p.hidden || p.classList.contains('giu') || r.left >= q.right - 1 || r.right <= q.left + 1 ? 0 : Math.max(0, q.bottom - r.top);
+    };
+    ES.suCambio = aggiorna;
+    scelte($('zModo'), [['auto', 'Intelligente'], ['bianco', 'Bianco'], ['nero', 'Nero'], ['colore', 'Colore']], 'auto', function (v) { ES.modo = v; rifaiEspandi(); });
+    scelte($('zProp'), PROP, '0', function (v) { if (!T.ritaglio) return; T.proporzione(v === 'o' ? v : +v); if (v !== '0') rifaiEspandi(); });
+    campioni($('zColori'), ES.colore, function (c, finito) { ES.colore = c; if (finito) rifaiEspandi(); else T.ridisegna(); }, true);
+    $('sEspandi').addEventListener('click', function () {
+        if (!B.doc.livelli.length) { avviso('Tela vuota: aggiungi un\'immagine'); return; }
+        var l = ES.fondo(); if (!l) { avviso('Espandi funziona se il livello più in basso è un\'immagine. Per aggiungere solo spazio usa Tela', 5000); return; }
+        ES.modo = 'auto'; ES.inizia(l); apriStrumento('espandi'); premi($('zModo'), 'auto'); premi($('zProp'), '0'); $('zProp').scrollLeft = 0; T.iniziaEspandi(); aggiorna();
+    });
+    function mostraEspandi() {
+        var a = ES.attiva, c = T.ritaglio; if (!a || !c) return; var m = ES.misure(c); $('zColori').hidden = ES.modo !== 'colore'; $('zPillola').hidden = !a.conto; $('t-espandi').querySelector('[data-si]').disabled = a.conto || !!a.errore;
+        $('zStato').textContent = a.errore === 'vuoto' ? 'Sui lati da espandere l\'immagine è trasparente: scegli Bianco, Nero o Colore' : a.errore ? 'Non è riuscito: prova ad espandere di meno' : m.uguale ? 'Trascina i lati verso fuori o scegli un formato' : m.k < 1 ? 'Supera i ' + B.LATO + ' pixel: l\'immagine sarà ridotta' : 'Trascina dentro per spostare l\'immagine';
+    }
+    ALTRO.espandi = {
+        solo: true, prendi: function () { var c = T.ritaglio, on = $('zProp').querySelector('[aria-pressed="true"]'); return c ? { c: { x: c.x, y: c.y, w: c.w, h: c.h, r: c.r }, modo: ES.modo, col: ES.colore, prop: on ? on.dataset.v : '0' } : {}; },
+        metti: function (e) { if (!T.ritaglio || !e.c) return; Object.assign(T.ritaglio, e.c); ES.modo = e.modo; ES.colore = e.col; premi($('zModo'), e.modo); premi($('zProp'), e.prop); premi($('zColori'), COLORI.some(function (x) { return x[0] === e.col; }) ? e.col : 'altro'); rifaiEspandi(); }
+    };
+    /* la conferma rifa' tutto a misura intera, quindi lo strumento si chiude solo quando ha finito */
+    $('t-espandi').addEventListener('click', async function (e) {
+        if (!e.target.closest('[data-si]') || !strumento) return; e.stopPropagation(); var s = strumento, c = T.ritaglio;
+        var m = await conAttesa('Espando l\'immagine…', function () { return ES.conferma(c); }, 'Non è riuscito: forse la memoria non basta. Prova ad espandere di meno.'); if (!m || strumento !== s) return;
+        tieni = true; try { chiudiPasso(s.passo); } finally { tieni = false; } if (!m.uguale && m.k < 1) avviso('Immagine ridotta a ' + m.W + ' × ' + m.H + ' (era ' + m.intere + ')', 4500);
+    }, true);
 
     /* Tela: colore di fondo e misure */
     RILEGGI.tela = function () { var c = B.doc.sfondo; premi($('telaColori'), COLORI.some(function (x) { return x[0] === (c || ''); }) ? c || '' : 'altro'); };

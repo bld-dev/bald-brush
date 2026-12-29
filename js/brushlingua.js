@@ -72,6 +72,10 @@
         'In basso': 'Bottom', 'Distribuisci ↔': 'Distribute ↔', 'Distribuisci ↕': 'Distribute ↕',
         'Su misura': 'Custom', 'Pesa poco e mantiene le parti trasparenti. Qualche programma vecchio non lo apre.': 'Small file that keeps the transparent parts. Some old programs can\'t open it.',
         'Poligono': 'Polygon', 'Vertici': 'Points', 'Lati': 'Sides', 'Trascina i vertici. Dai pallini piccoli ne nasce uno nuovo': 'Drag the points. The small dots create a new one', 'Con il fumetto la scritta resta dritta': 'With a speech bubble the text stays straight', 'A 100 fa un cerchio intero, sotto zero curva verso il basso': 'At 100 it makes a full circle, below zero it curves downwards',
+        /* Espandi */
+        'Espandi': 'Expand', 'Intelligente': 'Smart', 'Espando…': 'Expanding…', 'Espando l\'immagine…': 'Expanding the image…', 'Trascina i lati verso fuori o scegli un formato': 'Drag the sides outwards or choose a format', 'Trascina dentro per spostare l\'immagine': 'Drag inside to move the image',
+        'Sui lati da espandere l\'immagine è trasparente: scegli Bianco, Nero o Colore': 'The image is transparent on the sides to expand: choose White, Black or Colour', 'Non è riuscito: prova ad espandere di meno': 'It didn\'t work: try expanding less', 'Non è riuscito: forse la memoria non basta. Prova ad espandere di meno.': 'It didn\'t work: there may not be enough memory. Try expanding less.',
+        'Espandi funziona se il livello più in basso è un\'immagine. Per aggiungere solo spazio usa Tela': 'Expand works when the bottom layer is an image. To add empty space only, use Canvas',
         /* Setup */
         'Griglie': 'Grids', 'Griglia fitta mentre ruoti': 'Fine grid while rotating', 'Regola dei terzi in Ritaglia': 'Rule of thirds in Crop',
         'Lingua': 'Language', 'Memoria': 'Storage', 'Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Images and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
@@ -84,6 +88,7 @@
     };
     var FORME = [
         [/^Ci sono già (\d+) maschere: eliminane una$/, 'There are already $1 masks: delete one'],
+        [/^Supera i (\d+) pixel: l'immagine sarà ridotta$/, 'Over $1 pixels: the image will be reduced'],
         [/^(\d+) livelli$/, '$1 layers'],
         [/^La larghezza va da 1 a (\d+) pixel$/, 'Width goes from 1 to $1 pixels'],
         [/^Dimensione del file: (.+)$/, 'File size: $1'], [/^Download del modello AI in locale… (\d+)%$/, 'Downloading the AI model to your device… $1%'],

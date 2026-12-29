@@ -96,7 +96,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 
 /* curve e colori di Modifica */
 .curva { padding: 5px 0; } .curva canvas { display: block; width: 100%; height: min(200px, 26vh); touch-action: none; border-radius: 12px; background: rgba(5, 20, 34, .45); } .curva .testo { margin: 6px 0 0; font-size: .8rem; text-align: center; } #mBande { display: grid; padding-top: 4px; } #mVoci { padding-top: 6px; }
-#t-correggi .testo, #t-prospettiva .testo { margin: 0; } #vCursori, #cSfuma { display: grid; gap: 13px; }
+#t-correggi .testo, #t-prospettiva .testo, #t-espandi .testo { margin: 0; } #vCursori, #cSfuma { display: grid; gap: 13px; }
 
 /* ---------- pannello dei livelli ---------- */
 .livelli { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); width: min(292px, 82vw); max-height: calc(100dvh - 230px); display: flex; flex-direction: column; padding: 10px 10px 8px; border: 1px solid var(--g-accent); border-right: 0; border-radius: 20px 0 0 20px; background: rgba(26, 36, 45, .97); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }

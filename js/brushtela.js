@@ -18,8 +18,10 @@
     var guide = { x: false, y: false };
     T.griglie = { fitta: true, terzi: true };       /* scelte in Setup: griglia fitta mentre si ruota, regola dei terzi in Ritaglia */
     T.ruotando = false;                  /* true mentre qualcosa sta ruotando */
-    /* mentre si ritaglia: { x, y, w, h, r, W, H, l }   r = proporzione fissa oppure 0; W H = misure intere; l = livello, null = tutta l'immagine */
-    T.ritaglio = null;
+    /* mentre si ritaglia: { x, y, w, h, r, W, H, l }   r = proporzione fissa oppure 0; W H = misure intere; l = livello, null = tutta l'immagine.
+       Con Espandi (fuori = true) il riquadro va oltre l'immagine invece di starci dentro; T.suEspandi si chiama quando il dito si alza */
+    T.ritaglio = null; T.suEspandi = function () {}; T.coperta = function () { return 0; };      /* altezza della scena coperta dal pannello aperto: Espandi tiene il riquadro sopra */
+    function fuori() { return T.ritaglio && T.ritaglio.fuori ? T.ritaglio : null; }
     T.suScelta = T.suModifica = T.suTocco = function () {};       /* li imposta js/baldbrush.js */
 
     T.avvia = function () {
@@ -41,17 +43,18 @@
     /* ---------------- inquadratura ---------------- */
     /* zona da tenere sullo schermo: la tela; ritagliando un livello piu' grande della tela, anche il livello */
     function campo() {
-        var D = B.doc, f = { x: 0, y: 0, w: D.w, h: D.h }, c = T.ritaglio; if (!c || !c.l) return f;
+        var D = B.doc, f = { x: 0, y: 0, w: D.w, h: D.h }, c = T.ritaglio; if (fuori()) return { x: c.x, y: c.y, w: c.w, h: c.h }; if (!c || !c.l) return f;
         var q = [[0, 0], [c.W, 0], [c.W, c.H], [0, c.H]].map(function (p) { return inTela(p[0], p[1]); }), X = q.map(function (p) { return p.x; }), Y = q.map(function (p) { return p.y; });
         f.x = Math.min.apply(0, X.concat(0)); f.y = Math.min.apply(0, Y.concat(0)); f.w = Math.max.apply(0, X.concat(D.w)) - f.x; f.h = Math.max.apply(0, Y.concat(D.h)) - f.y; return f;
     }
-    function perTutta() { var f = campo(); return Math.min((LW - BORDO * 2) / f.w, (LH - BORDO * 2) / f.h); }
+    function giuDi() { return fuori() ? Math.min(LH * .6, T.coperta()) : 0; }
+    function perTutta() { var f = campo(), m = fuori() ? Math.max(BORDO, Math.min(LW, LH) * .12) : BORDO; return Math.min((LW - m * 2) / f.w, (LH - giuDi() - m * 2) / f.h); }
     function adatta0() { return !B.doc || v.z < perTutta() * 1.01; }
     T.adatta = function () { if (!LW || !B.doc) return; v.z = perTutta(); ferma(); T.ridisegna(); };
     function ferma() {                   /* al centro se ci sta, se no non si stacca dai bordi */
         var f = campo();
         function lato(p, da, lungo, L) { var M = lungo * v.z, a = p + da * v.z; a = M <= L - BORDO * 2 + .5 ? (L - M) / 2 : Math.min(BORDO, Math.max(L - BORDO - M, a)); return a - da * v.z; }
-        v.x = lato(v.x, f.x, f.w, LW); v.y = lato(v.y, f.y, f.h, LH);
+        v.x = lato(v.x, f.x, f.w, LW); v.y = lato(v.y, f.y, f.h, LH - giuDi());
     }
     function ingrandisci(k, px, py) {
         var min = perTutta(), z = Math.min(Math.max(16, min * 4), Math.max(min, v.z * k)); k = z / v.z;
@@ -65,8 +68,7 @@
     function disegna() {
         if (!B.doc || !LW) return;
         var x = tela.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, tela.width, tela.height);
-        B.componi(x, v.z * dpr, v.x * dpr, v.y * dpr);
-        quadretti(x);
+        if (fuori()) disegnaFuori(x); else { B.componi(x, v.z * dpr, v.x * dpr, v.y * dpr); quadretti(x); }
         var s = sopra.getContext('2d'); s.setTransform(dpr, 0, 0, dpr, 0, 0); s.clearRect(0, 0, LW, LH);
         if (T.velo) disegnaVelo(s);
         if (T.quadro) disegnaQuadro(s); else if (T.ritaglio) disegnaRitaglio(s); else if (T.pennello) { if (suiVertici()) disegnaVertici(s); else if (mio()) disegnaScelta(s); else disegnaPunta(s); } else if (T.cornice) disegnaCornice(s); else if (!T.fermo) disegnaScelta(s);
@@ -79,14 +81,21 @@
         s.beginPath(); for (var i = 1; i <= 10; i++) { var a = Math.round(x + W * i / 11) + .5, b = Math.round(y + H * i / 11) + .5; s.moveTo(a, y); s.lineTo(a, y + H); s.moveTo(x, b); s.lineTo(x + W, b); }
         s.lineCap = 'butt'; s.strokeStyle = 'rgba(11,16,22,.35)'; s.lineWidth = 3; s.stroke(); s.strokeStyle = 'rgba(255,255,255,.8)'; s.lineWidth = 1; s.stroke();
     }
+    /* Espandi: la prova gia' pronta, o l'immagine com'e'; dove manca, il colore scelto o i quadretti */
+    function disegnaFuori(x) {
+        var c = T.ritaglio, D = B.doc, p = B.Espandi.vista(), t = B.Espandi.tinta(), r = [c.x, c.y, c.w, c.h].map(function (n) { return n * v.z * dpr; }), X = v.x * dpr, Y = v.y * dpr;
+        if (p) { B.doc = p.doc; try { B.componi(x, v.z * dpr / p.k, (v.x + p.x * v.z) * dpr, (v.y + p.y * v.z) * dpr); } finally { B.doc = D; } } else B.componi(x, v.z * dpr, X, Y);
+        if (t) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-over'; x.fillStyle = t; x.beginPath(); x.rect(X + r[0], Y + r[1], r[2], r[3]); x.rect(X, Y, D.w * v.z * dpr, D.h * v.z * dpr); x.fill('evenodd'); x.restore(); }
+        quadretti(x, c);
+    }
     /* quadretti sotto le parti trasparenti; un pixel piu' stretti della tela, se no ai bordi si vedrebbe una linea */
     var motivo = null, lato = 0;
-    function quadretti(x) {
+    function quadretti(x, q) {
         if (lato !== dpr) {
             var c = B.canvas(20 * dpr, 20 * dpr), y = c.getContext('2d'), m = c.width / 2; lato = dpr;
             y.fillStyle = '#fff'; y.fillRect(0, 0, c.width, c.height); y.fillStyle = '#c9d0d6'; y.fillRect(0, 0, m, m); y.fillRect(m, m, m, m); motivo = x.createPattern(c, 'repeat');
         }
-        var X = Math.round(v.x * dpr), Y = Math.round(v.y * dpr), W = Math.round(B.doc.w * v.z * dpr), H = Math.round(B.doc.h * v.z * dpr);
+        q = q || { x: 0, y: 0, w: B.doc.w, h: B.doc.h }; var X = Math.round((v.x + q.x * v.z) * dpr), Y = Math.round((v.y + q.y * v.z) * dpr), W = Math.round(q.w * v.z * dpr), H = Math.round(q.h * v.z * dpr);
         x.save(); x.setTransform(1, 0, 0, 1, X, Y); x.globalCompositeOperation = 'destination-over'; x.fillStyle = motivo; x.fillRect(1, 1, W - 2, H - 2); x.restore();
     }
     /* angoli del livello sullo schermo, e maniglia per ruotare: sopra il livello, o sotto se li' non ci sta */
@@ -345,7 +354,7 @@
         if (f.m0 && f.mosso && e.type === 'pointercancel') { Object.assign(f.l, f.l0); seguono(); }
         g = null; guide.x = guide.y = false;
         if (f.tipo === 'confronto') { T.suLungo(false); return; }
-        if (f.tipo === 'ritaglia' && f.mosso) base();
+        if (f.tipo === 'ritaglia' && f.mosso) { base(); if (fuori()) T.suEspandi(); }
         if (f.tipo === 'gomma') { B[T.pennello].su(f.da); T.punta = null; T.suModifica(); return; }
         if (f.l && f.mosso) {
             if (e.type === 'pointercancel' && !/2$/.test(f.tipo)) Object.assign(f.l, f.l0);
@@ -388,10 +397,12 @@
         T.ritaglio = l ? { x: l.px || 0, y: l.py || 0, w: l.w, h: l.h, r: 0, W: i.w, H: i.h, l: l } : { x: 0, y: 0, w: D.w, h: D.h, r: 0, W: D.w, H: D.h, l: null };
         B.intero = l ? l.id : null; T.ritaglio.t = 0; base(); T.adatta();
     };
+    T.iniziaEspandi = function () { var D = B.doc; T.ritaglio = { x: 0, y: 0, w: D.w, h: D.h, r: 0, W: D.w, H: D.h, l: null, t: 0, fuori: true }; T.adatta(); };
     T.finisciRitaglio = function () { T.ritaglio = null; B.intero = null; T.adatta(); };
     T.proporzione = function (r) {       /* il riquadro piu' grande possibile con quella proporzione, al centro; 'o' = quella intera */
         var c = T.ritaglio;
         if (r === 'o') r = c.W / c.H;
+        if (c.fuori) { c.r = r; if (r) { c.w = Math.max(c.W, c.H * r); c.h = Math.max(c.H, c.w / r); c.x = (c.W - c.w) / 2; c.y = (c.H - c.h) / 2; } T.ridisegna(); return; }       /* il piu' piccolo che contiene tutta l'immagine */
         else if (r && c.l) { if (Math.abs(Math.sin(c.l.rot)) > .7072) r = 1 / r; r *= Math.abs(c.l.sy / c.l.sx); }      /* la proporzione vale per come il livello si vede: coricato o allungato */
         c.r = r; if (r) { c.w = Math.min(c.W, c.H * r); c.h = c.w / r; c.x = (c.W - c.w) / 2; c.y = (c.H - c.h) / 2; base(true); T.storta(c.t); }
         T.ridisegna();
@@ -400,7 +411,7 @@
        c.t = inclinazione in radianti, attorno al centro della tela; c.b = riquadro voluto: distanza del centro (sull'immagine diritta) e misure.
        Il riquadro si stringe quanto basta per non prendere gli angoli vuoti, e torna largo raddrizzando */
     function base(centrato) {
-        var c = T.ritaglio; if (!c || c.l) return; var x = c.x + c.w / 2 - c.W / 2, y = c.y + c.h / 2 - c.H / 2, co = Math.cos(c.t), se = Math.sin(c.t);
+        var c = T.ritaglio; if (!c || c.l || c.fuori) return; var x = c.x + c.w / 2 - c.W / 2, y = c.y + c.h / 2 - c.H / 2, co = Math.cos(c.t), se = Math.sin(c.t);
         c.b = centrato ? { x: 0, y: 0, w: c.w, h: c.h } : { x: x * co + y * se, y: y * co - x * se, w: c.w, h: c.h };
     }
     T.storta = function (t) {
@@ -422,7 +433,18 @@
         if (p.x > x0 - m && p.x < x1 + m) { if (Math.abs(p.y - y0) < n && Math.abs(p.y - y0) <= Math.abs(p.y - y1)) k += 'a'; else if (Math.abs(p.y - y1) < n) k += 'b'; }
         return k;
     }
+    /* riquadro di Espandi: non si stringe mai dentro l'immagine e arriva a quattro volte le sue misure */
+    function muoviFuori(dx, dy) {
+        var c = T.ritaglio, o = g.r0, k = g.presa, D = { w: c.W, h: c.H }, s = k.indexOf('s') >= 0, de = k.indexOf('d') >= 0, a = k.indexOf('a') >= 0, b = k.indexOf('b') >= 0;
+        function tra(n, m, M) { return Math.max(m, Math.min(M, n)); }
+        if (!k) { c.x = tra(o.x + dx, D.w - o.w, 0); c.y = tra(o.y + dy, D.h - o.h, 0); return; }       /* cambia solo dove sta l'immagine dentro il riquadro */
+        var W = o.w + (s ? -dx : de ? dx : 0), H = o.h + (a ? -dy : b ? dy : 0), mw = s ? o.x + o.w : de ? D.w - o.x : c.r ? D.w : o.w, mh = a ? o.y + o.h : b ? D.h - o.y : c.r ? D.h : o.h;
+        if (!c.r) { W = tra(W, mw, Math.max(mw, D.w * 4)); H = tra(H, mh, Math.max(mh, D.h * 4)); }
+        else { if (!s && !de) W = H * c.r; else if (a || b) W = Math.max(W, H * c.r); var min = Math.max(mw, mh * c.r); W = tra(W, min, Math.max(min, Math.min(D.w * 4, D.h * 4 * c.r))); H = W / c.r; }
+        c.w = W; c.h = H; c.x = s ? o.x + o.w - W : de ? o.x : tra(o.x - (W - o.w) / 2, D.w - W, 0); c.y = a ? o.y + o.h - H : b ? o.y : tra(o.y - (H - o.h) / 2, D.h - H, 0);
+    }
     function muoviRitaglio(dx, dy) {
+        if (fuori()) { muoviFuori(dx, dy); return; }
         var c = T.ritaglio, o = g.r0, k = g.presa, D = { w: c.W, h: c.H }, min = Math.min(16, D.w, D.h);
         if (!k) { c.x = Math.min(D.w - o.w, Math.max(0, o.x + dx)); c.y = Math.min(D.h - o.h, Math.max(0, o.y + dy)); return; }
         var s = k.indexOf('s') >= 0, de = k.indexOf('d') >= 0, a = k.indexOf('a') >= 0, b = k.indexOf('b') >= 0;
@@ -446,13 +468,13 @@
         function bordo() { vai(x, y); linea(x + W, y); linea(x + W, y + H); linea(x, y + H); s.closePath(); }
         s.fillStyle = 'rgba(0,0,0,.66)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
         s.strokeStyle = 'rgba(255,255,255,.4)'; s.lineWidth = 1; s.beginPath();
-        if (T.griglie.terzi && !(T.ruotando && T.griglie.fitta)) for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
+        if (T.griglie.terzi && !c.fuori && !(T.ruotando && T.griglie.fitta)) for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
         s.stroke(); s.strokeStyle = AZZURRO; s.lineWidth = 2; s.beginPath(); bordo(); s.stroke();
         s.lineWidth = 5; s.lineCap = 'round'; s.beginPath();
         [[x, y, 1, 1], [x + W, y, -1, 1], [x + W, y + H, -1, -1], [x, y + H, 1, -1]].forEach(function (q) { vai(q[0] + L * q[2], q[1]); linea(q[0], q[1]); linea(q[0], q[1] + N * q[3]); });
         vai(x + W / 2 - L / 2, y); linea(x + W / 2 + L / 2, y); vai(x + W / 2 - L / 2, y + H); linea(x + W / 2 + L / 2, y + H);
         vai(x, y + H / 2 - N / 2); linea(x, y + H / 2 + N / 2); vai(x + W, y + H / 2 - N / 2); linea(x + W, y + H / 2 + N / 2); s.stroke();
-        if (T.ruotando) return; var t = Math.round(c.w) + ' × ' + Math.round(c.h); s.font = '600 13px system-ui, sans-serif'; var lt = s.measureText(t).width + 18, m = suSchermo(x + W / 2, y + H / 2);
+        if (T.ruotando) return; var fin = c.fuori && B.Espandi.misure(c), t = fin ? fin.W + ' × ' + fin.H : Math.round(c.w) + ' × ' + Math.round(c.h); s.font = '600 13px system-ui, sans-serif'; var lt = s.measureText(t).width + 18, m = suSchermo(x + W / 2, y + H / 2);
         s.fillStyle = 'rgba(11,16,22,.75)'; s.beginPath(); if (s.roundRect) s.roundRect(m.x - lt / 2, m.y - 13, lt, 26, 8); else s.rect(m.x - lt / 2, m.y - 13, lt, 26); s.fill();
         s.fillStyle = '#fff'; s.textAlign = 'center'; s.textBaseline = 'middle'; s.fillText(t, m.x, m.y + 1);
     }

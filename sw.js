@@ -42,6 +42,8 @@ var FILE = [
     'js/brushdisegna.js',
     'js/brushdoc.js',
     'js/brusheffetti.js',
+    'js/brushespandi.js',
+    'js/brushespandilav.js',
     'js/brushgomma.js',
     'js/brushlingua.js',
     'js/brushmaschera.js',
