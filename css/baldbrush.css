@@ -62,7 +62,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .cf-n { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 130px; min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: 1rem; cursor: pointer; } .cf-n svg { width: 20px; height: 20px; color: var(--g-accent); transition: rotate .24s; } .giu .cf-n svg { rotate: 180deg; }
 .pn .ic { border: 1px solid var(--g-border-neutral); background: var(--g-elev-bg); }
 .quattro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .quattro:has(> [hidden]) { grid-template-columns: 1fr; }
-/* Modifica e Filtri: pannello basso, che sta quasi tutto nello spazio della barra */
+/* Luci e Filtri: pannello basso, che sta quasi tutto nello spazio della barra */
 .pn.basso { padding-top: 5px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); } .basso .op-in { gap: 1px; padding-bottom: 1px; } .basso .chips button { min-height: 38px; padding: 0 13px; } .basso .cu input { height: 36px; } .basso .cu span { min-width: 6.4em; } .basso .cu b { min-width: 2.6em; }
 #t-sfondo .testo { margin: 0; } #t-sfondo progress { width: 100%; height: 8px; accent-color: var(--g-accent); } .chips button:disabled { opacity: .55; cursor: default; }
 /* maschere: pulsante accanto al nome, riga delle zone, correzioni */
@@ -70,7 +70,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 #t-modifica .cf-n, #t-filtri .cf-n { min-width: 0; } .basso .zone { padding-bottom: 5px; }
 .coppia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .coppia .modo { max-width: none; margin: 0; }
 #t-maschera .testo { margin: 0; } #t-maschera progress { width: 100%; height: 8px; accent-color: var(--g-accent); } #t-maschera .cu span { min-width: 6.6em; }
-/* icone di Modifica; il pallino segna quelle gia' usate */
+/* icone di Luci; il pallino segna quelle gia' usate */
 .voci { display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; margin: 0 -14px; padding: 0 10px; scrollbar-width: none; } .voci::-webkit-scrollbar { display: none; }
 .pn .voci .ic { flex: none; width: 84px; min-height: 54px; border-color: transparent; background: none; } .pn .voci [aria-pressed="true"] { color: var(--g-accent); border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 15%, transparent); }
 .voci .usato::after { content: ''; position: absolute; top: 6px; right: 19px; width: 7px; height: 7px; border-radius: 50%; background: var(--g-accent); }
@@ -94,7 +94,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .campo textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; padding: 12px; resize: none; font: 600 1.1rem var(--g-body-font); color: var(--g-text); background: var(--g-inactive-bg); border: 1px solid var(--g-border-neutral); border-radius: 11px; outline: none; } .campo textarea:focus { border-color: var(--g-accent); }
 .testo a { color: var(--g-accent); }
 
-/* curve e colori di Modifica */
+/* curve e colori di Luci */
 .curva { padding: 5px 0; } .curva canvas { display: block; width: 100%; height: min(200px, 26vh); touch-action: none; border-radius: 12px; background: rgba(5, 20, 34, .45); } .curva .testo { margin: 6px 0 0; font-size: .8rem; text-align: center; } #mBande { display: grid; padding-top: 4px; } #mVoci { padding-top: 6px; }
 #t-correggi .testo, #t-prospettiva .testo, #t-espandi .testo { margin: 0; } #vCursori, #cSfuma { display: grid; gap: 13px; }
 

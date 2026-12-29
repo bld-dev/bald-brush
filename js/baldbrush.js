@@ -9,7 +9,7 @@
         occhio: '<path d="M2.5 12 C6 6 18 6 21.5 12 18 18 6 18 2.5 12 Z"/><circle cx="12" cy="12" r="2.8"/>', spento: '<path d="M2.5 12 C6 6 18 6 21.5 12 18 18 6 18 2.5 12 Z M4 20 L20 4"/>',
         lucchetto: '<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"/>',
         presa: '<path d="M5 8 h14 M5 12 h14 M5 16 h14"/>',
-        /* voci di Modifica: stesse sigle di js/brushcolore.js */
+        /* voci di Luci: stesse sigle di js/brushcolore.js */
         lum: '<circle cx="12" cy="12" r="4"/><path d="M12 3 v2 M12 19 v2 M3 12 h2 M19 12 h2 M5.6 5.6 L7 7 M17 17 l1.4 1.4 M5.6 18.4 L7 17 M17 7 l1.4-1.4"/>',
         con: '<circle cx="12" cy="12" r="8"/><path d="M12 4 a8 8 0 0 1 0 16 Z" fill="currentColor"/>',
         sat: '<path d="M12 3.5 C15 7.5 18 10.500 18 14 a6 6 0 0 1 -12 0 C6 10.500 9 7.500 12 3.500 Z"/><path d="M6.200 14 h11.600 a5.800 5.800 0 0 1 -11.600 0 Z" fill="currentColor"/>',
@@ -364,7 +364,7 @@
 
     $('pProp').addEventListener('click', function () { var s = B.scelto(); if (!s || s.blocc) return; var k = Math.sqrt(Math.abs(s.sx * s.sy)); s.sx = k * Math.sign(s.sx); s.sy = k * Math.sign(s.sy); aggiorna(); });
 
-    /* Modifica: in Globale agisce su tutta l'immagine, in Livelli sul livello scelto. Ogni regolazione ha la sua icona;
+    /* Luci: in Globale agisce su tutta l'immagine, in Livelli sul livello scelto. Ogni regolazione ha la sua icona;
        quelle in GRUPPI ne raccolgono piu' d'una, mostrate sopra le icone. voce = icona scelta, k = regolazione scelta nel gruppo */
     var COL = B.Colore, GRUPPI = { dettagli: { nome: 'Struttura', voci: COL.DETTAGLI, k: 'str' }, vignetta: { nome: 'Vignettatura', voci: COL.VIGNETTA, k: 'vq' }, curve: { nome: 'Curve', voci: [['cv', '', 0, 0, null]], k: 'cv' }, colori: { nome: 'Colori', voci: COL.BANDE, k: 'h0' } }, voce = 'lum';
     function intero() { return B.modo === 'globale' ? B.doc : B.scelto(); }
@@ -447,7 +447,7 @@
         scrivi: function (x) { var s = soggetto(); Object.keys(x).forEach(function (k) { s.reg = B.Colore.metti(s.reg, k, x[k]); }); mostraReg(); }
     };
     /* ---------- maschere ----------
-       Da Modifica e Filtri si sceglie dove agire: tutto oppure una zona. "Maschera" corregge la zona scelta, o ne crea una nuova.
+       Da Luci e Filtri si sceglie dove agire: tutto oppure una zona. "Maschera" corregge la zona scelta, o ne crea una nuova.
        ma = { passo, l, z, nuova, cosa, tipo, fatti, occupata } mentre il pannello e' aperto: l = livello o null, z = zona, fatti = soggetti gia' trovati */
     var ma = null, MK = B.Maschera, tLampo = 0;
     function mostraZone() {

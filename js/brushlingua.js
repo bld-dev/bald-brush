@@ -21,7 +21,7 @@
         'Ingrandisce o riduce tutta l\'immagine, livelli compresi.': 'Scales the whole image, layers included.', 'Aggiunge o toglie spazio attorno, i livelli non cambiano dimensione.': 'Adds or removes space around, layers keep their size.',
         'Globale': 'Global', 'Su cosa agire': 'What to edit', 'Ruota': 'Rotate', 'Il livello è nascosto': 'The layer is hidden',
         /* regolazioni e gomma */
-        'Modifica': 'Adjust', 'Luminosità': 'Brightness', 'Contrasto': 'Contrast', 'Vividezza': 'Vibrance', 'Esposizione': 'Exposure', 'Luci': 'Highlights', 'Ombre': 'Shadows', 'Bianchi': 'Whites', 'Neri': 'Blacks',
+        'Luci': 'Light', 'Luminosità': 'Brightness', 'Contrasto': 'Contrast', 'Vividezza': 'Vibrance', 'Esposizione': 'Exposure', 'Alte luci': 'Highlights', 'Ombre': 'Shadows', 'Bianchi': 'Whites', 'Neri': 'Blacks',
         'Temperatura': 'Temperature', 'Tinta': 'Tint', 'Struttura': 'Structure', 'Nitidezza': 'Sharpness', 'Atmosfera': 'Ambience', 'Bordi': 'Borders', 'Forma': 'Shape', 'Sfumatura': 'Feather', 'Prima della modifica': 'Before the edit',
         'Filtri': 'Filters', 'Intensità': 'Strength', 'Bianco e nero': 'Black & white', 'Nero intenso': 'Deep black', 'Seppia': 'Sepia', 'Freddo': 'Cool', 'Caldo': 'Warm', 'Pellicola': 'Film', 'Sbiadito': 'Faded', 'Drammatico': 'Dramatic', 'Notte': 'Night', 'Rosa': 'Pink', 'Negativo': 'Negative', 'Sfocatura': 'Blur', 'Grana': 'Grain', 'Vignettatura': 'Vignette',
         'Disegna': 'Draw', 'Disegno': 'Drawing', 'Pennello': 'Brush', 'Linea': 'Line', 'Freccia': 'Arrow', 'Rettangolo': 'Rectangle', 'Cerchio': 'Circle', 'Triangolo': 'Triangle', 'Stella': 'Star', 'Cuore': 'Heart', 'Pieno': 'Filled', '+ Nuovo': '+ New',

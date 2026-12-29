@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.027',
+    versione: '1.00.028',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -42,7 +42,7 @@ window.MANUALE = {
             righe: [
                 { passi: [`Correggere un'immagine`, `Correcting an image`], lista: [
                     [`Tocca <b>Apri un'immagine</b> e scegline una.`, `Tap <b>Open an image</b> and choose one.`],
-                    [`Nella barra in basso tocca <b>Filtri</b> o <b>Modifica</b>, scegli cosa cambiare e muovi il cursore.`, `In the bar at the bottom tap <b>Filters</b> or <b>Adjust</b>, choose what to change and move the slider.`],
+                    [`Nella barra in basso tocca <b>Filtri</b> o <b>Luci</b>, scegli cosa cambiare e muovi il cursore.`, `In the bar at the bottom tap <b>Filters</b> or <b>Light</b>, choose what to change and move the slider.`],
                     [`Conferma con il segno di spunta. La <b>X</b> annulla quello che hai fatto con lo strumento.`, `Confirm with the tick. The <b>X</b> discards what you did with the tool.`],
                     [`Tocca il pulsante con la freccia in giù, in alto, e salva l'immagine.`, `Tap the down arrow button at the top and save the image.`]
                 ] },
@@ -65,7 +65,7 @@ window.MANUALE = {
                 { nome: [`Vedere da vicino`, `Zooming in`], testo: [`In Globale allarga due dita. Con un dito sposti la vista, con un doppio tocco torni a vedere tutto.`, `In Global spread two fingers. Move the view with one finger, double tap to see everything again.`] },
                 { nome: [`Muovere un livello`, `Moving a layer`], testo: [`In Livelli lo trascini con un dito. Con due dita lo ingrandisci, lo riduci e lo ruoti. Si aggancia da solo al centro e agli angoli dritti.`, `In Layers drag it with one finger. With two fingers you enlarge, shrink and rotate it. It snaps to the centre and to right angles.`] },
                 { nome: [`Le maniglie`, `The handles`], testo: [`Gli angoli cambiano la dimensione, i lati allungano o schiacciano il livello, la maniglia staccata dal riquadro lo ruota.`, `The corners change the size, the sides stretch or squash the layer, the handle away from the frame rotates it.`] },
-                { nome: [`Vedere com'era prima`, `Seeing it before`], testo: [`Con Modifica, Filtri, Correzione, Sfondo, Bordi o Fusione aperti, tieni il dito fermo sull'immagine. Quando lo alzi torna la modifica.`, `With Adjust, Filters, Healing, Background, Borders or Blend open, keep your finger still on the image. When you lift it the change comes back.`] },
+                { nome: [`Vedere com'era prima`, `Seeing it before`], testo: [`Con Luci, Filtri, Correzione, Sfondo, Bordi o Fusione aperti, tieni il dito fermo sull'immagine. Quando lo alzi torna la modifica.`, `With Light, Filters, Healing, Background, Borders or Blend open, keep your finger still on the image. When you lift it the change comes back.`] },
                 { sotto: [`Correggere un errore`, `Fixing a mistake`] },
                 { icona: `<path d="M8 5 L4 9 l4 4 M4 9 h10 a5.500 5.500 0 0 1 0 11 h-4"/>`, nome: [`Annulla e Ripeti`, `Undo and Redo`], testo: [`Le due frecce in alto tornano indietro e avanti tra le modifiche, finché il progetto è aperto. Funzionano anche dentro uno strumento aperto, un passo alla volta.`, `The two arrows at the top go back and forth through your changes, while the project is open. They also work inside an open tool, one step at a time.`] }
             ]
@@ -74,15 +74,15 @@ window.MANUALE = {
             titolo: [`Colori`, `Colours`],
             righe: [
                 { testo: [`Le regolazioni non rovinano l'immagine: puoi riaprire lo strumento e cambiarle anche dopo giorni. Il pallino segna le voci già usate, <b>Azzera</b> in fondo alle icone le riporta tutte ai valori di partenza, comprese Struttura e Vignettatura.`, `Adjustments do not damage the image: you can reopen the tool and change them even days later. The dot marks the ones already used, <b>Reset</b> at the end of the icons returns them all to their starting values, Structure and Vignette included.`] },
-                { sotto: [`Modifica`, `Adjust`] },
+                { sotto: [`Luci`, `Light`] },
                 { testo: [`Ogni regolazione ha la sua icona: scorri la fila, toccane una e muovi il cursore. <b>Struttura</b> e <b>Vignettatura</b> aprono sopra le icone le loro voci, con un <b>Azzera</b> che vale solo per quelle.`, `Each adjustment has its own icon: scroll the row, tap one and move the slider. <b>Structure</b> and <b>Vignette</b> open their own options above the icons, with a <b>Reset</b> that applies only to those.`] },
                 { nome: [`Luminosità, Contrasto, Esposizione`, `Brightness, Contrast, Exposure`], testo: [`Schiariscono o scuriscono tutto. Il contrasto allontana i chiari dagli scuri.`, `Lighten or darken everything. Contrast moves the lights and darks apart.`] },
                 { nome: [`Atmosfera`, `Ambience`], testo: [`Riequilibra la luce zona per zona: apre le parti scure e ravviva la scena.`, `Rebalances the light area by area: opens up the dark parts and livens up the scene.`] },
                 { nome: [`Saturazione e Vividezza`, `Saturation and Vibrance`], testo: [`Rendono i colori più o meno intensi. La vividezza agisce di più su quelli spenti, quindi è più naturale.`, `Make colours more or less intense. Vibrance acts more on dull ones, so it looks more natural.`] },
-                { nome: [`Luci, Ombre, Bianchi, Neri`, `Highlights, Shadows, Whites, Blacks`], testo: [`Cambiano solo le parti chiare o solo quelle scure.`, `Change only the light parts or only the dark ones.`] },
+                { nome: [`Alte luci, Ombre, Bianchi, Neri`, `Highlights, Shadows, Whites, Blacks`], testo: [`Cambiano solo le parti chiare o solo quelle scure.`, `Change only the light parts or only the dark ones.`] },
                 { nome: [`Temperatura, Tinta, Tonalità`, `Temperature, Tint, Hue`], testo: [`<b>Temperatura</b> va dall'azzurro al giallo, <b>Tinta</b> dal verde al viola. <b>Tonalità</b> sostituisce i colori facendoli girare.`, `<b>Temperature</b> goes from blue to yellow, <b>Tint</b> from green to purple. <b>Hue</b> replaces the colours by rotating them.`] },
                 { sotto: [`Curve e Colori`, `Curves and Colours`] },
-                { nome: [`Curve`, `Curves`], testo: [`La linea decide quanto è chiaro ogni punto: a sinistra le ombre, a destra le luci. Tocca la linea e trascina in su per schiarire, in giù per scurire. Per togliere un punto trascinalo fuori dal riquadro. <b>Rosso</b>, <b>Verde</b> e <b>Blu</b> cambiano un solo canale.`, `The line decides how light each point is: shadows on the left, highlights on the right. Tap the line and drag up to lighten, down to darken. To remove a point drag it out of the box. <b>Red</b>, <b>Green</b> and <b>Blue</b> change a single channel.`] },
+                { nome: [`Curve`, `Curves`], testo: [`La linea decide quanto è chiaro ogni punto: a sinistra le ombre, a destra le alte luci. Tocca la linea e trascina in su per schiarire, in giù per scurire. Per togliere un punto trascinalo fuori dal riquadro. <b>Rosso</b>, <b>Verde</b> e <b>Blu</b> cambiano un solo canale.`, `The line decides how light each point is: shadows on the left, highlights on the right. Tap the line and drag up to lighten, down to darken. To remove a point drag it out of the box. <b>Red</b>, <b>Green</b> and <b>Blue</b> change a single channel.`] },
                 { nome: [`Colori`, `Colours`], testo: [`Cambia un colore alla volta: per esempio scegli <b>Azzurro</b> o <b>Blu</b> per il cielo e muovi Tonalità, Saturazione e Luminosità. Gli altri colori restano com'erano.`, `Changes one colour at a time: for example choose <b>Light blue</b> or <b>Blue</b> for the sky and move Hue, Saturation and Brightness. The other colours stay as they were.`] },
                 { nome: [`Copia valori e Incolla valori`, `Copy values and Paste values`], testo: [`In fondo alla fila di icone. Portano tutte le regolazioni, filtro compreso, su un altro livello, un'altra maschera o un altro progetto.`, `At the end of the icon row. They carry all the adjustments, filter included, to another layer, another mask or another project.`] },
                 { sotto: [`Struttura`, `Structure`] },
@@ -95,7 +95,7 @@ window.MANUALE = {
         {
             titolo: [`Vignettatura`, `Vignette`],
             righe: [
-                { testo: [`Si trova in <b>Modifica</b>. Scurisce o schiarisce i bordi per portare lo sguardo dove vuoi tu. Il contorno tratteggiato racchiude la zona che non cambia.`, `It is in <b>Adjust</b>. Darkens or lightens the edges to draw the eye where you want. The dashed outline encloses the area that does not change.`] },
+                { testo: [`Si trova in <b>Luci</b>. Scurisce o schiarisce i bordi per portare lo sguardo dove vuoi tu. Il contorno tratteggiato racchiude la zona che non cambia.`, `It is in <b>Light</b>. Darkens or lightens the edges to draw the eye where you want. The dashed outline encloses the area that does not change.`] },
                 { nome: [`Il punto al centro`, `The centre point`], testo: [`Trascinalo per spostare la vignettatura, per esempio su un viso.`, `Drag it to move the vignette, for example onto a face.`] },
                 { nome: [`I punti sui lati`, `The side points`], testo: [`Trascinali per allargarla o stringerla. È come cambiare <b>Larghezza</b> e <b>Altezza</b> con il cursore.`, `Drag them to widen or narrow it. It is the same as changing <b>Width</b> and <b>Height</b> with the slider.`] },
                 { nome: [`Intensità`, `Strength`], testo: [`Sotto zero i bordi diventano scuri, sopra zero chiari. A zero la vignettatura non c'è.`, `Below zero the edges get dark, above zero light. At zero there is no vignette.`] },
@@ -147,9 +147,9 @@ window.MANUALE = {
         {
             titolo: [`Maschere`, `Masks`],
             righe: [
-                { testo: [`Una maschera è una zona dell'immagine con le sue regolazioni: per esempio lo sfondo più scuro e il viso più chiaro. Il pulsante <b>Maschera</b> si trova in basso dentro <b>Modifica</b> e <b>Filtri</b>, sia in Globale sia in Livelli.`, `A mask is an area of the image with its own adjustments: for example a darker background and a brighter face. The <b>Mask</b> button is at the bottom inside <b>Adjust</b> and <b>Filters</b>, both in Global and in Layers.`] },
+                { testo: [`Una maschera è una zona dell'immagine con le sue regolazioni: per esempio lo sfondo più scuro e il viso più chiaro. Il pulsante <b>Maschera</b> si trova in basso dentro <b>Luci</b> e <b>Filtri</b>, sia in Globale sia in Livelli.`, `A mask is an area of the image with its own adjustments: for example a darker background and a brighter face. The <b>Mask</b> button is at the bottom inside <b>Light</b> and <b>Filters</b>, both in Global and in Layers.`] },
                 { passi: [`Regolare solo una zona`, `Adjusting only one area`], lista: [
-                    [`Apri <b>Modifica</b> o <b>Filtri</b> e tocca <b>Maschera</b>.`, `Open <b>Adjust</b> or <b>Filters</b> and tap <b>Mask</b>.`],
+                    [`Apri <b>Luci</b> o <b>Filtri</b> e tocca <b>Maschera</b>.`, `Open <b>Light</b> or <b>Filters</b> and tap <b>Mask</b>.`],
                     [`Scegli <b>Soggetto</b>, <b>Sfondo</b> o <b>Oggetto</b>. La zona scelta si colora di rosa.`, `Choose <b>Subject</b>, <b>Background</b> or <b>Object</b>. The selected area turns pink.`],
                     [`Conferma: la maschera compare in alto nel pannello, già scelta. Le regolazioni che fai adesso valgono solo lì.`, `Confirm: the mask appears at the top of the panel, already selected. The adjustments you make now apply only there.`]
                 ] },

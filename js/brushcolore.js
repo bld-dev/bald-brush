@@ -12,7 +12,7 @@
     var B = w.Brush, C = B.Colore = {};
     /* [sigla, nome, minimo, massimo, valore di partenza] */
     C.COLORI = [['lum', 'Luminosità', -100, 100, 0], ['con', 'Contrasto', -100, 100, 0], ['sat', 'Saturazione', -100, 100, 0], ['atm', 'Atmosfera', -100, 100, 0], ['viv', 'Vividezza', -100, 100, 0], ['esp', 'Esposizione', -100, 100, 0],
-        ['luc', 'Luci', -100, 100, 0], ['omb', 'Ombre', -100, 100, 0], ['bia', 'Bianchi', -100, 100, 0], ['ner', 'Neri', -100, 100, 0], ['tem', 'Temperatura', -100, 100, 0], ['tin', 'Tinta', -100, 100, 0], ['ton', 'Tonalità', -180, 180, 0]];
+        ['luc', 'Alte luci', -100, 100, 0], ['omb', 'Ombre', -100, 100, 0], ['bia', 'Bianchi', -100, 100, 0], ['ner', 'Neri', -100, 100, 0], ['tem', 'Temperatura', -100, 100, 0], ['tin', 'Tinta', -100, 100, 0], ['ton', 'Tonalità', -180, 180, 0]];
     C.DETTAGLI = [['str', 'Struttura', -100, 100, 0], ['nit', 'Nitidezza', 0, 100, 0]];
     /* vignettatura. vq negativo = bordi scuri, positivo = bordi chiari; la zona centrale che non cambia ha mezza larghezza va, mezza altezza vb
        e centro vx vy, in millesimi dell'immagine; vt = da ellisse (0) a rettangolo (100); vr = rotazione in gradi */
