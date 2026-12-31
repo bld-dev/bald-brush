@@ -7,7 +7,7 @@ html::before {
 body { padding: 0; background: none; }
 button, label { font-family: inherit; }
 button { color: inherit; }
-button:focus-visible, label:not(.campo):not(.cu):focus-within { outline: 2px solid var(--g-text); outline-offset: 2px; }
+button:focus-visible, label:not(.campo):not(.cu):has(:focus-visible) { outline: 2px solid var(--g-text); outline-offset: 2px; }
 label { cursor: pointer; }
 label input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px; flex: none; }
