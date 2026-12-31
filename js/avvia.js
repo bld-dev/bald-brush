@@ -57,7 +57,7 @@
                 '.avvia-app::backdrop{background:rgba(0,0,0,.6)}.avvia-app p{margin:0 0 18px;font-size:1.15rem;font-weight:400;line-height:1.35;text-align:center}.avvia-app p b{font-weight:700;white-space:nowrap}' +
                 '.avvia-app div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.avvia-app button{font-family:inherit;font-size:1rem;font-weight:600;min-height:48px;border-radius:12px;cursor:pointer;' +
                 'background:#22303a;color:#f2f5f7;border:1px solid #f2f5f7;outline:none}' +
-                '.avvia-app button[value=si]{border-color:#87cefa;background:#385364}.avvia-app button[value]:focus-visible{border-color:#f2f5f7;box-shadow:none;outline:none}';
+                '.avvia-app button[value=si]{color:#00101f;border-color:#4db2ff;background:#4db2ff}.avvia-app button[value]:focus-visible{border-color:#f2f5f7;box-shadow:none;outline:none}';
             d.head.appendChild(st);
             avviso = d.createElement('dialog'); avviso.className = 'avvia-app';
             avviso.innerHTML = '<p></p><div><button type="button" value="no">No</button><button type="button" value="si">' + (en ? 'Yes' : 'Sì') + '</button></div>';

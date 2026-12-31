@@ -3,10 +3,12 @@
    2. Avviso "Vuoi chiudere ...?" all'ultimo "indietro"
    3. Installazione come app
    4. Funzionamento senza rete (registra sw.js)
+   5. Pressione lunga e ricarica della pagina
 
    App.t(testo)        traduzione delle scritte di questo file; le app in piu' lingue la sostituiscono con la loro
    App.vai(pagina)     cambia pagina con la dissolvenza
    App.durata()        durata della dissolvenza in uscita, in millisecondi
+   App.ricaricata()    true se la pagina e' stata ricaricata
    App.installata()    true se la pagina e' aperta dentro l'app installata
    App.installa()      propone l'installazione; restituisce il messaggio da mostrare */
 (function (w, d) {
@@ -64,7 +66,8 @@
     /* indirizzo della pagina precedente, saltando le voci di questa stessa pagina */
     function precedente() {
         var n = w.navigation;
-        if (!n || !n.entries || !n.currentEntry) return pulito(d.referrer);
+        /* browser senza l'elenco della cronologia: si sa solo da che pagina si arriva. Lo splash non conta, l'app ha preso il suo posto */
+        if (!n || !n.entries || !n.currentEntry) return /\/splash[^\/]*$/.test(pulito(d.referrer)) ? '' : pulito(d.referrer);
         var l = n.entries(), i = n.currentEntry.index, qui = pulito(location.href);
         while (i > 0) { i--; if (pulito(l[i].url) !== qui) return pulito(l[i].url); }
         return '';
@@ -76,6 +79,7 @@
         if (/Android/i.test(navigator.userAgent) && w.CloseWatcher) {
             try { spia = new w.CloseWatcher(); spia.onclose = function () { spia = null; chiedi(); }; return; } catch (e) { spia = null; }
         }
+        if (d.getElementById('sp')) return;                 /* splash: una voce in piu' lo lascerebbe nella cronologia, dietro all'app */
         if (history.state && history.state.chiudi) { guardia = true; return; }
         function metti() {
             d.removeEventListener('click', metti, true);
@@ -177,4 +181,9 @@
             .then(function (r) { r.active.postMessage('riempi'); })       /* salva i file che mancano */
             .catch(function (e) { errore = e.message || String(e); });
     });
+
+    /* ---------------- 5. pressione lunga e ricarica ---------------- */
+    /* la pressione lunga apre il menu del browser solo nei campi da compilare */
+    d.addEventListener('contextmenu', function (e) { if (!e.target.closest('input, textarea')) e.preventDefault(); });
+    A.ricaricata = function () { var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type === 'reload'; };
 })(window, document);

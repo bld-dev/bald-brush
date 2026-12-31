@@ -77,7 +77,7 @@
         'Sui lati da espandere l\'immagine è trasparente: scegli Bianco, Nero o Colore': 'The image is transparent on the sides to expand: choose White, Black or Colour', 'Non è riuscito: prova ad espandere di meno': 'It didn\'t work: try expanding less', 'Non è riuscito: forse la memoria non basta. Prova ad espandere di meno.': 'It didn\'t work: there may not be enough memory. Try expanding less.',
         'Espandi funziona se il livello più in basso è un\'immagine. Per aggiungere solo spazio usa Tela': 'Expand works when the bottom layer is an image. To add empty space only, use Canvas',
         /* Setup */
-        'Griglie': 'Grids', 'Griglia fitta mentre ruoti': 'Fine grid while rotating', 'Regola dei terzi in Ritaglia': 'Rule of thirds in Crop',
+        'Griglia': 'Grid', 'Regola dei terzi': 'Rule of thirds',
         'Lingua': 'Language', 'Memoria': 'Storage', 'Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.': 'Images and projects stay on this device. Clearing browser data deletes them: export the important ones to a file.',
         'Installa bald brush': 'Install bald brush', 'Installa': 'Install', 'Versione e crediti': 'Version and credits', 'Spennellato da': 'Brushed up by',
         /* js/base.js */

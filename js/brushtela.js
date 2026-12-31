@@ -16,7 +16,7 @@
     var v = { z: 1, x: 0, y: 0 };        /* inquadratura: punto dello schermo = punto della tela * z + (x, y) */
     var BORDO = 14, MANI = 24, SOGLIA = 7, AZZURRO = '#4db2ff', TAU = Math.PI * 2;
     var guide = { x: false, y: false };
-    T.griglie = { fitta: true, terzi: true };       /* scelte in Setup: griglia fitta mentre si ruota, regola dei terzi in Ritaglia */
+    T.terzi = false;                     /* scelta in Setup: regola dei terzi, con tutti gli strumenti */
     T.ruotando = false;                  /* true mentre qualcosa sta ruotando */
     /* mentre si ritaglia: { x, y, w, h, r, W, H, l }   r = proporzione fissa oppure 0; W H = misure intere; l = livello, null = tutta l'immagine.
        Con Espandi (fuori = true) il riquadro va oltre l'immagine invece di starci dentro; T.suEspandi si chiama quando il dito si alza */
@@ -71,15 +71,20 @@
         if (fuori()) disegnaFuori(x); else { B.componi(x, v.z * dpr, v.x * dpr, v.y * dpr); quadretti(x); }
         var s = sopra.getContext('2d'); s.setTransform(dpr, 0, 0, dpr, 0, 0); s.clearRect(0, 0, LW, LH);
         if (T.velo) disegnaVelo(s);
+        if (T.terzi && !T.ritaglio) disegnaTerzi(s);
         if (T.quadro) disegnaQuadro(s); else if (T.ritaglio) disegnaRitaglio(s); else if (T.pennello) { if (suiVertici()) disegnaVertici(s); else if (mio()) disegnaScelta(s); else disegnaPunta(s); } else if (T.cornice) disegnaCornice(s); else if (!T.fermo) disegnaScelta(s);
-        if (T.ruotando && T.griglie.fitta) disegnaFitta(s);
+        if (T.ruotando && !T.ritaglio) disegnaFitta(s);
         if (T.goccia && T.punta) lente(s, T.punta, coloreIn(T.punta));
     }
-    /* 10 linee orizzontali e 10 verticali, sempre dritte: sul riquadro se si ruota tutta l'immagine, se no sulla tela */
-    function disegnaFitta(s) {
-        var D = B.doc, c = T.ritaglio && !T.ritaglio.l ? T.ritaglio : { x: 0, y: 0, w: D.w, h: D.h }, x = c.x * v.z + v.x, y = c.y * v.z + v.y, W = c.w * v.z, H = c.h * v.z;
-        s.beginPath(); for (var i = 1; i <= 10; i++) { var a = Math.round(x + W * i / 11) + .5, b = Math.round(y + H * i / 11) + .5; s.moveTo(a, y); s.lineTo(a, y + H); s.moveTo(x, b); s.lineTo(x + W, b); }
-        s.lineCap = 'butt'; s.strokeStyle = 'rgba(11,16,22,.35)'; s.lineWidth = 3; s.stroke(); s.strokeStyle = 'rgba(255,255,255,.8)'; s.lineWidth = 1; s.stroke();
+    function disegnaFitta(s) { griglia(s, 11, .8, 1); }
+    function disegnaTerzi(s) { griglia(s, 3, .9, 1.5); }
+    /* linee sempre dritte, che dividono in n parti il riquadro di Ritaglia o Espandi, oppure tutta la tela */
+    function griglia(s, n, forza, spesso) {
+        var D = B.doc, c = T.ritaglio || { x: 0, y: 0, w: D.w, h: D.h };
+        function dove(a, b) { return c.l ? suSchermo(a, b) : { x: Math.round(a * v.z + v.x) + .5, y: Math.round(b * v.z + v.y) + .5 }; }      /* suSchermo segue la rotazione del livello */
+        function riga(a, b, e, f) { var p = dove(a, b), q = dove(e, f); s.moveTo(p.x, p.y); s.lineTo(q.x, q.y); }
+        s.beginPath(); for (var i = 1; i < n; i++) { riga(c.x + c.w * i / n, c.y, c.x + c.w * i / n, c.y + c.h); riga(c.x, c.y + c.h * i / n, c.x + c.w, c.y + c.h * i / n); }
+        s.lineCap = 'butt'; s.strokeStyle = 'rgba(11,16,22,.35)'; s.lineWidth = spesso + 2; s.stroke(); s.strokeStyle = 'rgba(255,255,255,' + forza + ')'; s.lineWidth = spesso; s.stroke();
     }
     /* Espandi: la prova gia' pronta, o l'immagine com'e'; dove manca, il colore scelto o i quadretti */
     function disegnaFuori(x) {
@@ -463,13 +468,13 @@
         c.x = s ? o.x + o.w - c.w : de ? o.x : o.x + (o.w - c.w) / 2; c.y = a ? o.y + o.h - c.h : b ? o.y : o.y + (o.h - c.h) / 2;
     }
     function disegnaRitaglio(s) {
-        var c = T.ritaglio, x = c.x, y = c.y, W = c.w, H = c.h, i, gr = grana(), L = Math.min(22 / gr.x, W / 3), N = Math.min(22 / gr.y, H / 3);
+        var c = T.ritaglio, x = c.x, y = c.y, W = c.w, H = c.h, gr = grana(), L = Math.min(22 / gr.x, W / 3), N = Math.min(22 / gr.y, H / 3);
         function vai(a, b) { var p = suSchermo(a, b); s.moveTo(p.x, p.y); } function linea(a, b) { var p = suSchermo(a, b); s.lineTo(p.x, p.y); }
         function bordo() { vai(x, y); linea(x + W, y); linea(x + W, y + H); linea(x, y + H); s.closePath(); }
         s.fillStyle = 'rgba(0,0,0,.66)'; s.beginPath(); s.rect(0, 0, LW, LH); bordo(); s.fill('evenodd');
-        s.strokeStyle = 'rgba(255,255,255,.4)'; s.lineWidth = 1; s.beginPath();
-        if (T.griglie.terzi && !c.fuori && !(T.ruotando && T.griglie.fitta)) for (i = 1; i < 3; i++) { vai(x + W * i / 3, y); linea(x + W * i / 3, y + H); vai(x, y + H * i / 3); linea(x + W, y + H * i / 3); }
-        s.stroke(); s.strokeStyle = AZZURRO; s.lineWidth = 2; s.beginPath(); bordo(); s.stroke();
+        if (!c.fuori) griglia(s, 11, T.ruotando ? .8 : .45, 1);          /* 10 linee per verso: in Ritaglia ci sono sempre, piu' chiare mentre si ruota */
+        if (T.terzi) disegnaTerzi(s);
+        s.strokeStyle = AZZURRO; s.lineWidth = 2; s.beginPath(); bordo(); s.stroke();
         s.lineWidth = 5; s.lineCap = 'round'; s.beginPath();
         [[x, y, 1, 1], [x + W, y, -1, 1], [x + W, y + H, -1, -1], [x, y + H, 1, -1]].forEach(function (q) { vai(q[0] + L * q[2], q[1]); linea(q[0], q[1]); linea(q[0], q[1] + N * q[3]); });
         vai(x + W / 2 - L / 2, y); linea(x + W / 2 + L / 2, y); vai(x + W / 2 - L / 2, y + H); linea(x + W / 2 + L / 2, y + H);

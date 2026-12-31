@@ -59,7 +59,19 @@
         if (!android) { history.pushState({ chiudi: 1, brush: strada.indexOf(p) + 1, id: AVVIO }, ''); p.voce = true; return; }
         try { p.w = new w.CloseWatcher(); p.w.onclose = function () { p.w = null; togli(p); }; } catch (e) {}
     }
-    function apriPasso(chiudi) { var p = { chiudi: chiudi }; strada.push(p); spia(p); return p; }
+    /* voci nella cronologia rimaste da prima di una ricarica o del Tutorial: la prima serve a quello che si riapre, le altre si tolgono */
+    var vecchie = !android && history.state && history.state.brush || 0;
+    function apriPasso(chiudi) {
+        var p = { chiudi: chiudi }; strada.push(p);
+        if (vecchie) { vecchie = 0; history.replaceState({ chiudi: 1, brush: 1, id: AVVIO }, ''); p.voce = true; } else spia(p);
+        return p;
+    }
+    /* lascia "quante" voci vecchie (0 o 1), poi esegue "poi" */
+    function sfoltisci(quante, poi) {
+        var n = vecchie - quante; vecchie = Math.min(vecchie, quante);
+        if (n <= 0) { if (poi) poi(); return; }
+        inRitorno++; if (poi) w.addEventListener('popstate', poi, { once: true }); history.go(-n);
+    }
     function togli(p) { var i = strada.indexOf(p); if (i < 0) return; while (strada.length > i) { var q = strada.pop(); if (q.w) { var x = q.w; q.w = null; x.destroy(); } q.chiudi(); } }
     /* passo aperto senza un tocco (Setup riaperto tornando dal Tutorial): il primo indietro arriva a js/base.js, che lo passa qui */
     App.indietro = function () { var p = strada[strada.length - 1]; if (!p || p.w || p.voce) return false; togli(p); return true; };
@@ -116,7 +128,15 @@
         pagina = k; d.body.dataset.pagina = k; d.querySelector('meta[name="theme-color"]').content = k === 'lavoro' ? '#000000' : '#0b2a4a';       /* barra del telefono: nera con l'immagine aperta */
         ['progetti', 'lavoro', 'setup'].forEach(function (n) { $('p-' + n).hidden = n !== k; });
         if (!w.matchMedia('(prefers-reduced-motion: reduce)').matches) $('p-' + k).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
-        w.scrollTo(0, 0);
+        w.scrollTo(0, 0); segnaAperto(k === 'lavoro' ? B.doc.id : k === 'setup' ? 'setup' : '');
+    }
+    /* cosa riaprire se la pagina viene ricaricata: 'setup', l'id del progetto aperto, '' = elenco dei progetti */
+    var APERTO = 'baldbrush/aperto';
+    function segnaAperto(v) { try { if (v) sessionStorage.setItem(APERTO, v); else sessionStorage.removeItem(APERTO); } catch (e) {} }
+    async function riapri(id) {
+        $('p-progetti').hidden = true; d.body.dataset.pagina = 'lavoro';
+        var ok = await conAttesa('Apro il progetto…', async function () { try { await B.apri(id); } catch (e) { B.scorda(); return false; } return true; }, 'Il progetto non si apre.');
+        if (ok) entra(); else { sfoltisci(0); mostra('progetti'); }           /* progetto non ancora salvato: resta l'elenco */
     }
 
     /* ---------------- elenco dei progetti ---------------- */
@@ -356,7 +376,7 @@
     $('giro').addEventListener('input', function () { var s = B.scelto(); if (!s || s.blocc) return; s.rot = giraDi(quarto + this.value * Math.PI / 180); $('giroV').textContent = inGradi(this.value); T.ridisegna(); });
     sulLivello('p90', function (s) { quarto = giraDi(quarto + Math.PI / 2); s.rot = giraDi(s.rot + Math.PI / 2); });
     sulLivello('pSpO', function (s) { quarto = giraDi(-quarto); specchia(s, true); }); sulLivello('pSpV', function (s) { quarto = giraDi(-quarto); specchia(s, false); });
-    /* mentre si muove un cursore di rotazione si vede la griglia fitta */
+    /* mentre si muove un cursore di rotazione si vede la griglia fitta (in Ritaglia c'e' sempre) */
     var tGriglia = 0; ['giro', 'dGiro', 'rGiro'].forEach(function (i) {
         $(i).addEventListener('input', function () { clearTimeout(tGriglia); T.ruotando = true; T.ridisegna(); });
         $(i).addEventListener('change', function () { clearTimeout(tGriglia); tGriglia = setTimeout(function () { T.ruotando = false; T.ridisegna(); }, 500); });
@@ -1103,11 +1123,9 @@
         try { var s = await navigator.storage.estimate(), mb = s.usage / 1048576; peso = (mb < 10 ? mb.toFixed(1) : String(Math.round(mb))).replace('.', B.sep) + ' MB'; } catch (e) {}
         $('memo').textContent = 'Progetti: ' + n + (peso ? ' - spazio usato: ' + peso : '');
     }
-    /* griglie: accese se non sono state spente qui */
-    [['gFitta', 'fitta'], ['gTerzi', 'terzi']].forEach(function (x) {
-        var i = $(x[0]), k = 'baldbrush/griglia-' + x[1]; try { T.griglie[x[1]] = localStorage.getItem(k) !== '0'; } catch (e) {} i.checked = T.griglie[x[1]];
-        i.addEventListener('change', function () { T.griglie[x[1]] = i.checked; try { localStorage.setItem(k, i.checked ? '1' : '0'); } catch (e) {} });
-    });
+    /* regola dei terzi: spenta se non e' stata attivata qui */
+    try { T.terzi = localStorage.getItem('baldbrush/terzi') === '1'; } catch (e) {} $('gTerzi').checked = T.terzi;
+    $('gTerzi').addEventListener('change', function () { T.terzi = this.checked; try { localStorage.setItem('baldbrush/terzi', T.terzi ? '1' : '0'); } catch (e) {} });
     d.querySelectorAll('#lingua button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === B.lingua); b.addEventListener('click', function () { B.cambiaLingua(b.dataset.l); }); });
     /* presentazione e manuale: al ritorno si riapre il Setup, come dopo il cambio di lingua. Se la pagina viene ripresa com'era, il segno non serve */
     $('tutorial').addEventListener('click', function () { try { sessionStorage.setItem('baldbrush/setup', '1'); } catch (e) {} App.vai('manualebrush.html'); });
@@ -1115,7 +1133,6 @@
     $('bInstalla').addEventListener('click', async function () { $('stInstalla').textContent = await App.installa(); });
 
     /* ---------------- avvio ---------------- */
-    d.addEventListener('contextmenu', function (e) { if (!e.target.closest('input')) e.preventDefault(); });
     /* se si passa a un'altra app si salva subito */
     d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden' && B.doc && B.daSalvare()) B.salva(); });
     /* tastiera, per chi usa l'app dal computer */
@@ -1130,5 +1147,12 @@
         if (l.length) await apriNuova(l[0]); if (l.length > 1 && B.doc) await aggiungi(l.slice(1));
     }
     T.avvia(); elenca(); if (/[?&]condivise\b/.test(location.search)) condivise();
-    try { if (sessionStorage.getItem('baldbrush/setup')) { sessionStorage.removeItem('baldbrush/setup'); apriSetup(); } } catch (e) {}      /* dopo il cambio di lingua */
+    /* Setup dopo il cambio di lingua o il Tutorial; dopo una ricarica, quello che era aperto */
+    (function () {
+        var setup = null, aperto = null;
+        try { setup = sessionStorage.getItem('baldbrush/setup'); sessionStorage.removeItem('baldbrush/setup'); aperto = App.ricaricata() ? sessionStorage.getItem(APERTO) : null; } catch (e) {}
+        segnaAperto('');
+        if (setup) aperto = 'setup';
+        sfoltisci(aperto ? 1 : 0, function () { if (aperto === 'setup') apriSetup(); else if (aperto) riapri(aperto); });
+    })();
 })(window, document);

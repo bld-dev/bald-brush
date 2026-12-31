@@ -1,17 +1,16 @@
-/* splashbrush.js - schermata iniziale di bald brush: dissolvenze e finta barra di caricamento. */
+/* splashbrush.js - schermata iniziale di bald brush. */
 (function (d) {
     'use strict';
     var DOPO = 'baldbrush.html';
-    var ENTRA = 1000, CARICA = 5000, ESCE = 1000;       /* millisecondi */
-    var sp = d.getElementById('sp'), barra = d.getElementById('carica'), pieno = d.getElementById('pieno');
     function caso(a, b) { return a + Math.random() * (b - a); }
+    var ENTRA = 1000, ESCE = 1000;                      /* millisecondi */
+    var CARICA = 5000 * caso(.8, 1.2);
+    var sp = d.getElementById('sp'), barra = d.getElementById('carica'), pieno = d.getElementById('pieno');
 
-    /* andamento della barra: [{ t: ms, p: % }], sempre CARICA ms in tutto. Prima un tratto liscio fino a un punto a caso tra
-       17 e 26%, poi 3-5 impuntamenti in punti e di durata a caso, con tratti a velocita' diverse in mezzo */
     function andamento() {
-        var p0 = caso(17, 26), t0 = CARICA * p0 * caso(.0087, .0107), n = 3 + Math.floor(Math.random() * 3), i;
+        var p0 = caso(10, 30), t0 = CARICA * p0 * caso(.0087, .0107), n = 3 + Math.floor(Math.random() * 3), i;
         var stop = [], passi = [], ferme = [], corse = [], somma = 0, resto = CARICA - t0, fermo = resto * caso(.42, .55), l = [{ t: 0, p: 0 }, { t: t0, p: p0 }];
-        stop.push(p0);                                   /* il primo impuntamento e' alla fine del tratto liscio */
+        stop.push(p0);
         for (i = 1; i < n; i++) stop.push(p0 + (97 - p0) * (i + caso(-.32, .32)) / n);
         for (i = 0; i < n; i++) { ferme.push(caso(.4, 1.6)); somma += ferme[i]; }
         ferme = ferme.map(function (x) { return x / somma * fermo; }); somma = 0;
@@ -45,6 +44,20 @@
     var lingua = null; try { lingua = localStorage.getItem('baldbrush/lingua'); } catch (e) {}
     if (lingua === 'en') { d.getElementById('da').textContent = 'Brushed up by'; barra.setAttribute('aria-label', 'Loading'); d.documentElement.lang = 'en'; }
 
-    d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    sfuma(0, 1, ENTRA, function () { carica(function () { sfuma(1, 0, ESCE, avanti); }); });
+    function lettera() {
+        var r = d.querySelector('.titolo .logo-1 svg').getBoundingClientRect();
+        return { left: r.left, right: r.left + r.width * .262, top: r.top, bottom: r.bottom };
+    }
+    var uscito = false;
+    function esci() {
+        if (uscito) return;
+        uscito = true;
+        sfuma(getComputedStyle(sp).opacity, 0, ESCE, avanti);
+    }
+    d.addEventListener('click', function (e) {
+        var r = lettera();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) esci();
+    });
+
+    sfuma(0, 1, ENTRA, function () { if (!uscito) carica(esci); });
 })(document);

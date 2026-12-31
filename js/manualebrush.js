@@ -17,7 +17,7 @@
    Nei testi si puo' usare <b>...</b> per i nomi dei pulsanti. In inglese i nomi sono quelli di js/brushlingua.js. */
 window.MANUALE = {
     tool: 'bald brush',
-    versione: '1.00.028',
+    versione: '1.00.029',
 
     presentazione: {
         titolo: [`Miracoli sì, capelli no`, `Miracles yes, hair no`],
@@ -183,7 +183,7 @@ window.MANUALE = {
             righe: [
                 { nome: [`Ritaglia`, `Crop`], testo: [`Trascina i lati, gli angoli o tutto il riquadro, libero o con una proporzione fissa. In Globale taglia l'immagine, in Livelli solo il livello scelto: in quel caso riaprendo Ritaglia puoi riallargarlo.`, `Drag the sides, the corners or the whole frame, freely or with a fixed ratio. In Global it crops the image, in Layers only the selected layer: in that case you can reopen Crop and widen it again.`] },
                 { nome: [`Rotazione`, `Rotation`], testo: [`In Globale è dentro <b>Ritaglia</b> e ruota tutta l'immagine, in Livelli è dentro <b>Posiziona</b> e ruota il livello scelto. Raddrizza o inclina fino a 45° per parte, un decimo di grado alla volta. Per angoli più grandi parti da <b>Ruota 90°</b>. In Ritaglia il riquadro si stringe da solo per lasciare fuori gli angoli vuoti.`, `In Global it is inside <b>Crop</b> and rotates the whole image, in Layers it is inside <b>Position</b> and rotates the selected layer. It straightens or tilts up to 45° each way, a tenth of a degree at a time. For larger angles start from <b>Rotate 90°</b>. In Crop the frame shrinks by itself to leave out the empty corners.`] },
-                { nome: [`Le griglie`, `The grids`], testo: [`Mentre ruoti compare una griglia fitta, con 10 linee orizzontali e 10 verticali, per allineare orizzonte e muri. In Ritaglia il riquadro mostra la regola dei terzi. Si disattivano in <b>Setup</b>.`, `While you rotate, a fine grid appears, with 10 horizontal and 10 vertical lines, to line up the horizon and walls. In Crop the frame shows the rule of thirds. You can turn them off in <b>Setup</b>.`] },
+                { nome: [`Le griglie`, `The grids`], testo: [`In Ritaglia c'è sempre una griglia fitta, con 10 linee orizzontali e 10 verticali, per allineare orizzonte e muri. Con gli altri strumenti compare mentre ruoti. In <b>Setup</b> puoi attivare anche la regola dei terzi, che si vede con tutti gli strumenti. Le griglie non finiscono nell'immagine salvata.`, `Crop always shows a fine grid, with 10 horizontal and 10 vertical lines, to line up the horizon and walls. With the other tools it appears while you rotate. In <b>Setup</b> you can also turn on the rule of thirds, which shows with every tool. The grids are not part of the saved image.`] },
                 { nome: [`Prospettiva`, `Perspective`], testo: [`È dentro <b>Ritaglia</b>. <b>Inclina</b> raddrizza palazzi e pareti con due cursori. Con <b>4 punti</b> porti i punti sugli angoli di un foglio, di un quadro o di una facciata: quando confermi diventa un rettangolo diritto. In Globale serve una sola immagine.`, `It is inside <b>Crop</b>. <b>Tilt</b> straightens buildings and walls with two sliders. With <b>4 points</b> you drag the points to the corners of a sheet, a picture or a building: when you confirm it becomes a straight rectangle. In Global it needs a single image.`] },
                 { nome: [`Ruota 90° e Specchia`, `Rotate 90° and Flip`], testo: [`In Globale sono dentro <b>Ritaglia</b> e girano tutta l'immagine, in Livelli sono dentro <b>Posiziona</b> e girano solo il livello scelto.`, `In Global they are inside <b>Crop</b> and turn the whole image, in Layers they are inside <b>Position</b> and turn only the selected layer.`] },
                 { sotto: [`In Globale`, `In Global`] },
@@ -234,11 +234,11 @@ window.MANUALE = {
         {
             titolo: [`Setup`, `Setup`],
             righe: [
-                { nome: [`Lingua`, `Language`], testo: [`Italiano o inglese.`, `Italian or English.`] },
-                { nome: [`Griglie`, `Grids`], testo: [`Attiva o disattiva la griglia fitta che compare mentre ruoti e la regola dei terzi in Ritaglia. All'inizio sono tutte e due attive.`, `Turns on or off the fine grid shown while you rotate and the rule of thirds in Crop. Both are on at first.`] },
+                { nome: [`Installa`, `Install`], testo: [`Mette <b>bald brush</b> tra le app del dispositivo. Non compare se l'hai già aperto come app. Su iPhone usa Condividi, poi Aggiungi alla schermata Home.`, `Adds <b>bald brush</b> to the device's apps. It does not appear if you already opened it as an app. On iPhone use Share, then Add to Home Screen.`] },
                 { nome: [`Tutorial`, `Tutorial`], testo: [`Apre queste pagine.`, `Opens these pages.`] },
                 { nome: [`Memoria`, `Storage`], testo: [`Dice quanti progetti hai e quanto spazio occupano. Se cancelli i dati del browser i progetti si perdono: esporta in un file quelli importanti.`, `Shows how many projects you have and how much space they take. If you clear the browser's data the projects are lost: export the important ones to a file.`] },
-                { nome: [`Installa`, `Install`], testo: [`Mette <b>bald brush</b> tra le app del dispositivo. Non compare se l'hai già aperto come app. Su iPhone usa Condividi, poi Aggiungi alla schermata Home.`, `Adds <b>bald brush</b> to the device's apps. It does not appear if you already opened it as an app. On iPhone use Share, then Add to Home Screen.`] }
+                { nome: [`Griglia`, `Grid`], testo: [`Attiva o disattiva la regola dei terzi sull'immagine, con tutti gli strumenti. All'inizio è spenta.`, `Turns the rule of thirds on or off over the image, with every tool. It is off at first.`] },
+                { nome: [`Lingua`, `Language`], testo: [`Italiano o inglese.`, `Italian or English.`] }
             ]
         }
     ]

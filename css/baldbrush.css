@@ -92,7 +92,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .op-in2 { display: grid; gap: 13px; min-width: 0; } .op-in2 > * { min-width: 0; } .schede button { min-height: 38px; }
 .prima { position: absolute; left: 50%; top: 10px; translate: -50% 0; padding: 7px 14px; border-radius: 99px; background: rgba(11, 16, 22, .82); border: 1px solid var(--g-accent); font-size: .85rem; font-weight: 600; pointer-events: none; white-space: nowrap; } #kPillola { max-width: 92%; white-space: normal; text-align: center; border-radius: 16px; width: max-content; }
 .campo textarea { display: block; width: 100%; min-height: 112px; margin-top: 6px; padding: 12px; resize: none; font: 600 1.1rem var(--g-body-font); color: var(--g-text); background: var(--g-inactive-bg); border: 1px solid var(--g-border-neutral); border-radius: 11px; outline: none; } .campo textarea:focus { border-color: var(--g-accent); }
-.testo a { color: var(--g-accent); }
+.testo a { color: inherit; }
 
 /* curve e colori di Luci */
 .curva { padding: 5px 0; } .curva canvas { display: block; width: 100%; height: min(200px, 26vh); touch-action: none; border-radius: 12px; background: rgba(5, 20, 34, .45); } .curva .testo { margin: 6px 0 0; font-size: .8rem; text-align: center; } #mBande { display: grid; padding-top: 4px; } #mVoci { padding-top: 6px; }

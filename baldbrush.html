@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="stylesheet" href="css/base.css?v=1.00.028">
-<link rel="stylesheet" href="css/caratteri.css?v=1.00.028">
-<link rel="stylesheet" href="css/baldbrush.css?v=1.00.028">
-<link rel="stylesheet" href="css/sky.css?v=1.00.028">
-<script src="js/config.js?v=1.00.028"></script>
-<script src="js/base.js?v=1.00.028"></script>
+<link rel="stylesheet" href="css/base.css?v=1.00.029">
+<link rel="stylesheet" href="css/caratteri.css?v=1.00.029">
+<link rel="stylesheet" href="css/baldbrush.css?v=1.00.029">
+<link rel="stylesheet" href="css/sky.css?v=1.00.029">
+<script src="js/config.js?v=1.00.029"></script>
+<script src="js/base.js?v=1.00.029"></script>
 </head>
 <body data-pagina="progetti">
 
@@ -247,11 +247,11 @@
 <div class="pag" id="p-setup" hidden>
     <header class="testata"><div class="box head"><span class="logo"><span class="logo-1">bald</span><span class="logo-2">brush</span></span><button type="button" class="tondino" data-setup aria-label="Setup" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.38 4.98 L10.50 2.52 L13.50 2.52 L13.62 4.98 L15.82 5.89 L17.64 4.23 L19.77 6.36 L18.11 8.18 L19.02 10.38 L21.48 10.50 L21.48 13.50 L19.02 13.62 L18.11 15.82 L19.77 17.64 L17.64 19.77 L15.82 18.11 L13.62 19.02 L13.50 21.48 L10.50 21.48 L10.38 19.02 L8.18 18.11 L6.36 19.77 L4.23 17.64 L5.89 15.82 L4.98 13.62 L2.52 13.50 L2.52 10.50 L4.98 10.38 L5.89 8.18 L4.23 6.36 L6.36 4.23 L8.18 5.89 Z"/></svg></button></div></header>
     <main>
-        <div class="box"><div class="section-title">Lingua</div><div class="due" id="lingua"><button type="button" class="btn" data-l="en" lang="en">English</button><button type="button" class="btn" data-l="it" lang="it">Italiano</button></div></div>
-        <div class="box"><div class="section-title">Griglie</div><label class="interr"><span>Griglia fitta mentre ruoti</span><input type="checkbox" id="gFitta" checked></label><label class="interr"><span>Regola dei terzi in Ritaglia</span><input type="checkbox" id="gTerzi" checked></label></div>
+        <div class="box" id="installa" hidden><div class="section-title">Installa bald brush</div><button type="button" class="btn largo" id="bInstalla">Installa</button><div class="status" id="stInstalla" role="status"></div></div>
         <div class="box"><button type="button" class="btn largo" id="tutorial">Tutorial</button></div>
         <div class="box"><div class="section-title">Memoria</div><p class="testo" id="memo"></p><p class="testo">Immagini e progetti restano su questo dispositivo. Se cancelli i dati del browser si perdono: quelli importanti esportali in un file.</p></div>
-        <div class="box" id="installa" hidden><div class="section-title">Installa bald brush</div><button type="button" class="btn largo" id="bInstalla">Installa</button><div class="status" id="stInstalla" role="status"></div></div>
+        <div class="box"><div class="section-title">Griglia</div><label class="interr"><span>Regola dei terzi</span><input type="checkbox" id="gTerzi"></label></div>
+        <div class="box"><div class="section-title">Lingua</div><div class="due" id="lingua"><button type="button" class="btn" data-l="en" lang="en">English</button><button type="button" class="btn" data-l="it" lang="it">Italiano</button></div></div>
         <div class="box"><div class="section-title">Versione e crediti</div><p class="testo"><b>bald brush</b> <span data-versione></span><br>Spennellato da <b>baldofabioscotti</b></p><p class="testo">Caratteri: Montserrat, Oswald, Anton, Bebas Neue, Playfair Display, Lobster, Pacifico, Caveat, Permanent Marker, Bangers, Righteous, Special Elite. <a href="font/LICENZE.txt" target="_blank" rel="noopener">Licenze</a></p><p class="testo">Elimina sfondo e maschere: MODNet, Silueta (U-2-Net), ONNX Runtime, MagicTouch, MediaPipe.</p></div>
     </main>
 </div>
@@ -259,21 +259,21 @@
 <div class="avviso" id="avviso" role="status" hidden></div>
 <div class="attesa" id="attesa" role="status" hidden><i></i><span></span></div>
 
-<script src="js/brushdb.js?v=1.00.028"></script>
-<script src="js/brushdoc.js?v=1.00.028"></script>
-<script src="js/brushcolore.js?v=1.00.028"></script>
-<script src="js/brushtratto.js?v=1.00.028"></script>
-<script src="js/brushgomma.js?v=1.00.028"></script>
-<script src="js/brusheffetti.js?v=1.00.028"></script>
-<script src="js/brushprosp.js?v=1.00.028"></script>
-<script src="js/brushcorreggi.js?v=1.00.028"></script>
-<script src="js/brushespandi.js?v=1.00.028"></script>
-<script src="js/brushsfondo.js?v=1.00.028"></script>
-<script src="js/brushmaschera.js?v=1.00.028"></script>
-<script src="js/brushdisegna.js?v=1.00.028"></script>
-<script src="js/brushtesto.js?v=1.00.028"></script>
-<script src="js/brushtela.js?v=1.00.028"></script>
-<script src="js/brushlingua.js?v=1.00.028"></script>
-<script src="js/baldbrush.js?v=1.00.028"></script>
+<script src="js/brushdb.js?v=1.00.029"></script>
+<script src="js/brushdoc.js?v=1.00.029"></script>
+<script src="js/brushcolore.js?v=1.00.029"></script>
+<script src="js/brushtratto.js?v=1.00.029"></script>
+<script src="js/brushgomma.js?v=1.00.029"></script>
+<script src="js/brusheffetti.js?v=1.00.029"></script>
+<script src="js/brushprosp.js?v=1.00.029"></script>
+<script src="js/brushcorreggi.js?v=1.00.029"></script>
+<script src="js/brushespandi.js?v=1.00.029"></script>
+<script src="js/brushsfondo.js?v=1.00.029"></script>
+<script src="js/brushmaschera.js?v=1.00.029"></script>
+<script src="js/brushdisegna.js?v=1.00.029"></script>
+<script src="js/brushtesto.js?v=1.00.029"></script>
+<script src="js/brushtela.js?v=1.00.029"></script>
+<script src="js/brushlingua.js?v=1.00.029"></script>
+<script src="js/baldbrush.js?v=1.00.029"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--g-page-bg); }
-html, body { touch-action: manipulation; }                         /* niente zoom con due tocchi */
+html, body { touch-action: pan-x pan-y; }                          /* niente zoom, anche dove il browser ignora user-scalable=no */
 body {
     margin: 0; padding: 14px;
     background: var(--g-page-bg); color: var(--g-text); font-family: var(--g-body-font);
@@ -93,11 +93,11 @@ body.fade-out { animation: fade-out var(--fade-out) ease both; }
     min-height: 48px; font: 600 1rem var(--g-body-font); color: #f2f5f7; cursor: pointer; outline: none;
     background: #22303a; border: 1px solid #f2f5f7; border-radius: 12px;
 }
-.chiudi-app button[value=si] { border-color: #87cefa; background: #385364; }
+.chiudi-app button[value=si] { color: #00101f; border-color: #4db2ff; background: #4db2ff; }
 .chiudi-app button[value]:focus-visible { border-color: #f2f5f7; box-shadow: none; outline: none; }
 /* messaggio "Premi ancora Indietro per uscire" */
 .chiudi-ancora {
     position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 300;
-    padding: 12px 18px; font: 600 1rem var(--g-body-font); white-space: nowrap; color: var(--g-text);
-    background: var(--g-elev-bg); border: 1px solid var(--g-accent); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+    padding: 12px 18px; font: 600 1rem var(--g-body-font); white-space: nowrap;
+    color: #00101f; background: #4db2ff; border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
 }
