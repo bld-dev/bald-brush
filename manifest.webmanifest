@@ -2,7 +2,7 @@
     "name": "bald brush",
     "short_name": "bald brush",
     "description": "Fotoritocco a livelli",
-    "id": "./index.html",
+    "id": "/apps/baldbrush/",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",
